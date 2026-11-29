@@ -9,3 +9,5 @@ build/
 logs/
 node_modules/
 *.log
+.cache/
+*.joblib
