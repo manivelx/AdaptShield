@@ -2,12 +2,13 @@ name: tests
 
 on:
   push:
-    branches: [main, "refine/**"]
+    branches: [main, "feat/**", "refine/**"]
   pull_request:
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -15,5 +16,6 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: python -m pip install -e ".[dev]"
-      - run: ADAPTSHIELD_ENABLE_MODEL_BACKEND=false python -m pytest -q
-      - run: ADAPTSHIELD_ENABLE_MODEL_BACKEND=false python -m eval.run_synthetic
+      - run: python -m pytest -q
+      - run: python -m adaptshield.training.train --output /tmp/adaptshield-model.joblib
+      - run: python -m eval.run_synthetic
