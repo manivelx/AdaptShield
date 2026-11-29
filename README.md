@@ -70,6 +70,10 @@ ADAPTSHIELD_ENABLE_MODEL_BACKEND=false python -m eval.run_synthetic
 
 The evaluation set contains invented examples only; it contains no user conversations or provider-generated outputs. The runner reports precision, recall, F1, and the IDs of false positives and false negatives for the heuristic baseline. These results measure only this small synthetic set and must not be presented as real-world accuracy.
 
+## Maintainer
+
+Manivel R — [@manivelx](https://github.com/manivelx).
+
 ## Tests
 
 ```bash
