@@ -1,17 +1,12 @@
-"""Evaluate the heuristic baseline on the repository's invented examples."""
+"""Evaluate the locally trained detector on a held-out synthetic set."""
 from __future__ import annotations
 
 import json
-import os
 from pathlib import Path
 
-
-# The evaluation must be reproducible and must never make provider calls.
-os.environ["ADAPTSHIELD_ENABLE_MODEL_BACKEND"] = "false"
-
+from adaptshield.core.config import settings
 from adaptshield.core.models import ConversationTurn
 from adaptshield.services.detector import ThreatDetector
-from adaptshield.core.config import settings
 
 
 def main() -> None:
@@ -42,7 +37,7 @@ def main() -> None:
     precision = counts["tp"] / (counts["tp"] + counts["fp"]) if counts["tp"] + counts["fp"] else 0.0
     recall = counts["tp"] / (counts["tp"] + counts["fn"]) if counts["tp"] + counts["fn"] else 0.0
     f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
-    print("Synthetic heuristic baseline evaluation (not real-world accuracy)")
+    print("Held-out synthetic evaluation (not real-world accuracy)")
     print(f"Threshold: {settings.threat_threshold}")
     print(f"Cases: {sum(counts.values())}")
     print(f"TP={counts['tp']} FP={counts['fp']} TN={counts['tn']} FN={counts['fn']}")
