@@ -1,0 +1,20 @@
+name: live OpenAI integration
+
+on:
+  workflow_dispatch:
+
+jobs:
+  live-openai:
+    if: ${{ secrets.OPENAI_API_KEY != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      ADAPTSHIELD_ENABLE_MODEL_BACKEND: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m pytest -q tests/test_live_openai.py
