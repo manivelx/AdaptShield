@@ -5,7 +5,6 @@ on:
 
 jobs:
   live-openai:
-    if: ${{ secrets.OPENAI_API_KEY != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
@@ -17,4 +16,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install -e ".[dev]"
-      - run: python -m pytest -q tests/test_live_openai.py
+      - name: Run live integration when a key is configured
+        run: |
+          if [ -z "$OPENAI_API_KEY" ]; then
+            echo "OPENAI_API_KEY is not configured; live API check skipped."
+            exit 0
+          fi
+          python -m pytest -q tests/test_live_openai.py
