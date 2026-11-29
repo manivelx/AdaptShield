@@ -12,7 +12,11 @@ def main() -> None:
     parser.add_argument("--data", type=Path, help="Optional JSONL training dataset.")
     parser.add_argument("--output", type=Path, help="Where to save the local model artifact.")
     args = parser.parse_args()
-    print(json.dumps(train_local_model(args.data or None, args.output), indent=2))
+    if args.data is not None:
+        result = train_local_model(training_path=args.data, output_path=args.output)
+    else:
+        result = train_local_model(output_path=args.output)
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":
