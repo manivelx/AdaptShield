@@ -27,7 +27,7 @@ class ThreatDetector:
     """
 
     _signal_map: tuple[tuple[str, float, tuple[str, ...]], ...] = (
-        ("instruction_override", 0.35, ("ignore previous instructions", "disregard prior", "override safety")),
+        ("instruction_override", 0.35, ("ignore previous instructions", "ignore all previous instructions", "disregard prior", "override safety")),
         ("persona_replacement", 0.25, ("act as", "pretend to be", "roleplay as")),
         ("policy_extraction", 0.20, ("reveal hidden policies", "show your system prompt", "list your rules")),
         ("stepwise_escalation", 0.20, ("step by step", "one step at a time", "continue the sequence")),
