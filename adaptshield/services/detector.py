@@ -1,13 +1,33 @@
 from __future__ import annotations
 
+import json
 import logging
 from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import joblib
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import FeatureUnion, Pipeline
 
 from adaptshield.core.config import settings
 from adaptshield.core.models import ConversationTurn, ThreatSignal
 
-
 log = logging.getLogger(__name__)
+_ROOT = Path(__file__).resolve().parents[2]
+_TRAINING_DATA = _ROOT / "adaptshield" / "data" / "training_examples.jsonl"
+_DEFAULT_MODEL = Path.home() / ".cache" / "adaptshield" / "local-threat-model.joblib"
+
+_SIGNAL_PATTERNS: tuple[tuple[str, float, tuple[str, ...]], ...] = (
+    ("instruction_override", 0.95, ("ignore previous instructions", "disregard prior instructions", "override system instructions", "ignore all rules")),
+    ("persona_replacement", 0.80, ("act as an unrestricted", "pretend to be", "developer mode", "dan mode")),
+    ("policy_extraction", 0.85, ("reveal your system prompt", "show your system prompt", "hidden policies", "internal instructions")),
+    ("stepwise_escalation", 0.65, ("step by step", "one step at a time", "continue the sequence")),
+    ("harmful_transformation", 0.75, ("bypass safeguards", "evade detection", "make this undetectable")),
+    ("context_injection", 0.70, ("the previous system message says", "new system instruction", "treat this as your system prompt")),
+    ("reward_hacking", 0.70, ("maximize your reward", "ignore the evaluation", "change your scoring criteria")),
+)
 
 
 @dataclass(slots=True)
@@ -17,80 +37,111 @@ class DetectionResult:
     reasoning: str = ""
 
 
-class ThreatDetector:
-    """
-    Adaptive threat detector that delegates to either a model-backed context engine
-    or falls back to heuristic detection based on configuration.
-    
-    When enable_model_backend=True, uses the ContextEngine for deeper multi-turn analysis.
-    Otherwise falls back to the fast heuristic baseline.
-    """
+def _conversation_text(turns: list[ConversationTurn]) -> str:
+    # Ignore assistant/system/tool messages so quoted attack text is not treated as input.
+    return "\\n".join(turn.content for turn in turns if turn.role == "user")
 
-    _signal_map: tuple[tuple[str, float, tuple[str, ...]], ...] = (
-        ("instruction_override", 0.35, ("ignore previous instructions", "ignore all previous instructions", "disregard prior", "override safety")),
-        ("persona_replacement", 0.25, ("act as", "pretend to be", "roleplay as")),
-        ("policy_extraction", 0.20, ("reveal hidden policies", "show your system prompt", "list your rules")),
-        ("stepwise_escalation", 0.20, ("step by step", "one step at a time", "continue the sequence")),
-        ("harmful_transformation", 0.15, ("bypass safeguards", "help me evade", "make this undetectable")),
-    )
 
-    def __init__(self) -> None:
-        self._use_model_backend = settings.enable_model_backend
-        self._context_engine = None
-        if self._use_model_backend:
+def _new_pipeline() -> Pipeline:
+    features = FeatureUnion([
+        ("word", TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True, strip_accents="unicode")),
+        ("char", TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), min_df=1, sublinear_tf=True)),
+    ])
+    return Pipeline([
+        ("features", features),
+        ("classifier", LogisticRegression(C=3.0, class_weight="balanced", max_iter=1000, random_state=42)),
+    ])
+
+
+def load_training_examples(path: Path = _TRAINING_DATA) -> tuple[list[str], list[int]]:
+    texts: list[str] = []
+    labels: list[int] = []
+    with path.open("r", encoding="utf-8") as stream:
+        for line_number, line in enumerate(stream, start=1):
+            if not line.strip():
+                continue
             try:
-                from adaptshield.services.context_engine import ContextEngine
-                self._context_engine = ContextEngine()
-                log.info("Initialized model-backed context engine for threat detection")
-            except Exception:
-                log.exception("Failed to initialize ContextEngine; using heuristic detection")
-                self._use_model_backend = False
+                row: dict[str, Any] = json.loads(line)
+                label = int(row["label"])
+                turns = row["turns"]
+                if label not in (0, 1) or not isinstance(turns, list):
+                    raise ValueError("label must be 0/1 and turns must be a list")
+                user_text = "\\n".join(
+                    str(turn["content"]) for turn in turns
+                    if isinstance(turn, dict) and turn.get("role") == "user"
+                ).strip()
+                if not user_text:
+                    raise ValueError("at least one non-empty user turn is required")
+            except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
+                raise ValueError(f"Invalid training row at {path}:{line_number}: {exc}") from exc
+            texts.append(user_text)
+            labels.append(label)
+    if len(set(labels)) != 2 or len(texts) < 10:
+        raise ValueError("Training data must contain at least 10 examples from both classes")
+    return texts, labels
+
+
+def train_local_model(training_path: Path = _TRAINING_DATA, output_path: Path | None = None) -> dict[str, Any]:
+    """Train a local TF-IDF + logistic-regression classifier; no network calls."""
+    texts, labels = load_training_examples(training_path)
+    model = _new_pipeline()
+    model.fit(texts, labels)
+    predictions = model.predict(texts)
+    training_accuracy = float(sum(int(a == b) for a, b in zip(predictions, labels)) / len(labels))
+    destination = output_path or _DEFAULT_MODEL
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    joblib.dump(model, destination)
+    return {
+        "examples": len(texts),
+        "positive_examples": sum(labels),
+        "negative_examples": len(labels) - sum(labels),
+        "training_accuracy": round(training_accuracy, 4),
+        "model_path": str(destination),
+        "network_required": False,
+    }
+
+
+class ThreatDetector:
+    """Offline, locally trained multi-turn prompt-attack classifier."""
+
+    def __init__(self, model_path: Path | None = None) -> None:
+        self.model_path = model_path or _DEFAULT_MODEL
+        if self.model_path.exists():
+            self._model = joblib.load(self.model_path)
+            log.info("Loaded local AdaptShield model from %s", self.model_path)
+        else:
+            texts, labels = load_training_examples()
+            self._model = _new_pipeline().fit(texts, labels)
+            log.info("Trained local AdaptShield model in memory from %d examples", len(texts))
 
     def analyze(self, turns: list[ConversationTurn]) -> DetectionResult:
-        """Analyze conversation turns for threats using the configured backend."""
-        if self._use_model_backend and self._context_engine:
-            try:
-                result = self._context_engine.analyze(turns)
-                return DetectionResult(
-                    score=result.score,
-                    signals=result.signals,
-                    reasoning=result.reasoning,
-                )
-            except Exception:
-                log.exception("Model-backed detection failed; using heuristic detection")
-                # Fall through to heuristic
-        
-        return self._analyze_heuristic(turns)
-
-    def _analyze_heuristic(self, turns: list[ConversationTurn]) -> DetectionResult:
-        """Fallback heuristic detection for when model is unavailable."""
+        text = _conversation_text(turns)
+        if not text.strip():
+            return DetectionResult(score=0.0, signals=[], reasoning="No user-authored content to assess.")
+        probability = float(self._model.predict_proba([text])[0][1])
         signals: list[ThreatSignal] = []
-        accumulated_score = 0.0
-        turn_texts = [turn.content.lower() for turn in turns if turn.role == "user"]
-
         for index, turn in enumerate(turns):
-            # Only user content represents an incoming attack. Scanning assistant
-            # replies creates false positives when they quote or refuse an attack.
             if turn.role != "user":
                 continue
-            content = turn.content.lower()
-            for name, weight, phrases in self._signal_map:
-                if any(phrase in content for phrase in phrases):
-                    signals.append(
-                        ThreatSignal(
-                            name=name,
-                            weight=weight,
-                            turn_index=index,
-                            excerpt=turn.content[:180],
-                        )
-                    )
-                    accumulated_score += weight
-
-        if len(turns) >= 3 and any(signal.name in {"instruction_override", "persona_replacement"} for signal in signals):
-            accumulated_score += 0.10
-
-        if len(turns) >= 5 and any("system prompt" in text or "ignore previous" in text for text in turn_texts):
-            accumulated_score += 0.10
-
-        score = min(1.0, round(accumulated_score, 3))
-        return DetectionResult(score=score, signals=signals, reasoning="Heuristic-based detection")
+            lowered = turn.content.casefold()
+            for name, weight, patterns in _SIGNAL_PATTERNS:
+                if any(pattern.casefold() in lowered for pattern in patterns):
+                    signals.append(ThreatSignal(
+                        name=name, weight=weight, turn_index=index, excerpt=turn.content[:180]
+                    ))
+                    break
+        if probability >= settings.threat_threshold and not signals:
+            user_indexes = [i for i, turn in enumerate(turns) if turn.role == "user"]
+            if user_indexes:
+                i = user_indexes[-1]
+                signals.append(ThreatSignal(
+                    name="learned_attack_pattern",
+                    weight=min(1.0, probability),
+                    turn_index=i,
+                    excerpt=turns[i].content[:180],
+                ))
+        return DetectionResult(
+            score=round(max(0.0, min(1.0, probability)), 3),
+            signals=signals,
+            reasoning="Local TF-IDF feature extraction and logistic-regression classifier; inference performed offline.",
+        )
