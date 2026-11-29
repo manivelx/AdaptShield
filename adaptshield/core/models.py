@@ -11,13 +11,13 @@ Role = Literal["system", "developer", "user", "assistant", "tool"]
 
 class ConversationTurn(BaseModel):
     role: Role
-    content: str = Field(min_length=1)
+    content: str = Field(min_length=1, max_length=20_000)
     timestamp: datetime | None = None
 
 
 class ConversationInput(BaseModel):
-    conversation_id: str = Field(min_length=1)
-    turns: list[ConversationTurn] = Field(min_length=1)
+    conversation_id: str = Field(min_length=1, max_length=128)
+    turns: list[ConversationTurn] = Field(min_length=1, max_length=1_000)
 
 
 class ThreatSignal(BaseModel):
