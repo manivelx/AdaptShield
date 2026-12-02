@@ -1,14 +1,12 @@
-<h1 align="center">AdaptShield</h1>
-
 <p align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=18&duration=2800&pause=900&color=8B5CF6&center=true&vCenter=true&width=900&lines=PYTHON%20%20%C2%B7%20%20SCIKIT-LEARN%20%20%C2%B7%20%20FASTAPI%20%20%C2%B7%20%20AI-SECURITY" alt="PYTHON, SCIKIT-LEARN, FASTAPI, AI-SECURITY" />
+  <img src="./readme-banner.svg" alt="AdaptShield — LLM PROMPT-INJECTION RESEARCH · LOCAL ML DETECTION" width="100%" />
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/PYTHON-171717?style=for-the-badge&labelColor=8B5CF6" alt="PYTHON" />
-  <img src="https://img.shields.io/badge/SCIKIT-LEARN-171717?style=for-the-badge&labelColor=8B5CF6" alt="SCIKIT LEARN" />
-  <img src="https://img.shields.io/badge/FASTAPI-171717?style=for-the-badge&labelColor=8B5CF6" alt="FASTAPI" />
-  <img src="https://img.shields.io/badge/AI-SECURITY-171717?style=for-the-badge&labelColor=8B5CF6" alt="AI SECURITY" />
+  <img src="https://img.shields.io/badge/Python-171717?style=for-the-badge&labelColor=8B5CF6" alt="Python" />
+  <img src="https://img.shields.io/badge/TF-IDF-171717?style=for-the-badge&labelColor=8B5CF6" alt="TF-IDF" />
+  <img src="https://img.shields.io/badge/Logistic_Regression-171717?style=for-the-badge&labelColor=8B5CF6" alt="Logistic Regression" />
+  <img src="https://img.shields.io/badge/FastAPI-171717?style=for-the-badge&labelColor=8B5CF6" alt="FastAPI" />
 </p>
 
 <p align="center">
