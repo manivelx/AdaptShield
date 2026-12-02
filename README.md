@@ -1,12 +1,13 @@
-# ⛨ AdaptShield
+<p align="center"><img src="./logo.svg" width="76" alt="AdaptShield layered trust mark" /></p>
 
-**Researching prompt-injection detection in multi-turn AI conversations.**
+<h1 align="center">AdaptShield</h1>
+<p align="center"><strong>Researching prompt-injection detection in multi-turn AI conversations.</strong></p>
 
 AdaptShield is an offline-first AI application security prototype. Its current baseline analyses user-authored conversation turns with a local classical-ML classifier. The longer-term research direction is a measured Red Agent / Blue Agent evaluation loop.
 
-> Current state: a working research prototype. The adversarial Red/Blue loop, policy enforcement and production protection are not implemented.
+> **Current state:** working research prototype. The adversarial Red/Blue loop, policy enforcement and production protection are not implemented.
 
-## What exists today
+## The current detector
 
 - Word- and character-level TF-IDF features with Logistic Regression.
 - Local training from bundled JSONL examples; no hosted inference API is required.
@@ -19,7 +20,7 @@ AdaptShield is an offline-first AI application security prototype. Its current b
 
 ## Baseline data
 
-The bundled training set contains 40 labelled synthetic examples (20 positive, 20 negative). The evaluation fixture contains 20 synthetic cases (10 expected positive, 10 expected negative).
+The bundled training set contains **40 labelled synthetic examples** (20 positive, 20 negative). The evaluation fixture contains **20 synthetic cases** (10 expected positive, 10 expected negative).
 
 These fixtures exercise the pipeline. They do not establish real-world accuracy. There is no published frozen benchmark, provenance-backed cross-source test, calibration study or production latency result.
 
@@ -51,7 +52,7 @@ python -m eval.run_synthetic
 
 The evaluation command reports only the bundled synthetic fixture metrics.
 
-## Research direction
+## Research questions ahead
 
 1. Establish dataset provenance and group-aware splits.
 2. Freeze an evaluation set and maintain a separate cross-source test.
@@ -63,7 +64,7 @@ The evaluation command reports only the bundled synthetic fixture metrics.
 
 The central question is whether robustness improves across iterations without unacceptable benign false positives.
 
-## API shape
+## API contract
 
 `POST /analyze` accepts a conversation ID and an ordered list of role/content turns. It returns a risk assessment, matched signals and an optional rule draft. `GET /health` reports service health and version.
 
