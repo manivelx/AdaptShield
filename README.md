@@ -1,12 +1,14 @@
-<p align="center"><img src="./logo.svg" width="76" alt="AdaptShield layered trust mark" /></p>
-
+<p align="center"><img src="./logo.svg" width="54" alt="AdaptShield symbol" /></p>
 <h1 align="center">AdaptShield</h1>
-<p align="center"><strong>Researching prompt-injection detection in multi-turn AI conversations.</strong></p>
+<p align="center"><strong>Reading the risk in AI conversations.</strong></p>
+<p align="center">
+<img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&labelColor=171717" alt="Python" />
+<img src="https://img.shields.io/badge/scikit-learn-F7931E?style=flat-square&labelColor=171717" alt="scikit-learn" />
+<img src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&labelColor=171717" alt="FastAPI" />
+<img src="https://img.shields.io/badge/Pydantic-E92063?style=flat-square&labelColor=171717" alt="Pydantic" />
+</p>
 
-AdaptShield is an offline-first AI application security prototype. Its current baseline analyses user-authored conversation turns with a local classical-ML classifier. The longer-term research direction is a measured Red Agent / Blue Agent evaluation loop.
-
-> **Current state:** working research prototype. The adversarial Red/Blue loop, policy enforcement and production protection are not implemented.
-
+AdaptShield is an offline-first research prototype for analysing user-authored turns in multi-turn AI conversations. Its current baseline uses word- and character-level TF-IDF features with Logistic Regression; it is a research detector, not a production guardrail.
 ## The current detector
 
 - Word- and character-level TF-IDF features with Logistic Regression.
