@@ -23,7 +23,7 @@ The repository currently contains an offline classical-ML prototype:
 - **Signals:** a small set of explicit phrase patterns can attach turn-level evidence; otherwise a learned-pattern signal may be emitted when the model score crosses the configured threshold.
 - **API:** POST /analyze and GET /health.
 - **Rule drafting:** a flagged assessment can produce a text rule draft. This is not an executable policy engine and is not enforced against an upstream model.
-- **Synthetic evaluation:** a small held-out synthetic fixture runner reports confusion counts, precision, recall, and F1.
+- **Synthetic evaluation:** a separate small synthetic fixture runner reports confusion counts, precision, recall, and F1; independence from the training distribution has not been established.
 - **Tests and CI:** pytest tests and a GitHub Actions workflow are present. Their latest execution result is not asserted here.
 
 ### Current data and evaluation limits
