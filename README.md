@@ -21,14 +21,12 @@
 **Primary focus:** AI security, defensive detection, explainability, reproducible evaluation.
 
 <h2 align="center">• why adaptshield •</h2>
-<hr />
 
 AdaptShield explores how an application can assess conversational input for prompt-attack patterns without sending conversation content to a hosted inference API. The long-term research direction is an adversarial feedback loop: a Red Agent generates controlled attack variations, while a Blue detector is evaluated and improved using reviewed examples.
 
 The key research claim we intend to investigate is **measured robustness change across Red/Blue rounds**. AdaptShield must not claim to prevent all prompt injection or to provide production-grade protection.
 
 <h2 align="center">• current implementation •</h2>
-<hr />
 
 The repository currently contains an offline classical-ML prototype:
 
@@ -49,7 +47,6 @@ The bundled training file currently contains **40 labelled synthetic examples** 
 These small, hand-authored examples are useful for exercising the pipeline, not for establishing real-world accuracy. The evaluation cases are not yet a documented frozen benchmark with provenance, group-aware split guarantees, or cross-source validation. No benchmark result is claimed in this README.
 
 <h2 align="center">• quick start •</h2>
-<hr />
 
 Requires Python 3.11 or newer.
 
@@ -75,7 +72,6 @@ Run tests and the synthetic evaluation:
 The evaluation command reports metrics for the bundled synthetic fixture only. Do not present those figures as real-world detection performance.
 
 <h2 align="center">• api •</h2>
-<hr />
 
 - GET /health — service health and version.
 - POST /analyze — analyses a conversation and returns a threat score, matched signals, and an optional rule draft.
@@ -91,7 +87,6 @@ Example request:
     }
 
 <h2 align="center">• planned red agent vs blue agent direction •</h2>
-<hr />
 
 The next major research milestone is to evolve the current detector into a measured adversarial evaluation system:
 
@@ -107,7 +102,6 @@ The next major research milestone is to evolve the current detector into a measu
 See ROADMAP.md for the staged plan and acceptance gates.
 
 <h2 align="center">• security and privacy •</h2>
-<hr />
 
 - Inference and training are local in the current implementation; no external model API is required.
 - Treat conversation input and dataset rows as untrusted.
@@ -119,7 +113,6 @@ See ROADMAP.md for the staged plan and acceptance gates.
 - Use AdaptShield only for defensive evaluation and systems you own or are authorised to assess.
 
 <h2 align="center">• known limitations •</h2>
-<hr />
 
 - The bundled dataset is small and synthetic.
 - The current model is a binary classifier; it does not provide a validated multi-class attack taxonomy.
@@ -130,11 +123,9 @@ See ROADMAP.md for the staged plan and acceptance gates.
 - No production security guarantee is made.
 
 <h2 align="center">• repository status •</h2>
-<hr />
 
 This README separates what exists today from planned research. A feature is complete only after its implementation, relevant tests, documentation, and user-run evidence are available. See ROADMAP.md.
 
 <h2 align="center">• license •</h2>
-<hr />
 
 A license file has not yet been added. Choose and add a license before publishing a release.
