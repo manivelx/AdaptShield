@@ -114,4 +114,4 @@ This README separates what exists today from planned research. A feature is comp
 
 ## License
 
-MIT. See LICENSE.
+A license file has not yet been added. Choose and add a license before publishing a release.
