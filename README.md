@@ -1,12 +1,13 @@
 <p align="center">
-  <img src="./readme-banner.svg" alt="AdaptShield — LLM PROMPT-INJECTION RESEARCH · LOCAL ML DETECTION" width="100%" />
+  <img src="./readme-banner.svg" alt="AdaptShield — CONVERSATION RISK ANALYSIS · LOCAL TF-IDF CLASSIFIER" width="100%" />
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Python-171717?style=for-the-badge&labelColor=8B5CF6" alt="Python" />
-  <img src="https://img.shields.io/badge/TF-IDF-171717?style=for-the-badge&labelColor=8B5CF6" alt="TF-IDF" />
-  <img src="https://img.shields.io/badge/Logistic_Regression-171717?style=for-the-badge&labelColor=8B5CF6" alt="Logistic Regression" />
-  <img src="https://img.shields.io/badge/FastAPI-171717?style=for-the-badge&labelColor=8B5CF6" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/Word_%2B_Char_TF-IDF-8B7CFF?style=for-the-badge&labelColor=171717" alt="Word + Char TF-IDF" />
+  <img src="https://img.shields.io/badge/Logistic_Classifier-FF5A5F?style=for-the-badge&labelColor=171717" alt="Logistic Classifier" />
+  <img src="https://img.shields.io/badge/Conversation_Turn_Filter-55D6BE?style=for-the-badge&labelColor=171717" alt="Conversation Turn Filter" />
+  <img src="https://img.shields.io/badge/FastAPI_%2F_Pydantic-60A5FA?style=for-the-badge&labelColor=171717" alt="FastAPI / Pydantic" />
+  <img src="https://img.shields.io/badge/Synthetic_Fixture_Eval-F5A524?style=for-the-badge&labelColor=171717" alt="Synthetic Fixture Eval" />
 </p>
 
 <p align="center">
