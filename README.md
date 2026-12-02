@@ -1,16 +1,23 @@
+<h1 align="center">AdaptShield</h1>
+
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=rect&color=0:101010,100:351010&height=170&section=header&text=AdaptShield&fontSize=40&fontColor=ffffff&fontAlignY=42&desc=AI%20APPLICATION%20SECURITY%20%C2%B7%20PROMPT-INJECTION%20RESEARCH&descAlignY=70&descSize=14" alt="AdaptShield — AI APPLICATION SECURITY · PROMPT-INJECTION RESEARCH" width="100%" />
+  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=18&duration=2800&pause=900&color=E53935&center=true&vCenter=true&width=900&lines=PYTHON%20%20%C2%B7%20%20MACHINE-LEARNING%20%20%C2%B7%20%20NLP%20%20%C2%B7%20%20AI-SECURITY" alt="python, machine-learning, nlp, ai-security" />
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/BUILT%20BY-MANIVELX-E53935?style=for-the-badge&labelColor=171717" alt="Built by manivelx" />
-  <a href="https://github.com/manivelx"><img src="https://img.shields.io/badge/GITHUB-%40manivelx-ffffff?style=for-the-badge&logo=github&logoColor=white&labelColor=171717" alt="GitHub profile" /></a>
-  <a href="https://manivelx.github.io"><img src="https://img.shields.io/badge/PORTFOLIO-VISIT-E53935?style=for-the-badge&labelColor=171717" alt="Portfolio" /></a>
+  <img src="https://img.shields.io/badge/PYTHON-171717?style=for-the-badge&labelColor=E53935" alt="python" />
+  <img src="https://img.shields.io/badge/MACHINE-LEARNING-171717?style=for-the-badge&labelColor=E53935" alt="machine-learning" />
+  <img src="https://img.shields.io/badge/NLP-171717?style=for-the-badge&labelColor=E53935" alt="nlp" />
+  <img src="https://img.shields.io/badge/AI-SECURITY-171717?style=for-the-badge&labelColor=E53935" alt="ai-security" />
+</p>
+
+<p align="center">
+  <a href="https://github.com/manivelx">GITHUB</a> · <a href="https://manivelx.github.io">PORTFOLIO</a>
 </p>
 
 ---
 
-> An offline-first AI security research prototype for analysing prompt-injection and jailbreak patterns in LLM conversations, with a planned Red Agent vs Blue Agent adversarial evaluation loop.
+An offline-first AI security research prototype for analysing prompt-injection and jailbreak patterns in LLM conversations, with a planned Red Agent vs Blue Agent adversarial evaluation loop.
 
 **Status:** Existing research prototype; Red/Blue loop is planned, not implemented.  
 **Current implementation:** Python 3.11+, scikit-learn, FastAPI, Pydantic.  
