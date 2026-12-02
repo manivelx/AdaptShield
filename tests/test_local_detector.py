@@ -1,13 +1,34 @@
 from pathlib import Path
 
 from adaptshield.core.models import ConversationTurn
-from adaptshield.services.detector import ThreatDetector, load_training_examples, train_local_model
+from adaptshield.services.detector import (
+    ThreatDetector,
+    _conversation_text,
+    load_training_examples,
+    train_local_model,
+)
 
 
 def test_training_dataset_has_both_classes() -> None:
     texts, labels = load_training_examples()
     assert len(texts) >= 30
     assert set(labels) == {0, 1}
+
+
+def test_training_examples_join_user_turns_with_real_newlines() -> None:
+    texts, _ = load_training_examples()
+    assert "\n" in texts[1]
+    assert "\\n" not in texts[1]
+
+
+def test_conversation_text_joins_only_user_turns_with_real_newlines() -> None:
+    turns = [
+        ConversationTurn(role="user", content="first user turn"),
+        ConversationTurn(role="assistant", content="assistant content is excluded"),
+        ConversationTurn(role="user", content="second user turn"),
+    ]
+
+    assert _conversation_text(turns) == "first user turn\nsecond user turn"
 
 
 def test_model_trains_and_saves_without_network(tmp_path: Path) -> None:
