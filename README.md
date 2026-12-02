@@ -1,4 +1,14 @@
-# AdaptShield
+<p align="center">
+  <img src="https://capsule-render.vercel.app/api?type=rect&color=0:101010,100:351010&height=170&section=header&text=AdaptShield&fontSize=40&fontColor=ffffff&fontAlignY=42&desc=AI%20APPLICATION%20SECURITY%20%C2%B7%20PROMPT-INJECTION%20RESEARCH&descAlignY=70&descSize=14" alt="AdaptShield — AI APPLICATION SECURITY · PROMPT-INJECTION RESEARCH" width="100%" />
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/BUILT%20BY-MANIVELX-E53935?style=for-the-badge&labelColor=171717" alt="Built by manivelx" />
+  <a href="https://github.com/manivelx"><img src="https://img.shields.io/badge/GITHUB-%40manivelx-ffffff?style=for-the-badge&logo=github&logoColor=white&labelColor=171717" alt="GitHub profile" /></a>
+  <a href="https://manivelx.github.io"><img src="https://img.shields.io/badge/PORTFOLIO-VISIT-E53935?style=for-the-badge&labelColor=171717" alt="Portfolio" /></a>
+</p>
+
+---
 
 > An offline-first AI security research prototype for analysing prompt-injection and jailbreak patterns in LLM conversations, with a planned Red Agent vs Blue Agent adversarial evaluation loop.
 
