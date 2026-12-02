@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./logo.svg" width="96" height="96" alt="AdaptShield adaptive trust boundary" />
+  <img src="./logo.svg" width="100%" alt="AdaptShield project banner" />
 </p>
 <h1 align="center">AdaptShield</h1>
 <p align="center"><strong>Reading the risk in AI conversations.</strong></p>
