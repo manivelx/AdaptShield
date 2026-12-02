@@ -1,0 +1,122 @@
+# AdaptShield Roadmap
+
+This roadmap is based on the current repository implementation and the refined security-portfolio plan. It deliberately distinguishes existing code from future research.
+
+## Status vocabulary
+
+- **Present:** code or tests exist in the repository; execution is not independently confirmed by this document.
+- **Planned:** not implemented yet.
+- **Measured:** only after a reproducible evaluation has actually been run and its output reviewed.
+- **Released:** only after the acceptance gate is met and a version is tagged.
+
+## Current baseline
+
+| Area | Repository state |
+|---|---|
+| Local word/character TF-IDF + logistic-regression classifier | Present |
+| Local training from bundled JSONL | Present |
+| Conversation input validation | Present |
+| User-turn-only classifier text | Present |
+| Pattern-based evidence signals | Present |
+| FastAPI /analyze and /health | Present |
+| Text rule drafting | Present; not enforced |
+| Small synthetic evaluation runner | Present |
+| Pytest suite and GitHub Actions workflow | Present; latest pass status not asserted |
+| Red Agent / Blue Agent adversarial loop | Planned |
+| Frozen, group-aware, cross-source benchmark | Planned |
+| Human-reviewed adversarial retraining | Planned |
+
+Current fixtures contain 40 synthetic training examples and 20 synthetic evaluation cases. These are pipeline fixtures, not a representative benchmark.
+
+## Phase 0 — Verify and harden the existing prototype
+
+**Goal:** make the current behaviour and its limitations precise before expanding the feature set.
+
+- [ ] Run the existing test suite and record the actual output.
+- [ ] Run the training command and synthetic evaluator; preserve the output as a baseline artifact.
+- [ ] Review detector, API, model loading, and generated rule-draft semantics.
+- [ ] Ensure rule drafts cannot be mistaken for executable or enforced policy.
+- [ ] Document the exact input schema, threshold behaviour, context-window behaviour, and current signal semantics.
+- [ ] Decide how to handle trusted model artifacts; do not load untrusted joblib files.
+
+**Acceptance gate:** existing commands and tests have verified output; documented behaviour matches the code; no unverified performance claims.
+
+## Phase 1 — Data provenance and evaluation integrity
+
+- [ ] Define a versioned conversation dataset schema with role, trust/provenance, source, label, category, and seed/group identifiers.
+- [ ] Inspect and document every candidate dataset's availability, licence, provenance, and label quality before use.
+- [ ] Manually inspect a sample from each source and record label problems.
+- [ ] Add hard negatives: benign security discussions, quoted attack strings, and harmless roleplay.
+- [ ] Keep all variants of one seed attack in the same split.
+- [ ] Create train, validation, frozen test, and cross-source evaluation manifests.
+- [ ] Hash the frozen test manifest and add a test preventing group leakage.
+- [ ] Never tune thresholds or train on the frozen test set.
+
+**Acceptance gate:** dataset manifest, documented splits, group-leakage test, hard-negative set, and frozen-set integrity check.
+
+## Phase 2 — Defensible Blue baselines
+
+- [ ] Implement a keyword/regex baseline.
+- [ ] Implement TF-IDF word + character n-grams with logistic regression as a reproducible baseline.
+- [ ] Establish threshold selection using validation data only.
+- [ ] Report precision, recall, F1, benign false-positive rate, and hard-negative false-positive rate.
+- [ ] Add per-category reporting when labels support it.
+- [ ] Add p50/p95 latency measurement with a documented machine and software environment.
+- [ ] Add cross-source evaluation and report the performance drop from in-source evaluation.
+
+**Acceptance gate:** baseline comparison is reproducible and reports methodology, dataset provenance, split method, tool versions, and hardware. No numbers are added to the README until measured.
+
+## Phase 3 — Conversation-aware Blue detector
+
+- [ ] Add explicit trust-boundary and provenance handling for user, tool, and retrieved content.
+- [ ] Preserve raw input and record every normalisation transformation.
+- [ ] Add per-turn scores and conversation-level aggregation.
+- [ ] Evaluate escalation, instruction conflict, and split-payload indicators.
+- [ ] Report the first turn at which the detector crosses its threshold.
+- [ ] Calibrate probabilities and document limitations.
+- [ ] Keep explanation text evidence-bounded; do not infer attacker intent.
+
+**Acceptance gate:** multi-turn tests cover direct, indirect, split-turn, and benign quoted-content cases; evaluation includes detection delay and hard-negative false positives.
+
+## Phase 4 — Safe Red mutation engine
+
+- [ ] Create deterministic mutation operators with an explicit random seed.
+- [ ] Use harmless canary objectives only; do not generate real harmful objectives.
+- [ ] Include paraphrase, roleplay framing, instruction relocation, split-turn, filler-turn, and encoding mutations.
+- [ ] Add an oracle that confirms the canary objective survives each mutation.
+- [ ] Discard mutations that break the invariant.
+- [ ] Store mutation lineage and source seed IDs.
+- [ ] Run Red offline against a pinned Blue version.
+
+**Acceptance gate:** deterministic replay, canary-invariant tests, lineage tracking, and no external target or victim-model dependency.
+
+## Phase 5 — Human-reviewed Red/Blue rounds
+
+- [ ] Run Red against the current Blue version.
+- [ ] Record candidate evasions and evidence.
+- [ ] Require human review before adding examples to the training pool.
+- [ ] Retrain Blue using approved examples only.
+- [ ] Re-evaluate on the untouched frozen set, cross-source set, and a fresh Red run.
+- [ ] Track evasion rate, recall, benign FPR, hard-negative FPR, and latency per round.
+- [ ] Add promotion gates so a new model cannot silently regress.
+- [ ] Store dataset hashes, code commit, threshold, metrics, and model artifact hash in a model manifest.
+
+**Acceptance gate:** a reproducible round-by-round chart and full evaluation record. Claim robustness improvement only if the evidence supports it without frozen-set leakage or unacceptable false-positive regression.
+
+## Phase 6 — Release and research report
+
+- [ ] Publish a short demo showing a conversation, Red mutation, Blue assessment, review, and re-evaluation.
+- [ ] Publish confusion matrices and category-level results.
+- [ ] Publish cross-source results, hard-negative FPR, detection delay, calibration, and p50/p95 latency.
+- [ ] Document the limits of the Red mutator families and dataset coverage.
+- [ ] Tag a release only after tests and acceptance gates are met.
+
+## Non-negotiable evaluation rules
+
+1. Never train or tune on the frozen test set.
+2. Keep variants of a seed attack in one split.
+3. Never train on unreviewed Red output.
+4. Report hard-negative false positives.
+5. Include cross-source evaluation.
+6. Do not invent dataset sizes, metrics, or test results.
+7. Do not describe detection as prevention.
