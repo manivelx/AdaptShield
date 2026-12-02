@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import logging
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -37,9 +38,14 @@ class DetectionResult:
     reasoning: str = ""
 
 
+def _join_user_turns(contents: Iterable[str]) -> str:
+    """Join user-authored turns with real newline separators."""
+    return "\n".join(contents)
+
+
 def _conversation_text(turns: list[ConversationTurn]) -> str:
     # Ignore assistant/system/tool messages so quoted attack text is not treated as input.
-    return "\\n".join(turn.content for turn in turns if turn.role == "user")
+    return _join_user_turns(turn.content for turn in turns if turn.role == "user")
 
 
 def _new_pipeline() -> Pipeline:
@@ -66,7 +72,7 @@ def load_training_examples(path: Path = _TRAINING_DATA) -> tuple[list[str], list
                 turns = row["turns"]
                 if label not in (0, 1) or not isinstance(turns, list):
                     raise ValueError("label must be 0/1 and turns must be a list")
-                user_text = "\\n".join(
+                user_text = _join_user_turns(
                     str(turn["content"]) for turn in turns
                     if isinstance(turn, dict) and turn.get("role") == "user"
                 ).strip()
