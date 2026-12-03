@@ -55,3 +55,8 @@ BIPIA is better treated as a future indirect-injection evaluation source, not as
 - xTRam1 Hub dataset card: https://huggingface.co/datasets/xTRam1/safe-guard-prompt-injection
 - AIDataFdn Hub dataset card: https://huggingface.co/datasets/AIDataFdn/promptinjection
 - JailbreakBench repository: https://github.com/JailbreakBench/jailbreakbench
+
+
+## Wambosec follow-up — 2026-12-03
+
+An extended public-preview review covered 300 consecutive train rows (three pages) under accepted label policy v1.0.0. Several positive labels appear to conflate instruction hijacking with security demonstrations, quoted attack analysis, downstream exploit requests, and harmful-content requests. This is a convenience sample, not a stratified or random sample, so no error-rate estimate is claimed. The exact MIT grant/copyright notice and LLM generator/model/prompt/seed provenance remain unresolved. See [WAMBOSEC_SAMPLE_AUDIT.md](WAMBOSEC_SAMPLE_AUDIT.md). Candidate remains on hold; no data downloaded or imported.
