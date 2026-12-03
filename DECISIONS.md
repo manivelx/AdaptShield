@@ -59,10 +59,20 @@ Record material decisions that affect architecture, security, data, evaluation, 
 
 ## D-007 — Exclude the local editable project from installed dependency audit
 
+- **Status:** Superseded by D-008
+- **Date:** 2026-12-03
+- **Decision:** Initially attempted `pip-audit --strict --skip-editable` against the installed CI environment.
+- **Context:** CI installs AdaptShield with `pip install -e ".[dev]"`. The pip-audit 2.10.1 environment scan still failed with `distribution marked as editable` despite the flag.
+- **Consequences:** This approach was not retained. See D-008 for the validated replacement design.
+- **Evidence:** PR #7 runs #113 and #114, job logs at the audit step.
+
+
+## D-008 — Audit a pinned inventory of installed third-party packages
+
 - **Status:** Accepted
 - **Date:** 2026-12-03
-- **Decision:** Run `pip-audit --strict --skip-editable` against the installed CI environment.
-- **Context:** CI installs AdaptShield with `pip install -e ".[dev]"`. The environment audit then attempted to look up the local editable distribution (`adaptshield==0.2.0`) on PyPI and failed because the project is not published there. This was a dependency-collection error, not a vulnerability finding.
-- **Alternatives considered:** Audit only `requirements.txt` (would omit development dependencies); publish the project solely to satisfy the audit (unnecessary); suppress the failure (would weaken the gate).
-- **Consequences:** pip-audit skips only the local editable project while continuing to audit installed third-party runtime and development dependencies. Vulnerability findings and strict dependency-collection failures remain fatal.
-- **Evidence:** pip-audit CLI documents `--skip-editable`; PR #7 runs #105 and #106 exposed the editable-install collection issue.
+- **Decision:** Generate an exact-version inventory of installed non-editable packages using `python -m pip list --format=freeze --exclude-editable`, then run `pip-audit --strict --no-deps --requirement <inventory>`.
+- **Context:** The project is installed editable in CI for tests. pip-audit 2.10.1 fails on this editable distribution even with `--skip-editable`. Auditing only `requirements.txt` would omit development dependencies.
+- **Alternatives considered:** Revert to runtime-only audit (incomplete); publish the project solely to satisfy the scanner (unnecessary); suppress the scanner failure (unacceptable); use a pinned inventory of the actual installed third-party environment.
+- **Consequences:** The generated inventory includes installed runtime and development packages with exact versions. The editable local project is excluded by pip's listing command. pip-audit uses `--no-deps` because every listed package is already pinned; vulnerability findings and audit errors remain fatal.
+- **Evidence:** pip documentation for `pip list --exclude-editable`; pip-audit CLI documentation for `--no-deps` requiring exact pins; CI runs #113/#114.
