@@ -91,7 +91,7 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Required stable sample IDs and group IDs; root samples identify themselves as their seed, and mutations retain the seed group while recording parent, family, operator, seed, and version.
 - Added a training-admission property requiring approved label and privacy review plus approved or explicitly not-applicable licence status.
 - Public dataset records require a source URI, licence identifier, and licence evidence. Completed licence decisions require reviewer and timestamp.
-- Added 10 schema regression tests covering valid/pending records, approval gates, public-source evidence, mutation lineage/group integrity, and unknown-field rejection.
+- Added schema regression coverage for valid/pending records, approval gates, public-source evidence, mutation lineage/group integrity, and unknown-field rejection.
 - Added `docs/DATASET_SCHEMA.md`. The current legacy 40-example training fixture and 20-case evaluation fixture have not yet been migrated and are not provenance-complete.
 - Verified push run #189 (`47157970602`) and PR run #190 (`47157978567`) both passed every workflow step on schema head `af88f412cb5483fac74640d4d989e7433c889fd8`; pytest reported 30 passed, dependency audit found no known vulnerabilities, and training/evaluation/package builds passed.
 - Added preliminary candidate-source research in `docs/DATASET_RESEARCH.md`; no external dataset has been downloaded, imported, or added to training.
@@ -106,3 +106,13 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Tensor Trust data is held because the data repository does not visibly declare a dataset licence; the separate code repository's BSD-2-Clause licence is not assumed to cover the data.
 - deepset has conflicting licence metadata; xTRam1 lacks a clear Hub licence declaration and mixes seed sources; AIDataFdn has sparse provenance and broad mixed labels; JailbreakBench is a jailbreak/misuse behaviour benchmark rather than direct prompt-injection data.
 - No external data was downloaded or imported. The next task is a pinned, stratified Wambosec sample audit followed by jcanode source/licence investigation.
+
+
+## 2026-12-03 — Dataset generation provenance and pinned source revisions
+
+- Extended dataset schema v1.0.0 with a required generation record: human, template, LLM, mixed, or unknown, with optional generator/version, prompt-template ID/version, seed, and timestamp.
+- Training eligibility now rejects mixed/unknown generation and template/LLM records without generator name/version, prompt-template ID/version, and seed.
+- Public dataset records now require an immutable source revision, stable source-record ID, source URI, licence ID, and licence evidence.
+- Added regression tests for missing generator lineage and missing public source revision/record ID. The stricter schema requires fresh CI; the prior schema baseline's 30-test CI result does not validate these latest additions.
+- Added `docs/WAMBOSEC_SAMPLE_AUDIT.md` with preview-level findings. Wambosec remains on hold because its card does not disclose the generator/model/prompt/seed details needed for training eligibility.
+- No external dataset was downloaded, imported, or used for training.
