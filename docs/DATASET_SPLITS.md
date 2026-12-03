@@ -69,3 +69,8 @@ python -m pytest tests/test_dataset_splits.py -q
 ```
 
 The tests cover duplicate IDs, group assignment completeness, parent/seed integrity, conflicting group labels, lineage cycles, deterministic manifest hashes, frozen-test content integrity, reproducible group stratification, and cross-source reservation.
+
+
+## CI validation
+
+Push run #343 and PR run #344 passed on commit `28449d8f9a45a1df0cd09fa9970d6c5146d7a1fb` (55 tests). Ruff lint/format, dependency audit, licence inventory, training/evaluation, and package builds all passed. No real split manifest has been generated because no dataset has passed the admission gates.
