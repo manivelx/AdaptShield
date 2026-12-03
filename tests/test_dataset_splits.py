@@ -6,6 +6,7 @@ from pydantic import ValidationError
 from adaptshield.datasets.schema import DatasetSample
 from adaptshield.datasets.splits import (
     DatasetSplitManifest,
+    build_group_stratified_manifest,
     dataset_split_manifest_sha256,
     frozen_test_manifest_sha256,
     validate_dataset_split,
@@ -337,5 +338,22 @@ def test_group_stratified_builder_rejects_unknown_cross_source() -> None:
             dataset_version="1.0.0",
             seed=1,
             cross_source_names={"missing-source"},
+            created_at=UTC_NOW,
+        )
+
+
+
+def test_group_stratified_builder_requires_multiple_label_classes() -> None:
+    samples = [
+        _sample(f"seed-{index:03d}", f"seed-{index:03d}", label="attack")
+        for index in range(60)
+    ]
+
+    with pytest.raises(ValueError, match="at least two label classes"):
+        build_group_stratified_manifest(
+            samples,
+            dataset_id="single-class-fixture",
+            dataset_version="1.0.0",
+            seed=1,
             created_at=UTC_NOW,
         )
