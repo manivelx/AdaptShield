@@ -116,3 +116,11 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Added regression tests for missing generator lineage and missing public source revision/record ID. The stricter schema requires fresh CI; the prior schema baseline's 30-test CI result does not validate these latest additions.
 - Added `docs/WAMBOSEC_SAMPLE_AUDIT.md` with preview-level findings. Wambosec remains on hold because its card does not disclose the generator/model/prompt/seed details needed for training eligibility.
 - No external dataset was downloaded, imported, or used for training.
+
+## 2026-12-03 — Dataset schema v1.0.0 validated
+
+- The extended schema, including generation provenance and immutable public source identity, passed push run #237 (`47159934649`) and PR run #238 (`47159944608`) on exact head `7b9df1648dc8ed865d8c41b0c37e155b99e54d7a`.
+- All CI steps passed; 33 pytest tests passed (push 1.81s; PR 1.67s); pip-audit reported no known vulnerabilities; licence inventory, training, synthetic evaluation, and source/wheel builds passed.
+- Synthetic fixture remained TP=10, FP=0, TN=10, FN=0 over 20 cases only.
+- Wambosec preview audit remains a hold. jcanode source review identified upstream Alpaca CC BY-NC 4.0, Dolly CC BY-SA 3.0, and OpenAssistant Apache-2.0 materials; do not assume the aggregate Apache-2.0 dataset tag clears these upstream terms.
+- No external data was downloaded, imported, or added to training.
