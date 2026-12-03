@@ -72,4 +72,4 @@ This is a promising larger candidate because it has per-record source and synthe
 
 ## Label-policy dependency
 
-The proposed four-way label policy is in [LABEL_POLICY.md](LABEL_POLICY.md). In particular, unsafe downstream payload requests without instruction hijacking should remain out-of-scope rather than being relabelled as prompt injection. The policy is not yet accepted.
+The accepted four-way label policy v1.0.0 is in [LABEL_POLICY.md](LABEL_POLICY.md). Unsafe downstream payload requests without instruction hijacking are `out_of_scope`, not prompt-injection positives. The candidate remains on hold for source-level rights, ToxiGen discrepancy, raw split-schema, and synthetic-generation provenance review. Policy acceptance does not approve this dataset.
