@@ -182,3 +182,14 @@ Record material decisions that affect architecture, security, data, evaluation, 
 - **Alternatives considered:** binary malicious/benign classification (conflates harmfulness and prompt injection); payload-presence detection (different target); four-way conversation-level policy with a strict binary training-admission subset.
 - **Consequences:** Only reviewed `attack` and `benign` records may enter the current binary detector. `out_of_scope` and `ambiguous` are excluded. Policy acceptance does not approve Wambosec, jcanode, or any other source. Each record still requires human label/privacy review and independent provenance/licence admission. The current schema does not yet persist the policy version per record; add this before large-scale annotation.
 - **Evidence:** `docs/LABEL_POLICY.md`, `docs/DATASET_SCHEMA.md`, `docs/WAMBOSEC_SAMPLE_AUDIT.md`, and `docs/JCANODE_REVIEW.md`.
+
+
+## D-019 — Persist label-policy version in dataset review metadata
+
+- **Status:** Accepted
+- **Date:** 2026-12-03
+- **Decision:** Bump the dataset record schema to v1.1.0 and add `review.label_policy_version`. A completed label review (approved or rejected) must record a semantic version matching `MAJOR.MINOR.PATCH`; pending reviews may omit it.
+- **Context:** Accepting a policy without recording which version governed each reviewed label would make later audits and policy changes difficult to reproduce.
+- **Alternatives considered:** Keep policy version only in external annotation notes (weak linkage); require a policy version on every record, including pending records (unnecessary); require it for completed label decisions in the record itself.
+- **Consequences:** Existing v1.0.0 records remain historical and must be migrated explicitly before admission under v1.1.0. No current external records exist to migrate. All approved/rejected label review fixtures must include the policy version.
+- **Evidence:** `adaptshield/datasets/schema.py`, `tests/test_dataset_schema.py`, and `docs/DATASET_SCHEMA.md`. Fresh push/PR CI is pending.
