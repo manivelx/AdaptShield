@@ -2,6 +2,7 @@
 
 from adaptshield.datasets.schema import (
     DATASET_SCHEMA_VERSION,
+    DatasetGeneration,
     DatasetLineage,
     DatasetProvenance,
     DatasetReview,
@@ -11,6 +12,7 @@ from adaptshield.datasets.schema import (
 
 __all__ = [
     "DATASET_SCHEMA_VERSION",
+    "DatasetGeneration",
     "DatasetLineage",
     "DatasetProvenance",
     "DatasetReview",
