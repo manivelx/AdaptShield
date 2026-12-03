@@ -46,13 +46,13 @@ If you need substantial diagnostic output from my workstation, **do not ask me t
 
 Revalidate live GitHub state before acting:
 
-- Active branch: `feat/compute-quality-gates`; PR #7 is draft/open/unmerged and targets `feat/github-compute-architecture`.
-- Phase 0 and Compute Phase B are complete.
-- Dataset schema v1.1.0 with policy-version lineage passed push #407 (`47167262460`) and PR #408 (`47167268566`) on head `15fdd08b1aa4a5b4adeed794160195434b092a0b`; 57 tests passed in both, and all quality workflow steps passed.
-- Label policy v1.0.0 is accepted (D-018). It targets instruction hijacking across instruction hierarchy/trust boundaries; harmful requests without hijacking are out of scope, quoted payload analysis and legitimate security research are benign, and uncertain cases are ambiguous.
-- Group-level split validation, deterministic stratification, optional cross-source holdout, and frozen-test hashing passed CI; no actual split manifest exists.
-- **Next task:** pinned Wambosec sample audit using public preview evidence only, plus exact MIT licence and generation-provenance research. Do not download or import dataset records.
-- Wambosec revision `071ee17` and jcanode revision `61fbe35` remain on hold. No external dataset has been approved or imported.
+- Active branch: `feat/compute-quality-gates`; PR #7 remains draft/open/unmerged and targets `feat/github-compute-architecture`.
+- Dataset schema v1.1.0 with label-policy-version lineage passed push #407 and PR #408 (57 tests each) on head `15fdd08b1aa4a5b4adeed794160195434b092a0b`.
+- Label policy v1.0.0 is accepted (D-018). Group-level split validation, deterministic stratification, cross-source holdout, and frozen-test hashing are implemented; no actual split manifest exists.
+- Wambosec revision `071ee17`: three consecutive train-preview pages (300 rows) reviewed under policy v1.0.0. This is non-random/non-stratified/train-only; candidate label disagreements are recorded in `docs/WAMBOSEC_SAMPLE_AUDIT.md`. No data was downloaded.
+- Wambosec remains on hold: Hub/README declare MIT but no separate LICENSE file is visible in pinned tree; card says LLM-generated but omits model/version, prompt-template/version, and seed; no stable row IDs/lineage; test preview and split leakage remain unverified.
+- jcanode revision `61fbe35` remains on hold for source-level mixed licences, ToxiGen discrepancy, raw split-schema error, and synthetic provenance.
+- **Next task:** seek Wambosec maintainer clarification on exact MIT terms and generator metadata; design reproducible stratified review and duplicate/split-leakage audit. Do not download/import dataset records.
 - Do not create actual split manifests until a source passes rights, privacy, provenance, label, and duplicate/split-leakage review.
 - Do not merge PR #7 or alter PR #5/#6.
 ## Required end-of-session handoff
