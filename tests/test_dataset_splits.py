@@ -6,7 +6,6 @@ from pydantic import ValidationError
 from adaptshield.datasets.schema import DatasetSample
 from adaptshield.datasets.splits import (
     DatasetSplitManifest,
-    dataset_sample_sha256,
     dataset_split_manifest_sha256,
     frozen_test_manifest_sha256,
     validate_dataset_split,
