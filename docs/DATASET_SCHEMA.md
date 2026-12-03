@@ -44,9 +44,9 @@ The `provenance` object records:
 - optional stable `source_record_id` and `source_uri`;
 - `collection_method`: hand-authored, public release, authorized export, or deterministic mutation;
 - timezone-aware `collected_at`;
-- `license_id`, `license_evidence_uri`, and `license_review_status`.
+- `license_id`, `license_evidence_uri`, and `license_review_status`, plus reviewer identity and timezone-aware timestamp for approved/rejected licence decisions.
 
-Public-dataset records must include a source URI, licence identifier and licence evidence URI. An approved licence status requires both the identifier and evidence. A pending or rejected licence review does not qualify a sample for training.
+Public-dataset records must include a source URI, licence identifier and licence evidence URI. An approved licence status requires the identifier, evidence, reviewer, and timestamp. Rejected decisions also retain reviewer and timestamp. A pending or rejected licence review does not qualify a sample for training.
 
 ## Review and admission gate
 
