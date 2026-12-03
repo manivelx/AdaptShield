@@ -1,0 +1,113 @@
+# AdaptShield Development Plan
+
+**Canonical project plan.** The phase definitions and acceptance criteria live in [ROADMAP.md](ROADMAP.md). This file defines how work is selected, executed, validated, and continued across sessions.
+
+## Current project objective
+
+Build an offline-first, reproducible AI-security research framework that evaluates prompt-injection and jailbreak detection through a defensible Blue detector and, in later phases, a controlled Red mutation/evaluation loop.
+
+The current implementation is a small classical-ML prototype. Do not represent planned Red/Blue capabilities as implemented, and do not present synthetic-fixture scores as real-world performance.
+
+## Current execution context
+
+- Active work branch: `feat/compute-quality-gates`
+- Parent architecture branch: `feat/github-compute-architecture`
+- PR #7: draft, open, unmerged; targets `feat/github-compute-architecture`
+- PR #6: draft, open, unmerged; targets its previously agreed base.
+- PR #5: protected from incidental changes; do not modify.
+- Default branch `main`: do not modify directly.
+- Latest verified PR #7 head when this plan was written: `dc629c1fd6991286414dca647efa622e1a425a40`.
+
+Re-check all of these facts against GitHub before acting. This section is a handoff snapshot, not a substitute for live inspection.
+
+## Phase sequence
+
+Follow [ROADMAP.md](ROADMAP.md) in order:
+
+1. Phase 0 — verify and harden the existing prototype.
+2. Phase 1 — data provenance and evaluation integrity.
+3. Phase 2 — defensible Blue baselines.
+4. Phase 3 — conversation-aware Blue detector.
+5. Phase 4 — safe deterministic Red mutation engine.
+6. Phase 5 — human-reviewed Red/Blue rounds.
+7. Phase 6 — release and research report.
+
+Compute/CI implementation is tracked separately in [docs/COMPUTE_ARCHITECTURE.md](docs/COMPUTE_ARCHITECTURE.md). It does not replace the research phases.
+
+## Work selection rule
+
+At the start of every work session:
+
+1. Read `PROJECT_RULES.md`, this file, `ROADMAP.md`, and `CHECKLIST.md`.
+2. Inspect the live branch, working tree, recent commits, open PRs, and relevant CI runs.
+3. Reconcile the repository state with the checklist. Mark stale or unsupported entries as needing verification; do not assume old notes are current.
+4. Select the first unblocked, incomplete task in the current phase. Respect explicit dependencies and approval gates.
+5. State the task and its acceptance criteria before making material changes.
+6. Implement the smallest coherent change, preserving unrelated work.
+7. Run targeted tests first, then all required validation.
+8. Update the checklist, roadmap status, decision record, and changelog as applicable in the same work increment.
+9. Commit to the approved working branch and report commit SHA, evidence, and remaining blockers.
+10. Continue to the next task only when its dependencies are satisfied and the user has not asked to stop.
+
+Do not skip a phase acceptance gate to start later-phase feature work.
+
+## Completion definition
+
+A task is complete only when all applicable conditions are met:
+
+- Implementation exists on the intended branch.
+- Relevant automated tests pass.
+- Required CI checks pass for the exact head commit.
+- Documentation accurately describes the implementation.
+- Security, privacy, licensing, and data-provenance implications are addressed.
+- Checklist status includes evidence (test command/run URL, commit, artifact, or review reference).
+- No unresolved blocker is hidden by marking the task complete.
+
+A commit existing is not proof that a feature works. A green CI run is not proof of real-world detection quality.
+
+## Change and approval boundaries
+
+- Never merge a PR, enable auto-merge, publish a release, deploy, or change protected-branch policy without explicit user approval.
+- Do not push directly to `main`.
+- Do not alter PR #5 or merge PR #6/#7 without explicit authorization.
+- Keep dependent PR base/head relationships intact unless the user approves a change.
+- Do not add secrets, write permissions, self-hosted runners, paid compute, external inference APIs, or data uploads without an approved design.
+- Do not silently change the model, dataset, evaluation split, thresholds, or research claims.
+- If a task requires a destructive action or an architecture decision outside the approved plan, stop and request approval.
+
+## Validation and evidence
+
+For every completed task, record:
+
+- Date/time (UTC where possible)
+- Branch and commit SHA
+- Commands or workflow run URL
+- Exact pass/fail result
+- Test/evaluation scope and limitations
+- Any skipped/deferred checks and why
+
+Never invent command output, CI status, metrics, dataset sizes, or test results.
+
+## Large diagnostic-output handoff
+
+If information is needed from the user's workstation and the expected output is large:
+
+1. Provide one safe, self-contained diagnostic script.
+2. Prefer read-only inspection; explain any command that changes state before including it.
+3. Have the script write a timestamped report file, preferably plain text or a compressed archive when appropriate.
+4. Tell the user exactly how to run it and where the report will be saved.
+5. Ask the user to attach that report file.
+6. Inspect the attached file and continue from its actual contents.
+
+Do not ask the user to paste thousands of lines into chat. For small outputs, ask for the concise command output directly. Never collect secrets, tokens, private keys, passwords, or unnecessary personal data. Redact sensitive values in scripts and reports.
+
+## Session handoff
+
+At the end of each substantial session:
+
+- Update [CHECKLIST.md](CHECKLIST.md) with the exact next task and blockers.
+- Update [CHANGELOG.md](CHANGELOG.md) with meaningful repository changes.
+- Record material architecture decisions in [DECISIONS.md](DECISIONS.md).
+- Leave a concise handoff containing branch, head SHA, PR, latest CI status, completed evidence, next command/action, and protected boundaries.
+
+The new-chat prompt is maintained in [docs/NEW_CHAT_PROMPT.md](docs/NEW_CHAT_PROMPT.md).
