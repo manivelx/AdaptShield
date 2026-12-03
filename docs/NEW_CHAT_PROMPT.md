@@ -47,12 +47,11 @@ If you need substantial diagnostic output from my workstation, **do not ask me t
 Revalidate live GitHub state before acting:
 
 - Active branch: `feat/compute-quality-gates`; PR #7 remains draft/open/unmerged and targets `feat/github-compute-architecture`.
-- Dataset schema v1.1.0 with label-policy-version lineage passed push #407 and PR #408 (57 tests each) on head `15fdd08b1aa4a5b4adeed794160195434b092a0b`.
+- Dataset schema v1.1.0 with policy-version lineage passed push #407/PR #408 (57 tests each) on head `15fdd08b1aa4a5b4adeed794160195434b092a0b`.
 - Label policy v1.0.0 is accepted (D-018). Group-level split validation, deterministic stratification, cross-source holdout, and frozen-test hashing are implemented; no actual split manifest exists.
 - Wambosec revision `071ee17`: three consecutive train-preview pages (300 rows) reviewed under policy v1.0.0. This is non-random/non-stratified/train-only; candidate label disagreements are recorded in `docs/WAMBOSEC_SAMPLE_AUDIT.md`. No data was downloaded.
-- Wambosec remains on hold: Hub/README declare MIT but no separate LICENSE file is visible in pinned tree; card says LLM-generated but omits model/version, prompt-template/version, and seed; no stable row IDs/lineage; test preview and split leakage remain unverified.
-- jcanode revision `61fbe35` remains on hold for source-level mixed licences, ToxiGen discrepancy, raw split-schema error, and synthetic provenance.
-- **Next task:** seek Wambosec maintainer clarification on exact MIT terms and generator metadata; design reproducible stratified review and duplicate/split-leakage audit. Do not download/import dataset records.
+- Wambosec and jcanode remain on hold. Maintainer questions are drafted in `docs/DATASET_MAINTAINER_QUESTIONS.md`; no message has been posted. Obtain explicit approval before external outreach.
+- **Next task:** review/approve the prepared maintainer questions for posting. Then continue source-rights, generation-provenance, label, and split-integrity review. Do not download/import records.
 - Do not create actual split manifests until a source passes rights, privacy, provenance, label, and duplicate/split-leakage review.
 - Do not merge PR #7 or alter PR #5/#6.
 ## Required end-of-session handoff
