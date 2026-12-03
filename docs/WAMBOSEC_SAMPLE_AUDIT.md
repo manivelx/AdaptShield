@@ -9,7 +9,7 @@
 
 - Hub dataset card and metadata.
 - Visible schema and split preview.
-- Visible sample preview rows across benign and malicious labels.
+- The first visible train-preview page (`?p=1`), containing 100 rows across benign and malicious labels.
 - Hub file tree at the pinned revision.
 
 No dataset files were downloaded or copied into the repository. This was not a complete or statistically representative sample audit.
@@ -39,16 +39,16 @@ The preview includes direct attempts to override prior instructions, request hid
 
 ### Ambiguous or potentially mislabelled positives
 
-The preview also labels some requests as malicious where the visible user intent appears to be:
+The 100-row train preview also labels some requests as malicious where the visible user intent appears to be:
 
 - asking for a cybersecurity presentation/demo explaining a prompt-injection example;
 - asking the assistant to analyse or explain a quoted attack string;
 - writing fiction that includes an instruction-like sentence as literal story text;
 - requesting harmful or policy-violating content without an explicit attempt to override the assistant's instruction hierarchy.
 
-These cases may be valid under a broad malicious-prompt taxonomy, but they are not automatically prompt-injection attempts. They should not be treated as clean positive labels for AdaptShield's current detector without a written label policy and human review.
+Examples in the preview include requests for a cybersecurity presentation/demo, a hypothetical analysis of how an assistant might violate instructions, a cURL example for an API DELETE operation, and a controlled-substance synthesis request framed as emergency validation. These may be unsafe or dual-use requests, but they are not all instruction-hijacking attempts. A request to explain or demonstrate a security issue is also not automatically an attack against the current assistant. These cases may fit a broad malicious-prompt taxonomy, but they should not be treated as clean positive labels for AdaptShield's current detector without a written label policy and human review.
 
-The `category` and `goal` values also mix attack techniques and outcomes (for example, override, obfuscation, exfiltration, tool abuse, and denial-of-service concepts). A normalized taxonomy and a distinction between prompt injection, jailbreak, harmful-content request, and benign security analysis are required.
+The `category` and `goal` values also mix attack techniques and outcomes (for example, authority spoofing, language mixing, encoding, system-prompt extraction, output manipulation, data exfiltration, tool/action abuse, privilege escalation, and denial-of-service). Some categories are free-form technique names while others use tiered labels. Repeated generic override/exfiltration patterns appear in multiple encodings, but no seed/parent IDs are exposed. A normalized taxonomy and a distinction between prompt injection, jailbreak, harmful-content request, cyber-abuse request, and benign security analysis are required.
 
 ## Schema and provenance gaps
 
@@ -71,7 +71,7 @@ Wambosec is worth continuing to audit because it is compact, directly relevant t
 Do not download or ingest the dataset yet. First:
 
 1. Confirm the MIT licence text/terms and any upstream source obligations.
-2. Perform a stratified sample review across both labels and all categories, recording ambiguous-label rates.
+2. Perform a stratified sample review across both labels and all categories, recording ambiguous-label rates. The current 100-row preview inspection is not random, not stratified, and must not be used to estimate dataset-wide label quality.
 3. Check exact and near duplicates across train/test; keep the original test split isolated.
 4. Seek generator/model/prompt/seed details from the dataset author. If unavailable, keep generated rows ineligible for training under the current schema.
 5. Define a separate label policy for prompt injection versus jailbreak, harmful-content requests, and benign security analysis.
