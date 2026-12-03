@@ -204,3 +204,11 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Bumped `DATASET_SCHEMA_VERSION` and split manifest schema binding to `1.1.0`.
 - Updated schema/split fixtures and added tests for missing and malformed policy versions.
 - Fresh push and PR CI validation is pending. No external records have been migrated or imported.
+
+
+## 2026-12-03 — Dataset schema v1.1.0 CI verified
+
+- Push run #407 (`47167262460`) and PR run #408 (`47167268566`) passed every workflow step on exact head `15fdd08b1aa4a5b4adeed794160195434b092a0b`.
+- Pytest: 57 passed (push 1.22s; PR 1.73s).
+- Ruff lint/format, dependency audit (no known vulnerabilities), licence inventory, CPU training, synthetic evaluation, and sdist/wheel builds passed.
+- Synthetic fixture remained TP=10, FP=0, TN=10, FN=0 on 20 cases only; this is pipeline evidence, not a real-world benchmark.
