@@ -11,9 +11,9 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [x] Confirm `ROADMAP.md` and `docs/COMPUTE_ARCHITECTURE.md` exist on the current PR branch.
 - [x] Add canonical development workflow and continuation rules.
 - [x] Add a project-wide checklist and new-chat continuation prompt.
-- [!] PR #7 run #113 (push, `47153474020`) and run #114 (PR, `47153486493`) failed at the audit step on head `2ee7c2390421e115a6b76a5daf6243fa2a16658f`: pip-audit 2.10.1 returned `distribution marked as editable` for `adaptshield`, even with `--skip-editable`.
-- [x] Confirm dependency installation, Ruff lint, and formatting passed in runs #113/#114.
-- [ ] Generate a fully pinned installed-package list using pip's `--exclude-editable`, then audit it with pip-audit `--no-deps`; verify the complete CI sequence.
+- [x] Record the editable-install audit failure in runs #113/#114 and supersede the ineffective `--skip-editable` approach.
+- [x] Implement pinned installed-package inventory using pip's `--exclude-editable` and pip-audit `--no-deps`.
+- [x] Verify both push run #121 (`47155416894`) and PR run #122 (`47155426402`) passed every workflow step on head `eb1e5aeab558a076ccd39f9f773eefc63a88d95f`.
 
 ## Phase 0 — Verify and harden existing prototype
 
@@ -100,21 +100,21 @@ This is the live progress ledger. Update it whenever implementation, validation,
 
 ### Phase B — Quality gates
 
-- [x] Ruff lint/import checks passed on PR #7 run #89.
-- [x] Ruff formatting check passed on PR #7 run #89.
+- [x] Ruff lint/import checks passed on PR #7 runs #121 and #122.
+- [x] Ruff formatting check passed on PR #7 runs #121 and #122.
 - [x] Investigate PR #7 run #89 audit finding: pytest 8.4.2 was flagged as PYSEC-2026-1845; the advisory listed 9.0.3 as a fix.
 - [x] Move pytest out of runtime requirements and update the development constraint to pytest>=9.0.3,<10.0.0.
 - [x] Change CI audit to inspect the installed environment, including runtime and development dependencies, rather than only `requirements.txt`.
 - [!] PR #7 runs #113 and #114 confirmed that pip-audit 2.10.1 still errors on the installed editable project despite `--skip-editable`; this is an editable-distribution handling error, not a vulnerability report.
-- [ ] Build a pinned inventory of installed non-editable packages with `python -m pip list --format=freeze --exclude-editable` and audit it using `pip-audit --strict --no-deps --requirement <file>`.
-- [ ] Verify pytest 9 compatibility and complete dependency audit in CI.
-- [ ] Confirm licence inventory completes.
-- [ ] Confirm full pytest suite completes in CI.
-- [ ] Confirm CPU training smoke test completes in CI.
-- [ ] Confirm synthetic evaluation completes in CI.
-- [ ] Confirm sdist and wheel build completes in CI.
-- [ ] Verify the next push and PR-triggered runs after the editable-package audit correction.
-- [ ] Meet Phase B acceptance gate.
+- [x] Build a pinned inventory of installed non-editable packages with `python -m pip list --format=freeze --exclude-editable` and audit it using `pip-audit --strict --no-deps --requirement <file>` (runs #121/#122).
+- [x] Verify pytest 9 compatibility and complete dependency audit in CI (14 tests passed; no known vulnerabilities found).
+- [x] Confirm licence inventory completes (runs #121/#122).
+- [x] Confirm full pytest suite completes in CI (14 passed in 1.24s on run #121).
+- [x] Confirm CPU training smoke test completes in CI (run #121).
+- [x] Confirm synthetic evaluation completes in CI (TP=10, FP=0, TN=10, FN=0; fixture-only result).
+- [x] Confirm sdist and wheel build completes in CI (run #121).
+- [x] Verify push and PR-triggered runs both pass on exact head `eb1e5aeab558a076ccd39f9f773eefc63a88d95f`.
+- [x] Meet Phase B acceptance gate; type checking and licence-policy enforcement remain deferred as documented.
 
 ### Phase C — Evaluation integrity
 
@@ -133,11 +133,11 @@ This is the live progress ledger. Update it whenever implementation, validation,
 
 ## Current blocker and next action
 
-**Current blocker (verified 2026-12-03):** PR #7 run #113 (`47153474020`, push) and run #114 (`47153486493`, pull request) both tested head `2ee7c2390421e115a6b76a5daf6243fa2a16658f`. Dependency installation, Ruff lint, and formatting passed. The audit command `pip-audit --strict --skip-editable` failed with `ERROR:pip_audit._cli:adaptshield: distribution marked as editable`. This is an editable-install handling error, not a vulnerability finding. Licence inventory, pytest, training, evaluation, and package builds were skipped.
+**Current blocker:** none in Compute Phase B. Runs #121 (`47155416894`, push) and #122 (`47155426402`, pull request) both passed all steps on head `eb1e5aeab558a076ccd39f9f773eefc63a88d95f`. This includes dependency installation, Ruff lint/format, installed third-party dependency audit (no known vulnerabilities found), licence inventory, pytest (14 passed), CPU training, synthetic evaluation (TP=10, FP=0, TN=10, FN=0 on the 20-case synthetic fixture), and source/wheel builds.
 
-**Earlier finding/remediation:** run #89 identified pytest 8.4.2 / `PYSEC-2026-1845`; the advisory listed 9.0.3 as a fix. Pytest was moved out of runtime requirements and the development constraint raised to `pytest>=9.0.3,<10.0.0`.
+**Audit note:** pip-audit emitted a recommendation to hash-pin the fully pinned inventory. The current audit is passing, but dependency hash locking remains a supply-chain hardening follow-up; it is not represented as complete.
 
-**Next action:** use pip's `--exclude-editable` to create a fully pinned inventory of installed third-party packages, then run pip-audit with `--no-deps` against that inventory. This audits the actual installed runtime and development dependency set while excluding only the local editable project. Verify the full push and PR workflows, including pytest 9 compatibility, vulnerability audit, licence inventory, CPU training, synthetic evaluation, and sdist/wheel builds. Do not mark Phase B complete until every required gate passes.
+**Next task:** continue Phase 0 in order: review detector, API, model loading, and rule-draft semantics against the code; then document exact input schema, threshold, context-window, and signal behaviour; then decide and implement trusted model-artifact handling. Do not jump to Phase 1 until the Phase 0 acceptance gate is met.
 
 ## Checklist maintenance rules
 
