@@ -1,0 +1,26 @@
+# AdaptShield Changelog
+
+Meaningful repository changes are recorded here. This is a development changelog, not a release announcement. Dates are UTC.
+
+## 2026-12-03 — Project continuity and quality-gate status
+
+- Added canonical development execution plan in `PLAN.md`.
+- Added phase and compute progress ledger in `CHECKLIST.md`.
+- Added mandatory project operating rules in `PROJECT_RULES.md`.
+- Added decision history in `DECISIONS.md`.
+- Added new-chat continuation prompt in `docs/NEW_CHAT_PROMPT.md`.
+- Added the large diagnostic-output script/report/attachment workflow.
+- Verified PR #7 remains draft, open, and unmerged at head `dc629c1fd6991286414dca647efa622e1a425a40`.
+- Verified PR #7 CI run #89: Ruff lint and formatting passed; dependency audit failed.
+- Audit finding: pytest 8.4.2 flagged as `PYSEC-2026-1845`, with fix version 9.0.3 shown by the audit. Licence inventory, tests, training, evaluation, and package build were skipped because the audit step failed.
+- Next action: resolve the pytest dependency advisory safely and rerun the full CI sequence.
+
+## Changelog entry template
+
+### YYYY-MM-DD — Short title
+
+- Added/changed:
+- Validation:
+- Branch / commit:
+- Known limitations:
+- Follow-up:
