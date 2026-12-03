@@ -222,3 +222,10 @@ Meaningful repository changes are recorded here. This is a development changelog
 - The pinned tree exposes train/test Parquet files but no stable row IDs or mutation lineage. The test preview was not accessible in this review, so split leakage is unverified.
 - MIT is declared in Hub metadata and README, but no separate LICENSE file is visible in the pinned tree. LLM generation is disclosed without model/version, prompt-template/version, or seed metadata.
 - Candidate remains on hold; no data was downloaded, imported, or approved.
+
+
+## 2026-12-03 — Dataset maintainer questions prepared
+
+- Added `docs/DATASET_MAINTAINER_QUESTIONS.md` with source-specific rights, attribution, generation, label, split, duplicate, and schema questions for Wambosec and jcanode.
+- No discussion, issue, or message was posted. External outreach awaits explicit approval.
+- Both candidate datasets remain on hold; no records were downloaded or imported.
