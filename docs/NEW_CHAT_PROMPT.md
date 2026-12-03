@@ -48,13 +48,12 @@ This snapshot must be revalidated before action:
 
 - Active branch: `feat/compute-quality-gates`.
 - PR #7 is draft, open, unmerged, and targets `feat/github-compute-architecture`.
-- PR #7 head: `dc629c1fd6991286414dca647efa622e1a425a40`.
+- Last verified PR #7 head before the audit correction: `a17639bfdf911b3db8ece63b72d45ddc1ba20a48`.
 - PR #6 is the parent compute-architecture PR; PR #5 is protected from incidental changes.
-- PR #7 CI run #89 failed at `pip-audit --strict -r requirements.txt`.
-- Ruff lint and formatting passed in run #89.
-- Audit flagged pytest 8.4.2 as `PYSEC-2026-1845` and listed 9.0.3 as a fix version.
-- Later workflow steps were skipped. Do not claim the full PR #7 pipeline passed.
-- Immediate next task: inspect pytest dependency declarations and compatibility, remediate the advisory without suppressing it, then rerun CI and update the checklist.
+- Earlier CI run #89 found pytest 8.4.2 / `PYSEC-2026-1845`; pytest was moved to the dev extra and constrained to `>=9.0.3,<10.0.0`.
+- Runs #105 (`47152057537`, push) and #106 (`47152067648`, PR) installed dependencies successfully and passed Ruff lint/formatting, but failed at `pip-audit --strict` because it tried to audit the repository's own editable install (`adaptshield==0.2.0`), which is not a published PyPI package. This is an audit collection error, not a vulnerability finding.
+- Licence inventory, pytest, CPU training, synthetic evaluation, and package build were skipped in those runs.
+- Immediate next task: use the supported `pip-audit --strict --skip-editable` invocation, then verify the full push and PR workflows. Do not suppress vulnerability findings or mark Phase B complete until all required gates pass.
 
 ## Required end-of-session handoff
 
