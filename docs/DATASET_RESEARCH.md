@@ -9,7 +9,7 @@ No external source is approved yet. The best first candidate for a sample-level 
 
 `jcanode/safeguard-prompt-injection` is a second candidate because it exposes per-record source and synthetic indicators, but its multi-source rights and viewer/schema issues must be resolved before ingestion.
 
-BIPIA is better treated as a future indirect-injection evaluation source, not as direct user-prompt training data. Tensor Trust is held because the data repository does not show a dataset licence. No source should be adopted based on a repository's code licence alone.
+BIPIA is better treated as a future indirect-injection evaluation source, not as direct user-prompt training data. Tensor Trust is held because the data repository does not show a dataset licence. No source should be adopted based on a repository's code licence alone. AdaptShield's proposed four-way label policy is in `docs/LABEL_POLICY.md`; it is not yet accepted.
 
 ## Candidate matrix
 
