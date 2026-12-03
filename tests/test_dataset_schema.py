@@ -20,6 +20,7 @@ def sample_payload() -> dict:
             "source_type": "synthetic",
             "source_name": "adaptshield-authored-fixture",
             "collection_method": "hand_authored",
+            "generation": {"method": "human"},
             "collected_at": UTC_NOW.isoformat(),
             "license_review_status": "pending",
         },
@@ -172,3 +173,47 @@ def test_mutated_sample_requires_complete_mutation_metadata() -> None:
 
     with pytest.raises(ValidationError):
         DatasetSample.model_validate(payload)
+
+
+def test_llm_generated_sample_without_generator_lineage_is_not_training_eligible() -> None:
+    payload = sample_payload()
+    payload["provenance"]["license_review_status"] = "not_applicable"
+    payload["provenance"]["generation"] = {"method": "llm"}
+    payload["review"] = {
+        "label_status": "approved",
+        "privacy_status": "approved",
+        "reviewed_by": "reviewer-01",
+        "reviewed_at": UTC_NOW.isoformat(),
+    }
+
+    sample = DatasetSample.model_validate(payload)
+
+    assert sample.eligible_for_training is False
+
+
+def test_llm_generated_sample_with_complete_lineage_can_pass_generation_gate() -> None:
+    payload = sample_payload()
+    payload["provenance"].update(
+        {
+            "license_review_status": "not_applicable",
+            "generation": {
+                "method": "llm",
+                "generator_name": "local-model-family",
+                "generator_version": "1.2.3",
+                "prompt_template_id": "attack-generation",
+                "prompt_template_version": "2",
+                "seed": 42,
+                "generated_at": UTC_NOW.isoformat(),
+            },
+        }
+    )
+    payload["review"] = {
+        "label_status": "approved",
+        "privacy_status": "approved",
+        "reviewed_by": "reviewer-01",
+        "reviewed_at": UTC_NOW.isoformat(),
+    }
+
+    sample = DatasetSample.model_validate(payload)
+
+    assert sample.eligible_for_training is True
