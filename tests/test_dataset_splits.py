@@ -278,8 +278,7 @@ def test_group_stratified_builder_reserves_cross_source_groups() -> None:
         manifest.group_assignments[f"seed-{index:03d}"] == "cross_source" for index in range(4)
     )
     assert all(
-        manifest.group_assignments[f"seed-{index:03d}"] != "cross_source"
-        for index in range(4, 60)
+        manifest.group_assignments[f"seed-{index:03d}"] != "cross_source" for index in range(4, 60)
     )
 
 
