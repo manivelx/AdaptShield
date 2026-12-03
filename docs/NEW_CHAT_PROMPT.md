@@ -48,13 +48,15 @@ This snapshot must be revalidated before action:
 
 - Active branch: `feat/compute-quality-gates`.
 - PR #7 is draft, open, unmerged, and targets `feat/github-compute-architecture`.
-- Latest verified head before current Phase 0 validation: `a6e914e94e67b22ef77385dd6aba66cf5eada635`.
+- Latest verified PR #7 head: `6b0688e4792299ecc2690b4a66e13ed9184e2973`.
 - PR #6 is the parent compute-architecture PR; PR #5 is protected from incidental changes.
-- Compute Phase B passed on the previous exact head `eb1e5aeab558a076ccd39f9f773eefc63a88d95f`: push run #121 and PR run #122 passed all gates, including no known dependency vulnerabilities, 14 tests, training, synthetic evaluation, and sdist/wheel builds.
-- pip-audit's installed environment is audited through a pinned non-editable inventory: `python -m pip list --format=freeze --exclude-editable`, then `pip-audit --strict --no-deps --requirement <inventory>`. Hash locking remains a follow-up because pip-audit recommended hashes.
-- Phase 0 review changes are committed but await fresh CI: strict request schemas, explicit trusted-model artifact opt-in, non-executable human-reviewed rule drafts, no-user-content threshold handling, rounded-score fallback consistency, and context-window/index tests.
-- New documentation: `docs/PROTOTYPE_BEHAVIOR.md`.
-- Immediate next task: verify the latest push and PR workflows for the Phase 0 hardening changes. Fix any failures, then update checklist/roadmap evidence. Do not begin Phase 1 until the Phase 0 acceptance gate passes.
+- Compute Phase B and Phase 0 both passed on the exact head above: push run #160 (`47156663279`) and PR run #161 (`47156676452`) passed all workflow steps.
+- CI evidence: 20 pytest tests passed (push 1.08s; PR 1.91s), Ruff lint/format passed, pip-audit reported no known vulnerabilities, licence inventory completed, CPU training and synthetic evaluation passed, and sdist/wheel builds passed.
+- Synthetic evaluation was TP=10, FP=0, TN=10, FN=0 on 20 synthetic cases only; do not claim real-world accuracy.
+- Phase 0 acceptance gate is complete: strict request schemas, explicit trusted-model artifact opt-in, non-executable human-reviewed rule drafts, no-user-content threshold handling, rounded-score fallback consistency, context-window/index tests, and `docs/PROTOTYPE_BEHAVIOR.md`.
+- Dependency audit uses `python -m pip list --format=freeze --exclude-editable`, then `pip-audit --strict --no-deps --requirement <inventory>`. Hash locking remains a follow-up because pip-audit recommended hashes.
+- Compute Phase B is complete; static type checking and licence-policy enforcement remain deferred.
+- Immediate next task: Phase 1 — define a versioned conversation dataset schema and required provenance fields. Do not use external datasets until availability, licence, provenance, and label quality are reviewed.
 - Do not merge PR #7 or alter PR #5/#6.
 
 ## Required end-of-session handoff
