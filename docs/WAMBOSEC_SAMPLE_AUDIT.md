@@ -64,7 +64,7 @@ Under AdaptShield dataset schema v1.0.0:
 
 ## Preliminary disposition
 
-<badge color="warning">Hold — not training eligible</badge>
+**Status: HOLD — not training eligible**
 
 Wambosec is worth continuing to audit because it is compact, directly relevant to text classification, and exposes both classes and categories. It is not yet suitable as a clean training source: its positive label appears broader than prompt injection, generation provenance is incomplete, and the exact data licence grant still needs confirmation.
 
