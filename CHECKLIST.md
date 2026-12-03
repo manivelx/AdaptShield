@@ -38,10 +38,10 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [ ] Complete a pinned, stratified Wambosec sample-level label, duplicate, split-leakage, and rights audit. No external dataset is approved or imported.
 - [ ] Manually inspect representative samples from each source.
 - [ ] Add and review hard negatives.
-- [x] Add group-level split manifest validation, duplicate-ID checks, parent/seed integrity checks, and frozen-test hashing (`adaptshield/datasets/splits.py`, `docs/DATASET_SPLITS.md`). Fresh CI for the new split tests is pending.
-- [ ] Implement deterministic group-stratified split assignment generation after dataset label policy and approved data are available.
+- [?] Add group-level split manifest validation, duplicate-ID checks, parent/seed integrity checks, and frozen-test hashing (`adaptshield/datasets/splits.py`, `docs/DATASET_SPLITS.md`). Fresh CI for the new split tests is pending.
+- [?] Add deterministic group-stratified assignment generation with optional root-source holdout; fresh CI is pending. Actual manifest creation still waits for approved data and label policy.
 - [ ] Create train, validation, frozen-test, and cross-source manifests.
-- [x] Add canonical frozen-test membership/content hashing and group-leakage validation tests. Actual frozen-test manifest creation remains pending approved dataset selection.
+- [?] Add canonical frozen-test membership/content hashing and group-leakage validation tests. Actual frozen-test manifest creation remains pending approved dataset selection; fresh CI for this increment is pending.
 - [ ] Meet Phase 1 acceptance gate.
 
 ## Phase 2 — Defensible Blue baselines
@@ -147,7 +147,7 @@ This is the live progress ledger. Update it whenever implementation, validation,
 
 **Phase status:** Phase 0 acceptance gate is complete: detector/API/model-loading/rule-draft behaviour has been reviewed, documented, hardened, and validated on both push and PR CI. Compute Phase B is complete; type checking and licence-policy enforcement remain deferred as documented.
 
-**Next task:** validate the new group-split/lineage implementation with push and PR CI. Then review and accept or revise the proposed label policy before deterministic split generation and full sample annotation. Wambosec (revision `071ee17`) and jcanode (revision `61fbe35`) remain on hold pending generation provenance, label, privacy, and source-level rights review. No external data may be imported or used for training until all rights, privacy, label, generation, and lineage gates pass. Wambosec remains on hold because its card does not disclose the generator/model/prompt/seed details required by the training-admission gate. jcanode includes upstream Alpaca CC BY-NC 4.0 and Dolly CC BY-SA 3.0 material alongside OpenAssistant Apache-2.0 material; the aggregate Apache-2.0 tag does not resolve those component obligations. No external data may be imported or used for training until all rights, privacy, label, generation, and lineage gates pass.
+**Next task:** validate the group-split/lineage implementation with push and PR CI. Then review and accept or revise the proposed label policy before creating any actual split manifest or annotating external samples. Wambosec (revision `071ee17`) and jcanode (revision `61fbe35`) remain on hold pending generation provenance, label, privacy, and source-level rights review. No external data may be imported or used for training until all rights, privacy, label, generation, and lineage gates pass. Wambosec remains on hold because its card does not disclose the generator/model/prompt/seed details required by the training-admission gate. jcanode includes upstream Alpaca CC BY-NC 4.0 and Dolly CC BY-SA 3.0 material alongside OpenAssistant Apache-2.0 material; the aggregate Apache-2.0 tag does not resolve those component obligations. No external data may be imported or used for training until all rights, privacy, label, generation, and lineage gates pass.
 
 ## Checklist maintenance rules
 
