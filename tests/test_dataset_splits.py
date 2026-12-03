@@ -275,8 +275,7 @@ def test_group_stratified_builder_reserves_cross_source_groups() -> None:
     assert manifest.split_strategy == "group_stratified_cross_source_holdout"
     assert manifest.cross_source_names == ["external-holdout"]
     assert all(
-        manifest.group_assignments[f"seed-{index:03d}"] == "cross_source"
-        for index in range(4)
+        manifest.group_assignments[f"seed-{index:03d}"] == "cross_source" for index in range(4)
     )
     assert all(
         manifest.group_assignments[f"seed-{index:03d}"] != "cross_source"
