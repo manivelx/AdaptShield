@@ -132,9 +132,7 @@ def frozen_test_manifest_sha256(
     """Hash frozen-test membership and canonical record hashes, not raw text."""
     validate_dataset_split(samples, manifest)
     frozen_groups = sorted(
-        group_id
-        for group_id, split in manifest.group_assignments.items()
-        if split == "frozen_test"
+        group_id for group_id, split in manifest.group_assignments.items() if split == "frozen_test"
     )
     if not frozen_groups:
         raise ValueError("manifest has no frozen_test groups")
