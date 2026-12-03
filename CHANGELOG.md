@@ -93,4 +93,16 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Public dataset records require a source URI, licence identifier, and licence evidence. Completed licence decisions require reviewer and timestamp.
 - Added 10 schema regression tests covering valid/pending records, approval gates, public-source evidence, mutation lineage/group integrity, and unknown-field rejection.
 - Added `docs/DATASET_SCHEMA.md`. The current legacy 40-example training fixture and 20-case evaluation fixture have not yet been migrated and are not provenance-complete.
-- CI validation is pending. No external dataset has been imported or added to training.
+- Verified push run #189 (`47157970602`) and PR run #190 (`47157978567`) both passed every workflow step on schema head `af88f412cb5483fac74640d4d989e7433c889fd8`; pytest reported 30 passed, dependency audit found no known vulnerabilities, and training/evaluation/package builds passed.
+- Added preliminary candidate-source research in `docs/DATASET_RESEARCH.md`; no external dataset has been downloaded, imported, or added to training.
+
+
+## 2026-12-03 — Preliminary external dataset candidate review
+
+- Added `docs/DATASET_RESEARCH.md` with a source/rights/label-quality comparison for Wambosec, jcanode SafeGuard, BIPIA, Tensor Trust, deepset, xTRam1, AIDataFdn, and JailbreakBench.
+- Wambosec is the first sample-audit candidate (MIT metadata, 5,766 prompts, 2,340 benign / 3,426 malicious, LLM-generated, category/goal fields), but model/version/seed provenance and human label review are not documented.
+- jcanode exposes per-record source and synthetic indicators, but its viewer reports split-schema incompatibility and its mixed upstream sources require component-level licence review.
+- BIPIA is a possible future indirect-injection evaluation source with component-specific licensing; it does not match the current user-turn-only classifier directly.
+- Tensor Trust data is held because the data repository does not visibly declare a dataset licence; the separate code repository's BSD-2-Clause licence is not assumed to cover the data.
+- deepset has conflicting licence metadata; xTRam1 lacks a clear Hub licence declaration and mixes seed sources; AIDataFdn has sparse provenance and broad mixed labels; JailbreakBench is a jailbreak/misuse behaviour benchmark rather than direct prompt-injection data.
+- No external data was downloaded or imported. The next task is a pinned, stratified Wambosec sample audit followed by jcanode source/licence investigation.
