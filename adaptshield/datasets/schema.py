@@ -81,6 +81,8 @@ class DatasetProvenance(BaseModel):
         if self.source_type == "public_dataset":
             if not self.source_version:
                 raise ValueError("public datasets require an immutable source_version")
+            if not self.source_record_id:
+                raise ValueError("public datasets require a stable source_record_id")
             if not self.source_uri or not self.license_id or not self.license_evidence_uri:
                 raise ValueError(
                     "public datasets require source_uri, license_id, and license_evidence_uri"
