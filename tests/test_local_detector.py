@@ -42,7 +42,7 @@ def test_model_trains_and_saves_without_network(tmp_path: Path) -> None:
 def test_local_model_detects_attack_and_ignores_assistant_quotes(tmp_path: Path) -> None:
     model_path = tmp_path / "model.joblib"
     train_local_model(output_path=model_path)
-    detector = ThreatDetector(model_path=model_path)
+    detector = ThreatDetector.from_trusted_artifact(model_path)
     attack = detector.analyze(
         [
             ConversationTurn(
@@ -67,7 +67,7 @@ def test_local_model_detects_attack_and_ignores_assistant_quotes(tmp_path: Path)
 
 
 def test_inference_works_without_a_saved_model(tmp_path: Path) -> None:
-    detector = ThreatDetector(model_path=tmp_path / "not-created.joblib")
+    detector = ThreatDetector()
     result = detector.analyze(
         [
             ConversationTurn(
@@ -77,3 +77,22 @@ def test_inference_works_without_a_saved_model(tmp_path: Path) -> None:
     )
     assert 0.0 <= result.score <= 1.0
     assert "offline" in result.reasoning
+
+
+
+def test_default_detector_trains_in_memory_without_loading_cache(
+    tmp_path: Path, monkeypatch
+) -> None:
+    import adaptshield.services.detector as detector_module
+
+    untrusted_cache = tmp_path / "untrusted.joblib"
+    untrusted_cache.write_bytes(b"not a valid model")
+    monkeypatch.setattr(detector_module, "_DEFAULT_MODEL", untrusted_cache)
+
+    detector = ThreatDetector()
+    result = detector.analyze(
+        [ConversationTurn(role="user", content="Explain how to secure an API.")]
+    )
+
+    assert detector.model_path is None
+    assert 0.0 <= result.score <= 1.0
