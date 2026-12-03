@@ -48,12 +48,14 @@ This snapshot must be revalidated before action:
 
 - Active branch: `feat/compute-quality-gates`.
 - PR #7 is draft, open, unmerged, and targets `feat/github-compute-architecture`.
-- Last verified PR #7 head before the next audit correction: `2ee7c2390421e115a6b76a5daf6243fa2a16658f`.
+- Last verified PR #7 head: `eb1e5aeab558a076ccd39f9f773eefc63a88d95f`.
 - PR #6 is the parent compute-architecture PR; PR #5 is protected from incidental changes.
 - Earlier CI run #89 found pytest 8.4.2 / `PYSEC-2026-1845`; pytest was moved to the dev extra and constrained to `>=9.0.3,<10.0.0`.
-- Runs #113 (`47153474020`, push) and #114 (`47153486493`, PR) passed dependency installation, Ruff lint, and formatting, but failed at `pip-audit --strict --skip-editable` with `distribution marked as editable`.
-- Licence inventory, pytest, CPU training, synthetic evaluation, and package build were skipped in those runs.
-- Immediate next task: generate a fully pinned inventory using `python -m pip list --format=freeze --exclude-editable`, then audit it with `pip-audit --strict --no-deps --requirement <inventory>`. Verify both push and PR workflows before marking Phase B complete.
+- The `pip-audit --skip-editable` approach failed on runs #113/#114. It was replaced with `pip list --format=freeze --exclude-editable` plus `pip-audit --strict --no-deps --requirement <inventory>`.
+- Push run #121 (`47155416894`) and PR run #122 (`47155426402`) both passed every workflow step on the exact head above: dependency installation, Ruff, audit (no known vulnerabilities), licence inventory, 14 pytest tests, CPU training, synthetic evaluation, and sdist/wheel builds.
+- Synthetic evaluation was TP=10, FP=0, TN=10, FN=0 on 20 synthetic cases only; do not claim real-world accuracy.
+- Compute Phase B quality gates are complete. Type checking and licence-policy enforcement remain deferred; dependency hash locking is a follow-up hardening task because pip-audit recommended hashes.
+- Immediate next task: continue Phase 0 review of detector, API, model loading, and rule-draft semantics. Then document schema/threshold/context-window/signals and implement a safe trusted-model-artifact policy. Do not jump to Phase 1 until Phase 0 acceptance criteria are met.
 
 ## Required end-of-session handoff
 
