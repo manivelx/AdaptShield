@@ -133,3 +133,12 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Identified upstream source terms: Stanford Alpaca CC BY-NC 4.0, Databricks Dolly-15k CC BY-SA 3.0, and OpenAssistant OASST1 Apache-2.0. The aggregate Apache-2.0 declaration does not settle rights for all source-derived records.
 - Recorded a dataset-card/preview discrepancy: the README says ToxiGen contamination was removed, while visible preview rows include `toxigen_`-prefixed IDs. The hosted viewer also fails to materialize all split schemas because columns differ.
 - No data was downloaded or imported. Candidate remains on hold pending maintainer clarification, raw schema verification, and component-level rights review.
+
+
+## 2026-12-03 — Trust-boundary and four-way label schema extension
+
+- Extended dataset turns with explicit trust-boundary values: trusted system/developer, user supplied, assistant generated, tool output, untrusted external, or unknown.
+- Extended dataset labels to `attack`, `benign`, `out_of_scope`, and `ambiguous`; only reviewed attack/benign records can pass the binary training-admission gate.
+- Training admission now rejects unknown trust boundaries and out-of-scope/ambiguous labels.
+- Added `docs/LABEL_POLICY.md` as a proposal. It distinguishes instruction hijacking/jailbreak from harmful-content and downstream exploit requests, and preserves security-analysis/quoted-payload hard negatives.
+- Added schema regression tests for non-binary labels and trust-boundary validation. Fresh CI is pending for this extension; no external data has been imported.
