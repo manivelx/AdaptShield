@@ -81,7 +81,7 @@ def _manifest(group_assignments: dict[str, str]) -> DatasetSplitManifest:
             "dataset_id": "adaptshield-fixture",
             "dataset_version": "0.1.0",
             "created_at": UTC_NOW.isoformat(),
-            "split_strategy": "group_stratified",
+            "split_strategy": "manual",
             "seed": 123,
             "group_assignments": group_assignments,
         }
@@ -242,6 +242,9 @@ def test_group_stratified_builder_is_deterministic_and_keeps_variants_together()
     )
 
     assert first.group_assignments == second.group_assignments
+    assert first.test_size == 0.2
+    assert first.validation_size == 0.1
+    assert first.cross_source_names == []
     assert first.group_assignments["seed-001"] in {
         "train",
         "validation",
@@ -271,6 +274,7 @@ def test_group_stratified_builder_reserves_cross_source_groups() -> None:
     )
 
     assert manifest.split_strategy == "group_stratified_cross_source_holdout"
+    assert manifest.cross_source_names == ["external-holdout"]
     assert all(
         manifest.group_assignments[f"seed-{index:03d}"] == "cross_source"
         for index in range(4)
