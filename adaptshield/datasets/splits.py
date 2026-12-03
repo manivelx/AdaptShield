@@ -49,9 +49,7 @@ class DatasetSplitManifest(BaseModel):
         }
         if group_stratified and self.seed is None:
             raise ValueError("group-stratified manifests require a seed")
-        if group_stratified and (
-            self.test_size is None or self.validation_size is None
-        ):
+        if group_stratified and (self.test_size is None or self.validation_size is None):
             raise ValueError("group-stratified manifests require test_size and validation_size")
         if (
             self.test_size is not None
@@ -239,9 +237,7 @@ def build_group_stratified_manifest(
     if len(samples_by_id) != len(samples):
         raise ValueError("duplicate sample_id in dataset")
     roots = {
-        sample.sample_id: sample
-        for sample in samples
-        if sample.lineage.parent_sample_id is None
+        sample.sample_id: sample for sample in samples if sample.lineage.parent_sample_id is None
     }
     group_roots: dict[str, DatasetSample] = {}
     for sample in samples:
@@ -294,7 +290,9 @@ def build_group_stratified_manifest(
     train_validation_labels = [group_labels[group_id] for group_id in train_validation_groups]
     validation_counts = Counter(train_validation_labels)
     if min(validation_counts.values()) < validation_folds:
-        raise ValueError("not enough remaining groups per label for the requested validation fraction")
+        raise ValueError(
+            "not enough remaining groups per label for the requested validation fraction"
+        )
 
     validation_splitter = StratifiedKFold(
         n_splits=validation_folds,
@@ -308,9 +306,7 @@ def build_group_stratified_manifest(
         )
     )
     train_groups = [train_validation_groups[index] for index in train_indices]
-    validation_groups = [
-        train_validation_groups[index] for index in validation_indices
-    ]
+    validation_groups = [train_validation_groups[index] for index in validation_indices]
 
     assignments.update({group_id: "train" for group_id in train_groups})
     assignments.update({group_id: "validation" for group_id in validation_groups})
