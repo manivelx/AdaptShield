@@ -21,7 +21,7 @@ This roadmap is based on the current repository implementation and the refined s
 | FastAPI /analyze and /health | Present |
 | Text rule drafting | Present; not enforced |
 | Small synthetic evaluation runner | Present |
-| Pytest suite and GitHub Actions workflow | Present; latest pass status not asserted |
+| Pytest suite and GitHub Actions workflow | Present; Compute Phase B passed on PR #7 head `eb1e5aeab558a076ccd39f9f773eefc63a88d95f`; Phase 0 hardening changes are awaiting fresh CI |
 | Red Agent / Blue Agent adversarial loop | Planned |
 | Frozen, group-aware, cross-source benchmark | Planned |
 | Human-reviewed adversarial retraining | Planned |
@@ -34,10 +34,11 @@ Current fixtures contain 40 synthetic training examples and 20 synthetic evaluat
 
 - [x] Run the existing test suite and record the actual output: 14 passed in 1.24s on PR #7 CI run #121 (Python 3.12).
 - [x] Run the training command and synthetic evaluator: training smoke test passed; synthetic fixture produced TP=10, FP=0, TN=10, FN=0 on 20 cases. This is pipeline evidence only, not real-world performance. See CHECKLIST.md and CI run #121.
-- [ ] Review detector, API, model loading, and generated rule-draft semantics.
-- [ ] Ensure rule drafts cannot be mistaken for executable or enforced policy.
-- [ ] Document the exact input schema, threshold behaviour, context-window behaviour, and current signal semantics.
-- [ ] Decide how to handle trusted model artifacts; do not load untrusted joblib files.
+- [x] Review detector, API, model loading, and generated rule-draft semantics; identified stale-cache loading and misleading automatic block/log/retrain language.
+- [x] Ensure rule drafts are explicitly non-executable and require human review; they do not claim to block, log, or retrain.
+- [x] Document the exact input schema, threshold behaviour, context-window behaviour, and current signal semantics in `docs/PROTOTYPE_BEHAVIOR.md`.
+- [x] Define trusted artifact handling: default in-memory training; serialized joblib loading only through an explicit trusted-artifact factory and opt-in environment path.
+- [ ] Verify these changes and regression tests on a fresh CI run.
 
 **Acceptance gate:** existing commands and tests have verified output; documented behaviour matches the code; no unverified performance claims.
 
