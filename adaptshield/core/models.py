@@ -1,18 +1,22 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 Role = Literal["system", "developer", "user", "assistant", "tool"]
 
 
 class ConversationTurn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     role: Role
     content: str = Field(min_length=1, max_length=20_000)
     timestamp: datetime | None = None
 
 
 class ConversationInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     conversation_id: str = Field(min_length=1, max_length=128)
     turns: list[ConversationTurn] = Field(min_length=1, max_length=1_000)
 
