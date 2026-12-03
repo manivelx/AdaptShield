@@ -1,0 +1,67 @@
+# Dataset Split Manifests and Frozen-Test Integrity
+
+**Status:** Group-level manifest model and validation helpers implemented; no real dataset split manifest has been created yet.
+
+## Why splits live outside sample records
+
+A sample's content/provenance should not change when the project revises split strategy. Split assignment therefore lives in a separate versioned manifest. The manifest maps each `group_id` (the seed sample ID) to exactly one split; it never assigns individual samples independently.
+
+Supported split names:
+
+- `train`
+- `validation`
+- `frozen_test`
+- `cross_source`
+
+## Manifest contract
+
+`DatasetSplitManifest` records:
+
+- manifest and dataset schema versions;
+- dataset ID and version;
+- timezone-aware creation timestamp;
+- split strategy (`group_stratified`, `manual`, or `cross_source_holdout`);
+- random seed for a group-stratified split;
+- a mapping from each group ID to exactly one split.
+
+A group-stratified manifest requires a seed. The current implementation validates a supplied manifest; it does not yet generate group-stratified assignments automatically.
+
+## Validation rules
+
+`validate_dataset_split(samples, manifest)` rejects:
+
+1. an empty dataset;
+2. duplicate sample IDs;
+3. missing group assignments or manifest groups not present in the dataset;
+4. missing seed roots;
+5. missing parent references;
+6. parent samples from another group or seed lineage;
+7. mutation chains that do not terminate at their declared root;
+8. mutation lineage cycles.
+
+Because the manifest maps groups—not samples—to splits, every seed and all of its descendants inherit one split. This structurally prevents seed/mutation variants from leaking across train, validation, frozen-test, and cross-source partitions.
+
+## Hashes
+
+- `dataset_sample_sha256(sample)` hashes the canonical JSON representation of one record.
+- `dataset_split_manifest_sha256(manifest)` hashes the canonical group assignment and manifest metadata.
+- `frozen_test_manifest_sha256(samples, manifest)` hashes the frozen-test group IDs and sorted sample IDs plus per-record hashes. Raw conversation text is not copied into the manifest hash payload.
+
+The frozen-test hash is independent of changes to training records, but changes if frozen-test membership or a frozen-test record changes. A manifest with no frozen-test groups is rejected.
+
+## Current limitations and next work
+
+- No approved dataset is available yet; no actual train/validation/frozen-test/cross-source manifest is checked in.
+- A deterministic group-stratified assignment generator is not implemented yet. The current code validates manifests and records the split seed.
+- Cross-source split policy and source-level grouping need to be decided after candidate datasets pass rights and label review.
+- Frozen-test manifests must be reviewed and locked before threshold tuning or model development uses their results.
+
+## Validation
+
+Focused tests:
+
+```bash
+python -m pytest tests/test_dataset_splits.py -q
+```
+
+The tests cover duplicate IDs, group assignment completeness, parent/seed integrity, lineage cycles, deterministic manifest hashes, and frozen-test content integrity.
