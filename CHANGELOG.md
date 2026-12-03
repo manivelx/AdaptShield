@@ -60,3 +60,16 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Synthetic fixture result: TP=10, FP=0, TN=10, FN=0 over 20 cases. This is a pipeline fixture result, not a real-world benchmark.
 - Compute Phase B is complete for the implemented quality gates. Static type checking and licence-policy enforcement remain deferred as documented. pip-audit recommended hash-pinning; dependency hash locking remains a follow-up hardening task.
 - Next work returns to Phase 0 review of detector, API, model loading, and rule-draft semantics. PR #7 remains draft and unmerged.
+
+
+## 2026-12-03 — Phase 0 detector and API hardening
+
+- Reviewed detector, firewall service, API models/routes, rule generator, training loader, and synthetic evaluator.
+- Changed the default detector to train in memory rather than automatically loading a cache-path joblib artifact. Joblib deserialization is now available only through the explicitly named `from_trusted_artifact` factory; the API uses it only when `ADAPTSHIELD_TRUSTED_MODEL_PATH` is explicitly configured.
+- Made request and turn schemas reject undeclared fields.
+- Changed generated rule text to an explicitly non-executable draft requiring human review; removed wording that implied automatic blocking, logging, or retraining.
+- Prevented empty/non-whitespace-free user input from being flagged when the threshold is configured to zero.
+- Aligned learned-fallback signal creation with the rounded score actually used by the firewall threshold comparison.
+- Added regression tests for model-cache non-loading, trusted artifact use, strict input fields, context-window truncation and original turn-index mapping, zero-threshold empty input, below-threshold signal handling, and the rounded-score boundary.
+- Added `docs/PROTOTYPE_BEHAVIOR.md` documenting the API schema, thresholds, context window, signal semantics, model trust boundary, and rule draft limitations.
+- Validation pending on the new PR #7 head; do not mark Phase 0 complete until fresh CI passes.
