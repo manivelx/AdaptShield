@@ -206,7 +206,6 @@ def test_frozen_test_hash_requires_a_frozen_test_group() -> None:
         frozen_test_manifest_sha256([sample], manifest)
 
 
-
 def test_group_stratified_builder_is_deterministic_and_keeps_variants_together() -> None:
     samples = [
         _sample(
@@ -349,8 +348,7 @@ def test_group_stratified_builder_rejects_unknown_cross_source() -> None:
 
 def test_group_stratified_builder_requires_multiple_label_classes() -> None:
     samples = [
-        _sample(f"seed-{index:03d}", f"seed-{index:03d}", label="attack")
-        for index in range(60)
+        _sample(f"seed-{index:03d}", f"seed-{index:03d}", label="attack") for index in range(60)
     ]
 
     with pytest.raises(ValueError, match="at least two label classes"):
