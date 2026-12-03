@@ -48,14 +48,14 @@ This snapshot must be revalidated before action:
 
 - Active branch: `feat/compute-quality-gates`.
 - PR #7 is draft, open, unmerged, and targets `feat/github-compute-architecture`.
-- Last verified PR #7 head: `eb1e5aeab558a076ccd39f9f773eefc63a88d95f`.
+- Latest verified head before current Phase 0 validation: `a6e914e94e67b22ef77385dd6aba66cf5eada635`.
 - PR #6 is the parent compute-architecture PR; PR #5 is protected from incidental changes.
-- Earlier CI run #89 found pytest 8.4.2 / `PYSEC-2026-1845`; pytest was moved to the dev extra and constrained to `>=9.0.3,<10.0.0`.
-- The `pip-audit --skip-editable` approach failed on runs #113/#114. It was replaced with `pip list --format=freeze --exclude-editable` plus `pip-audit --strict --no-deps --requirement <inventory>`.
-- Push run #121 (`47155416894`) and PR run #122 (`47155426402`) both passed every workflow step on the exact head above: dependency installation, Ruff, audit (no known vulnerabilities), licence inventory, 14 pytest tests, CPU training, synthetic evaluation, and sdist/wheel builds.
-- Synthetic evaluation was TP=10, FP=0, TN=10, FN=0 on 20 synthetic cases only; do not claim real-world accuracy.
-- Compute Phase B quality gates are complete. Type checking and licence-policy enforcement remain deferred; dependency hash locking is a follow-up hardening task because pip-audit recommended hashes.
-- Immediate next task: continue Phase 0 review of detector, API, model loading, and rule-draft semantics. Then document schema/threshold/context-window/signals and implement a safe trusted-model-artifact policy. Do not jump to Phase 1 until Phase 0 acceptance criteria are met.
+- Compute Phase B passed on the previous exact head `eb1e5aeab558a076ccd39f9f773eefc63a88d95f`: push run #121 and PR run #122 passed all gates, including no known dependency vulnerabilities, 14 tests, training, synthetic evaluation, and sdist/wheel builds.
+- pip-audit's installed environment is audited through a pinned non-editable inventory: `python -m pip list --format=freeze --exclude-editable`, then `pip-audit --strict --no-deps --requirement <inventory>`. Hash locking remains a follow-up because pip-audit recommended hashes.
+- Phase 0 review changes are committed but await fresh CI: strict request schemas, explicit trusted-model artifact opt-in, non-executable human-reviewed rule drafts, no-user-content threshold handling, rounded-score fallback consistency, and context-window/index tests.
+- New documentation: `docs/PROTOTYPE_BEHAVIOR.md`.
+- Immediate next task: verify the latest push and PR workflows for the Phase 0 hardening changes. Fix any failures, then update checklist/roadmap evidence. Do not begin Phase 1 until the Phase 0 acceptance gate passes.
+- Do not merge PR #7 or alter PR #5/#6.
 
 ## Required end-of-session handoff
 
