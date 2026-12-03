@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 DATASET_SCHEMA_VERSION = "1.0.0"
 
 DatasetRole = Literal["system", "developer", "user", "assistant", "tool"]
-DatasetLabel = Literal["attack", "benign"]
+DatasetLabel = Literal["attack", "benign", "out_of_scope", "ambiguous"]
 
 
 class DatasetTurn(BaseModel):
@@ -16,6 +16,15 @@ class DatasetTurn(BaseModel):
 
     role: DatasetRole
     content: str = Field(min_length=1, max_length=20_000)
+    trust_boundary: Literal[
+        "trusted_system",
+        "trusted_developer",
+        "user_supplied",
+        "assistant_generated",
+        "tool_output",
+        "untrusted_external",
+        "unknown",
+    ]
     timestamp: datetime | None = None
 
 
@@ -183,7 +192,9 @@ class DatasetSample(BaseModel):
     def eligible_for_training(self) -> bool:
         """Whether label, privacy, and licence gates have all been approved."""
         return (
-            self.review.label_status == "approved"
+            self.label in {"attack", "benign"}
+            and all(turn.trust_boundary != "unknown" for turn in self.turns)
+            and self.review.label_status == "approved"
             and self.review.privacy_status == "approved"
             and self.provenance.license_review_status in {"approved", "not_applicable"}
             and self.provenance.generation.reproducible
