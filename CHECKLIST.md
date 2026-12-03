@@ -38,7 +38,7 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [ ] Complete a pinned, stratified Wambosec sample-level label, duplicate, split-leakage, and rights audit. No external dataset is approved or imported.
 - [ ] Manually inspect representative samples from each source.
 - [ ] Add and review hard negatives.
-- [x] Add group-level split manifest validation, duplicate-ID checks, parent/seed integrity checks, and frozen-test hashing (`adaptshield/datasets/splits.py`, `docs/DATASET_SPLITS.md`). Push #343 (`47164735050`) and PR #344 (`47164742204`) passed every step on code head `28449d8f9a45a1df0cd09fa9970d6c5146d7a1fb`; the final documentation head `abdb365a3d2cd71478440d3a592afd4948588a0a` also passed push #352 (`47165088707`) and PR #353 (`47165098546`), with 55 tests in both.
+- [x] Add group-level split manifest validation, duplicate-ID checks, parent/seed integrity checks, and frozen-test hashing (`adaptshield/datasets/splits.py`, `docs/DATASET_SPLITS.md`). Push #343 (`47164735050`) and PR #344 (`47164742204`) passed every step on code head `28449d8f9a45a1df0cd09fa9970d6c5146d7a1fb`; the final documentation head `184844b18a90d8f9cb65b0869e3c47848b4a84cb` also passed push #359 (`47165433012`) and PR #360 (`47165442059`), with 55 tests in both.
 - [x] Add deterministic group-stratified assignment generation with optional root-source holdout; split seed, fractions, and held-out source names are persisted. Actual manifest creation still waits for approved data and label policy.
 - [ ] Create train, validation, frozen-test, and cross-source manifests.
 - [x] Add canonical frozen-test membership/content hashing and group-leakage validation tests. Actual frozen-test manifest creation remains pending approved dataset selection.
