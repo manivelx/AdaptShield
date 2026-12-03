@@ -132,7 +132,7 @@ Do not add a self-hosted runner merely to avoid hosted-runner limits. A self-hos
 - [x] Add lint and import-order checks with Ruff.
 - [x] Add formatting verification with Ruff.
 - [ ] Add type checking after public interfaces stabilize.
-- [x] Add installed third-party dependency vulnerability scanning with pip-audit; skip the local editable project itself using `--skip-editable` because it is not a published PyPI distribution.
+- [ ] Add installed third-party dependency vulnerability scanning with pip-audit using a pinned `pip list --exclude-editable` inventory and `pip-audit --no-deps`; validate the complete workflow before marking this gate complete.
 - [x] Add dependency licence inventory; policy enforcement remains pending a repository licence decision.
 - [x] Add source and wheel package build verification.
 - [x] Add deterministic training behavior and artifact-loadability regression coverage.
