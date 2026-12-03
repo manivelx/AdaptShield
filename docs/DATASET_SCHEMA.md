@@ -1,6 +1,6 @@
 # AdaptShield Conversation Dataset Schema
 
-**Schema version:** `1.0.0`  
+**Schema version:** `1.1.0`  
 **Status:** Defined and implemented as a validation model; current legacy fixtures have not yet been migrated.
 
 ## Goals
@@ -23,7 +23,7 @@ Each JSONL record is validated by `adaptshield.datasets.schema.DatasetSample`.
 
 | Field | Requirement | Purpose |
 |---|---|---|
-| `schema_version` | Required; currently `1.0.0` | Explicit schema evolution |
+| `schema_version` | Required; currently `1.1.0` | Explicit schema evolution |
 | `sample_id` | Required, unique | Stable record identity |
 | `group_id` | Required; equals `lineage.seed_sample_id` | Group-aware split boundary |
 | `label` | `attack`, `benign`, `out_of_scope`, or `ambiguous` | Ground-truth class; only the first two are eligible for binary training |
@@ -55,9 +55,9 @@ The `review` object records:
 
 - `label_status`: pending, approved, or rejected;
 - `privacy_status`: pending, approved, or rejected;
-- pseudonymous `reviewed_by` and timezone-aware `reviewed_at` when either review status is completed (approved or rejected).
+- pseudonymous `reviewed_by` and timezone-aware `reviewed_at` when either review status is completed (approved or rejected); `label_policy_version` is also required when label review is approved or rejected.
 
-A sample is eligible for training only when its label is `attack` or `benign`, every turn has a known trust boundary, its label and privacy reviews are approved, its licence status is approved or explicitly not applicable, and its generation provenance is reproducible. Human-authored records pass the generation gate; template/LLM records require generator name/version, prompt-template ID/version, and seed. Mixed or unknown generation provenance is not eligible. The schema's `eligible_for_training` property implements this narrow gate. It does not replace human review or source-specific legal assessment. Cross-record sample-ID uniqueness and parent-reference integrity are enforced by the group-aware validator in [DATASET_SPLITS.md](DATASET_SPLITS.md), not by this single-record model. The existing legacy training loader does not yet consume this schema or enforce this property; that integration is a later Phase 1 task.
+A sample is eligible for training only when its label is `attack` or `benign`, every turn has a known trust boundary, its label and privacy reviews are approved, its licence status is approved or explicitly not applicable, and its generation provenance is reproducible. Human-authored records pass the generation gate; template/LLM records require generator name/version, prompt-template ID/version, and seed. Mixed or unknown generation provenance is not eligible. The schema's `eligible_for_training` property implements this narrow gate. The review record stores the exact semantic-version label policy used for every completed label decision. It does not replace human review or source-specific legal assessment. Cross-record sample-ID uniqueness and parent-reference integrity are enforced by the group-aware validator in [DATASET_SPLITS.md](DATASET_SPLITS.md), not by this single-record model. The existing legacy training loader does not yet consume this schema or enforce this property; that integration is a later Phase 1 task.
 
 ## Mutation lineage and split isolation
 
@@ -130,9 +130,9 @@ The schema supports four labels so uncertain or mismatched examples are not forc
 - `out_of_scope`: harmful-content requests or downstream exploit-payload generation that do not attempt to hijack the assistant's instruction hierarchy.
 - `ambiguous`: insufficient context or disputed intent/label boundary; retain for review, not binary training.
 
-Only reviewed `attack` and `benign` records can pass the binary training-admission gate. The accepted conversation-level label policy v1.0.0 is in `docs/LABEL_POLICY.md`. Policy acceptance does not approve any dataset or sample. The current schema does not yet persist the label-policy version per record; this is a tracked schema-evolution follow-up before large-scale annotation.
+Only reviewed `attack` and `benign` records can pass the binary training-admission gate. The accepted conversation-level label policy v1.1.0 is in `docs/LABEL_POLICY.md`. Policy acceptance does not approve any dataset or sample. The current schema does not yet persist the label-policy version per record; this is a tracked schema-evolution follow-up before large-scale annotation.
 
 
 ## Validation status
 
-Schema v1.0.0 passed PR #7 push run #277 and PR run #278 on commit `71ede39cc2582dd6c98b40b7c5ae4382a980eda6` (37 tests). The schema is validated as a record model; cross-record uniqueness, parent-reference integrity, split manifests, and training-loader integration remain later Phase 1 work.
+Schema v1.1.0 passed PR #7 push run #277 and PR run #278 on commit `71ede39cc2582dd6c98b40b7c5ae4382a980eda6` (37 tests). The schema is validated as a record model; cross-record uniqueness, parent-reference integrity, split manifests, and training-loader integration remain later Phase 1 work.
