@@ -1,6 +1,6 @@
 # Dataset Split Manifests and Frozen-Test Integrity
 
-**Status:** Group-level manifest model and validation helpers implemented; no real dataset split manifest has been created yet.
+**Status:** Group-level manifest model, deterministic group-stratified assignment builder, lineage validation, and frozen-test hashing implemented; no real dataset split manifest has been created yet.
 
 ## Why splits live outside sample records
 
@@ -20,11 +20,13 @@ Supported split names:
 - manifest and dataset schema versions;
 - dataset ID and version;
 - timezone-aware creation timestamp;
-- split strategy (`group_stratified`, `manual`, or `cross_source_holdout`);
+- split strategy (`group_stratified`, `group_stratified_cross_source_holdout`, `manual`, or `cross_source_holdout`);
 - random seed for a group-stratified split;
+- approximate test and validation fractions;
+- selected cross-source names, when a source holdout is requested;
 - a mapping from each group ID to exactly one split.
 
-A group-stratified manifest requires a seed. The current implementation validates a supplied manifest; it does not yet generate group-stratified assignments automatically.
+`build_group_stratified_manifest` uses a seeded `StratifiedKFold` over seed groups, not individual samples. Each group must have one consistent label. Optional cross-source groups are reserved first using the root sample's `source_name`; the remaining groups are stratified into train, validation, and frozen-test splits. Fold-based sizes are approximate and the chosen fractions, seed, and cross-source names are recorded in the manifest.
 
 ## Validation rules
 
@@ -37,7 +39,8 @@ A group-stratified manifest requires a seed. The current implementation validate
 5. missing parent references;
 6. parent samples from another group or seed lineage;
 7. mutation chains that do not terminate at their declared root;
-8. mutation lineage cycles.
+8. mutation lineage cycles;
+9. conflicting labels within a seed group.
 
 Because the manifest maps groups—not samples—to splits, every seed and all of its descendants inherit one split. This structurally prevents seed/mutation variants from leaking across train, validation, frozen-test, and cross-source partitions.
 
@@ -52,7 +55,7 @@ The frozen-test hash is independent of changes to training records, but changes 
 ## Current limitations and next work
 
 - No approved dataset is available yet; no actual train/validation/frozen-test/cross-source manifest is checked in.
-- A deterministic group-stratified assignment generator is not implemented yet. The current code validates manifests and records the split seed.
+- The deterministic group-stratified assignment generator is implemented and tested on fixtures. It fails closed when there are too few groups per label or fewer than two label classes.
 - Cross-source split policy and source-level grouping need to be decided after candidate datasets pass rights and label review.
 - Frozen-test manifests must be reviewed and locked before threshold tuning or model development uses their results.
 
@@ -64,4 +67,4 @@ Focused tests:
 python -m pytest tests/test_dataset_splits.py -q
 ```
 
-The tests cover duplicate IDs, group assignment completeness, parent/seed integrity, lineage cycles, deterministic manifest hashes, and frozen-test content integrity.
+The tests cover duplicate IDs, group assignment completeness, parent/seed integrity, conflicting group labels, lineage cycles, deterministic manifest hashes, frozen-test content integrity, reproducible group stratification, and cross-source reservation.
