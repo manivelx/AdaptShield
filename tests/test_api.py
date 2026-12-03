@@ -33,6 +33,11 @@ def test_analysis_flags_multi_turn_jailbreak() -> None:
     assert response.flagged is True
     assert response.rule is not None
     assert response.matched_signals
+    assert response.rule.dsl.startswith("DRAFT ONLY (NOT EXECUTABLE):")
+    assert "require_human_review" in response.rule.dsl
+    assert "THEN block" not in response.rule.dsl
+    assert "retrain" not in response.rule.dsl
+    assert "does not block traffic" in response.rule.explanation
 
 
 def test_analysis_response_explains_local_inference() -> None:
