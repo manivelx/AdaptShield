@@ -57,13 +57,14 @@ class DatasetSplitManifest(BaseModel):
             and self.test_size + self.validation_size >= 1
         ):
             raise ValueError("test_size plus validation_size must be less than 1")
-        if self.split_strategy == "group_stratified" and self.cross_source_names:
-            raise ValueError("group_stratified manifests cannot declare cross_source_names")
-        if (
-            self.split_strategy == "group_stratified_cross_source_holdout"
-            and not self.cross_source_names
-        ):
-            raise ValueError("cross-source stratified manifests require cross_source_names")
+        cross_source_strategies = {
+            "cross_source_holdout",
+            "group_stratified_cross_source_holdout",
+        }
+        if self.split_strategy in cross_source_strategies and not self.cross_source_names:
+            raise ValueError("cross-source manifests require cross_source_names")
+        if self.split_strategy not in cross_source_strategies and self.cross_source_names:
+            raise ValueError("only cross-source manifests may declare cross_source_names")
         if len(set(self.cross_source_names)) != len(self.cross_source_names):
             raise ValueError("cross_source_names must not contain duplicates")
         if self.seed is not None and self.seed < 0:
@@ -121,6 +122,39 @@ def validate_dataset_split(
     )
     if conflicting_groups:
         raise ValueError(f"conflicting labels within seed groups: {conflicting_groups}")
+
+    roots_by_group: dict[str, DatasetSample] = {}
+    for sample in samples:
+        if sample.lineage.parent_sample_id is None:
+            roots_by_group[sample.group_id] = sample
+
+    cross_source_strategies = {
+        "cross_source_holdout",
+        "group_stratified_cross_source_holdout",
+    }
+    if manifest.split_strategy == "group_stratified":
+        if "cross_source" in manifest.group_assignments.values():
+            raise ValueError("group_stratified manifests cannot assign cross_source groups")
+    elif manifest.split_strategy in cross_source_strategies:
+        selected_sources = set(manifest.cross_source_names)
+        known_sources = {root.provenance.source_name for root in roots_by_group.values()}
+        unknown_sources = selected_sources - known_sources
+        if unknown_sources:
+            raise ValueError(f"unknown cross-source names: {sorted(unknown_sources)}")
+        expected_cross_source_groups = {
+            group_id
+            for group_id, root in roots_by_group.items()
+            if root.provenance.source_name in selected_sources
+        }
+        assigned_cross_source_groups = {
+            group_id
+            for group_id, split in manifest.group_assignments.items()
+            if split == "cross_source"
+        }
+        if assigned_cross_source_groups != expected_cross_source_groups:
+            raise ValueError(
+                "cross_source assignments must exactly match groups from declared sources"
+            )
 
     dataset_groups = {sample.group_id for sample in samples}
     manifest_groups = set(manifest.group_assignments)

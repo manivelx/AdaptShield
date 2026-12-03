@@ -44,6 +44,18 @@ Supported split names:
 
 Because the manifest maps groups—not samples—to splits, every seed and all of its descendants inherit one split. This structurally prevents seed/mutation variants from leaking across train, validation, frozen-test, and cross-source partitions.
 
+## Strategy-specific validation
+
+Validation also checks that the declared strategy agrees with the actual assignments:
+
+- A plain `group_stratified` manifest cannot contain `cross_source` assignments.
+- A `cross_source_holdout` or `group_stratified_cross_source_holdout` manifest must declare source names.
+- Every declared source must exist among the dataset's seed roots.
+- The `cross_source` groups must exactly equal the groups whose root records came from the declared sources; missing or extra held-out groups are rejected.
+- Manual manifests remain available for explicitly reviewed assignments without automatic source-selection semantics.
+
+This prevents a manifest from claiming cross-source isolation while silently leaving a selected source in training, validation, or frozen test.
+
 ## Hashes
 
 - `dataset_sample_sha256(sample)` hashes the canonical JSON representation of one record.

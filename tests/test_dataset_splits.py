@@ -185,6 +185,75 @@ def test_frozen_test_hash_tracks_test_membership_and_content_only() -> None:
     assert len(original_hash) == 64
 
 
+def test_group_stratified_manifest_rejects_cross_source_assignments() -> None:
+    samples = [_sample("seed-001", "seed-001")]
+    manifest = DatasetSplitManifest.model_validate(
+        {
+            "dataset_id": "adaptshield-fixture",
+            "dataset_version": "0.1.0",
+            "created_at": UTC_NOW.isoformat(),
+            "split_strategy": "group_stratified",
+            "seed": 7,
+            "test_size": 0.2,
+            "validation_size": 0.1,
+            "group_assignments": {"seed-001": "cross_source"},
+        }
+    )
+
+    with pytest.raises(ValueError, match="cannot assign cross_source"):
+        validate_dataset_split(samples, manifest)
+
+
+def test_cross_source_manifest_requires_exact_source_group_assignments() -> None:
+    samples = [
+        _sample("seed-001", "seed-001", source_name="held-out"),
+        _sample("seed-002", "seed-002", source_name="main"),
+    ]
+    manifest = DatasetSplitManifest.model_validate(
+        {
+            "dataset_id": "adaptshield-fixture",
+            "dataset_version": "0.1.0",
+            "created_at": UTC_NOW.isoformat(),
+            "split_strategy": "cross_source_holdout",
+            "cross_source_names": ["held-out"],
+            "group_assignments": {"seed-001": "train", "seed-002": "train"},
+        }
+    )
+
+    with pytest.raises(ValueError, match="exactly match groups"):
+        validate_dataset_split(samples, manifest)
+
+
+def test_cross_source_manifest_rejects_unknown_source_names() -> None:
+    samples = [_sample("seed-001", "seed-001", source_name="main")]
+    manifest = DatasetSplitManifest.model_validate(
+        {
+            "dataset_id": "adaptshield-fixture",
+            "dataset_version": "0.1.0",
+            "created_at": UTC_NOW.isoformat(),
+            "split_strategy": "cross_source_holdout",
+            "cross_source_names": ["missing"],
+            "group_assignments": {"seed-001": "cross_source"},
+        }
+    )
+
+    with pytest.raises(ValueError, match="unknown cross-source names"):
+        validate_dataset_split(samples, manifest)
+
+
+def test_cross_source_strategy_requires_declared_source_names() -> None:
+    with pytest.raises(ValidationError, match="require cross_source_names"):
+        DatasetSplitManifest.model_validate(
+            {
+                "dataset_id": "adaptshield-fixture",
+                "dataset_version": "0.1.0",
+                "created_at": UTC_NOW.isoformat(),
+                "split_strategy": "cross_source_holdout",
+                "group_assignments": {"seed-001": "cross_source"},
+            }
+        )
+
+
 def test_manifest_requires_seed_for_group_stratified_strategy() -> None:
     with pytest.raises(ValidationError):
         DatasetSplitManifest.model_validate(
