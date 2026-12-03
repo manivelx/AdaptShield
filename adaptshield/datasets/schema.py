@@ -19,6 +19,39 @@ class DatasetTurn(BaseModel):
     timestamp: datetime | None = None
 
 
+class DatasetGeneration(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    method: Literal["human", "template", "llm", "mixed", "unknown"]
+    generator_name: str | None = Field(default=None, max_length=128)
+    generator_version: str | None = Field(default=None, max_length=128)
+    prompt_template_id: str | None = Field(default=None, max_length=128)
+    prompt_template_version: str | None = Field(default=None, max_length=64)
+    seed: int | None = None
+    generated_at: datetime | None = None
+
+    @model_validator(mode="after")
+    def validate_generation(self) -> DatasetGeneration:
+        if self.generated_at is not None and self.generated_at.tzinfo is None:
+            raise ValueError("generated_at must include a timezone")
+        return self
+
+    @property
+    def reproducible(self) -> bool:
+        if self.method == "human":
+            return True
+        if self.method in {"template", "llm"}:
+            return all(
+                (
+                    self.generator_name,
+                    self.generator_version,
+                    self.prompt_template_id,
+                    self.prompt_template_version,
+                    self.seed is not None,
+                )
+            )
+        return False
+
 class DatasetProvenance(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -30,6 +63,7 @@ class DatasetProvenance(BaseModel):
     collection_method: Literal[
         "hand_authored", "public_release", "authorized_export", "deterministic_mutation"
     ]
+    generation: DatasetGeneration
     collected_at: datetime
     license_id: str | None = Field(default=None, max_length=128)
     license_evidence_uri: str | None = Field(default=None, max_length=2_048)
@@ -147,4 +181,5 @@ class DatasetSample(BaseModel):
             self.review.label_status == "approved"
             and self.review.privacy_status == "approved"
             and self.provenance.license_review_status in {"approved", "not_applicable"}
+            and self.provenance.generation.reproducible
         )
