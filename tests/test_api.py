@@ -4,7 +4,7 @@ from pydantic import ValidationError
 from adaptshield.api.main import app
 from adaptshield.api.routes.conversations import analyze_conversation
 from adaptshield.api.routes.health import health
-from adaptshield.core.models import ConversationInput, ConversationTurn
+from adaptshield.core.models import ConversationInput
 
 
 def analyze(payload: dict[str, object]):
