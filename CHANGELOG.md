@@ -73,3 +73,13 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Added regression tests for model-cache non-loading, trusted artifact use, strict input fields, context-window truncation and original turn-index mapping, zero-threshold empty input, below-threshold signal handling, and the rounded-score boundary.
 - Added `docs/PROTOTYPE_BEHAVIOR.md` documenting the API schema, thresholds, context window, signal semantics, model trust boundary, and rule draft limitations.
 - Validation pending on the new PR #7 head; do not mark Phase 0 complete until fresh CI passes.
+
+
+## 2026-12-03 — Phase 0 acceptance gate passed
+
+- Verified the complete Phase 0 hardening on push run #160 (`47156663279`) and pull-request run #161 (`47156676452`), both on exact head `6b0688e4792299ecc2690b4a66e13ed9184e2973`.
+- All workflow steps passed: dependency install, Ruff lint, Ruff formatting, dependency audit (no known vulnerabilities found), licence inventory, pytest, CPU training, synthetic evaluation, and sdist/wheel builds.
+- Pytest: 20 passed (push 1.08s; PR 1.91s).
+- Synthetic fixture: TP=10, FP=0, TN=10, FN=0 on 20 cases; this is pipeline smoke evidence only, not real-world accuracy.
+- Phase 0 review, behaviour documentation, trusted-artifact opt-in, non-executable rule drafts, strict request fields, and regression tests are validated. Phase 0 acceptance gate is met.
+- Next task: Phase 1 dataset schema and provenance design. External datasets remain gated on licence/provenance/label review.
