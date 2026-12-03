@@ -2,20 +2,46 @@ name: tests
 
 on:
   push:
-    branches: [main, "feat/**", "refine/**"]
+    branches:
+      - main
+      - "phase-0/**"
+      - "feat/**"
+      - "refine/**"
   pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
+    name: tests (Python 3.12)
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    env:
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      PYTHONUNBUFFERED: "1"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
-      - run: python -m pip install -e ".[dev]"
-      - run: python -m pytest -q
-      - run: python -m adaptshield.training.train --output /tmp/adaptshield-model.joblib
-      - run: python -m eval.run_synthetic
+
+      - name: Install project and test dependencies
+        run: python -m pip install -e ".[dev]"
+
+      - name: Run test suite
+        run: python -m pytest -q
+
+      - name: Train baseline model (CPU smoke test)
+        run: python -m adaptshield.training.train --output "$RUNNER_TEMP/adaptshield-model.joblib"
+
+      - name: Run synthetic evaluation
+        run: python -m eval.run_synthetic
