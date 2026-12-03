@@ -126,6 +126,7 @@ The repository is the durable source of truth for ongoing work. Before continuin
 - [Compute architecture](docs/COMPUTE_ARCHITECTURE.md) — CI and compute placement contract.
 - [Dataset schema](docs/DATASET_SCHEMA.md) — versioned conversation sample, provenance, review, and mutation-lineage contract.
 - [Dataset candidate research](docs/DATASET_RESEARCH.md) — preliminary source, licence, provenance, and label-quality review; no dataset is approved yet.
+- [Wambosec sample audit](docs/WAMBOSEC_SAMPLE_AUDIT.md) — preview-level label/provenance findings for the first candidate; not approved for training.
 
 When substantial workstation diagnostics are needed, provide a safe, preferably read-only script that writes a report file and ask for the report attachment instead of requesting a large terminal paste. For small outputs, request concise direct output.
 
