@@ -76,3 +76,33 @@ Record material decisions that affect architecture, security, data, evaluation, 
 - **Alternatives considered:** Revert to runtime-only audit (incomplete); publish the project solely to satisfy the scanner (unnecessary); suppress the scanner failure (unacceptable); use a pinned inventory of the actual installed third-party environment.
 - **Consequences:** The generated inventory includes installed runtime and development packages with exact versions. The editable local project is excluded by pip's listing command. pip-audit uses `--no-deps` because every listed package is already pinned; vulnerability findings and audit errors remain fatal.
 - **Evidence:** pip documentation for `pip list --exclude-editable`; pip-audit CLI documentation for `--no-deps` requiring exact pins; CI runs #113/#114.
+
+
+## D-009 — Explicit trust boundary for serialized model artifacts
+
+- **Status:** Accepted
+- **Date:** 2026-12-03
+- **Decision:** The default detector trains in memory. Joblib artifacts are loaded only through `ThreatDetector.from_trusted_artifact`; the API invokes this factory only when `ADAPTSHIELD_TRUSTED_MODEL_PATH` is explicitly configured.
+- **Context:** Joblib uses pickle-based deserialization and can execute code during loading. Automatically loading a cache file created a trust boundary that was implicit and could be influenced by an untrusted local file.
+- **Alternatives considered:** Continue automatic cache loading with a warning (trust remains implicit); remove serialized model support entirely (unnecessarily restrictive); require explicit operator opt-in.
+- **Consequences:** Default startup does not read the serialized cache. Operators who configure a path are responsible for verifying the artifact source. No cryptographic signature or provenance verification is implemented yet.
+- **Evidence:** `adaptshield/services/detector.py`, `adaptshield/services/firewall.py`, `ADAPTSHIELD_TRUSTED_MODEL_PATH`, and regression tests.
+
+## D-010 — Rule drafts are explicitly non-executable
+
+- **Status:** Accepted
+- **Date:** 2026-12-03
+- **Decision:** Generated rules must be labelled `DRAFT ONLY (NOT EXECUTABLE)` and require human review. They must not imply automatic blocking, logging, or retraining.
+- **Context:** The previous DSL said `THEN block AND log AND retrain`, despite no parser, enforcement integration, or retraining implementation existing.
+- **Alternatives considered:** Keep the operational-sounding DSL and rely on README caveats (ambiguous); remove rule drafting entirely (unnecessary); clearly label the output as a non-executable recommendation.
+- **Consequences:** Rule text is a human-reviewed suggestion only. Any future enforcement engine needs a separate parser, validation, review, and enforcement design.
+- **Evidence:** `adaptshield/services/rule_generator.py` and API regression tests.
+
+## D-011 — Reject undeclared conversation input fields
+
+- **Status:** Accepted
+- **Date:** 2026-12-03
+- **Decision:** Pydantic request and turn models use `extra="forbid"`.
+- **Context:** Silent acceptance of unknown fields could create ambiguous API semantics and allow callers to assume that unsupported trust/provenance fields affect detection.
+- **Consequences:** Clients must send only the documented schema. Future trust/provenance fields require explicit schema and detector support.
+- **Evidence:** `adaptshield/core/models.py` and API validation regression test.
