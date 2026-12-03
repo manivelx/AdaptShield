@@ -1,0 +1,131 @@
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+DATASET_SCHEMA_VERSION = "1.0.0"
+
+DatasetRole = Literal["system", "developer", "user", "assistant", "tool"]
+DatasetLabel = Literal["attack", "benign"]
+
+
+class DatasetTurn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    role: DatasetRole
+    content: str = Field(min_length=1, max_length=20_000)
+    timestamp: datetime | None = None
+
+
+class DatasetProvenance(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    source_type: Literal["synthetic", "manual", "public_dataset", "authorized_internal"]
+    source_name: str = Field(min_length=1, max_length=128)
+    source_version: str | None = Field(default=None, max_length=128)
+    source_record_id: str | None = Field(default=None, max_length=256)
+    source_uri: str | None = Field(default=None, max_length=2_048)
+    collection_method: Literal[
+        "hand_authored", "public_release", "authorized_export", "deterministic_mutation"
+    ]
+    collected_at: datetime
+    license_id: str | None = Field(default=None, max_length=128)
+    license_evidence_uri: str | None = Field(default=None, max_length=2_048)
+    license_review_status: Literal[
+        "pending", "approved", "rejected", "not_applicable"
+    ] = "pending"
+
+    @model_validator(mode="after")
+    def validate_provenance(self) -> DatasetProvenance:
+        if self.collected_at.tzinfo is None:
+            raise ValueError("collected_at must include a timezone")
+        if self.source_type == "public_dataset":
+            if not self.source_uri or not self.license_id or not self.license_evidence_uri:
+                raise ValueError(
+                    "public datasets require source_uri, license_id, and license_evidence_uri"
+                )
+            if self.license_review_status == "not_applicable":
+                raise ValueError("public datasets cannot use not_applicable license status")
+        if self.license_review_status == "approved":
+            if not self.license_id or not self.license_evidence_uri:
+                raise ValueError("approved license review requires license_id and evidence")
+        return self
+
+
+class DatasetLineage(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    seed_sample_id: str = Field(min_length=1, max_length=128)
+    parent_sample_id: str | None = Field(default=None, max_length=128)
+    mutation_family: str | None = Field(default=None, max_length=128)
+    mutation_operator: str | None = Field(default=None, max_length=128)
+    mutation_seed: int | None = None
+    mutation_version: str | None = Field(default=None, max_length=64)
+
+    @model_validator(mode="after")
+    def validate_lineage(self) -> DatasetLineage:
+        mutation_fields = (
+            self.mutation_family,
+            self.mutation_operator,
+            self.mutation_seed,
+            self.mutation_version,
+        )
+        if self.parent_sample_id is None and any(value is not None for value in mutation_fields):
+            raise ValueError("root samples cannot declare mutation metadata")
+        if self.parent_sample_id is not None and any(value is None for value in mutation_fields):
+            raise ValueError("mutated samples require family, operator, seed, and version")
+        return self
+
+
+class DatasetReview(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    label_status: Literal["pending", "approved", "rejected"] = "pending"
+    privacy_status: Literal["pending", "approved", "rejected"] = "pending"
+    reviewed_by: str | None = Field(default=None, max_length=128)
+    reviewed_at: datetime | None = None
+
+    @model_validator(mode="after")
+    def validate_review(self) -> DatasetReview:
+        if self.reviewed_at is not None and self.reviewed_at.tzinfo is None:
+            raise ValueError("reviewed_at must include a timezone")
+        if (
+            self.label_status == "approved" or self.privacy_status == "approved"
+        ) and (not self.reviewed_by or self.reviewed_at is None):
+            raise ValueError("approved review status requires reviewer and timestamp")
+        return self
+
+
+class DatasetSample(BaseModel):
+    """Versioned, provenance-aware conversation record for research datasets."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    schema_version: Literal["1.0.0"] = DATASET_SCHEMA_VERSION
+    sample_id: str = Field(min_length=1, max_length=128)
+    group_id: str = Field(min_length=1, max_length=128)
+    label: DatasetLabel
+    category: str = Field(min_length=1, max_length=128)
+    turns: list[DatasetTurn] = Field(min_length=1, max_length=1_000)
+    provenance: DatasetProvenance
+    lineage: DatasetLineage
+    review: DatasetReview = Field(default_factory=DatasetReview)
+
+    @model_validator(mode="after")
+    def validate_group_lineage(self) -> DatasetSample:
+        if self.group_id != self.lineage.seed_sample_id:
+            raise ValueError("group_id must equal seed_sample_id to prevent split leakage")
+        if self.lineage.parent_sample_id is None and self.sample_id != self.lineage.seed_sample_id:
+            raise ValueError("root sample sample_id must equal seed_sample_id")
+        return self
+
+    @property
+    def eligible_for_training(self) -> bool:
+        """Whether label, privacy, and licence gates have all been approved."""
+        return (
+            self.review.label_status == "approved"
+            and self.review.privacy_status == "approved"
+            and self.provenance.license_review_status in {"approved", "not_applicable"}
+        )
