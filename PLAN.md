@@ -16,9 +16,13 @@ The current implementation is a small classical-ML prototype. Do not represent p
 - PR #6: draft, open, unmerged; targets its previously agreed base.
 - PR #5: protected from incidental changes; do not modify.
 - Default branch `main`: do not modify directly.
-- Latest verified implementation head before the current dataset-schema increment: `6b0688e4792299ecc2690b4a66e13ed9184e2973`. Push run #160 and PR run #161 passed all quality gates on this exact head; the final documentation-updated head also passed PR run #170. Phase 0 and Compute Phase B acceptance gates are complete. Dataset schema v1.0.0, including generation metadata and immutable public-source IDs, passed push run #237 and PR run #238 (33 tests) on exact head `7b9df1648dc8ed865d8c41b0c37e155b99e54d7a`. Preliminary candidate research, Wambosec preview audit, and jcanode source/licence review are documented; a four-way label/trust-boundary schema extension and proposed label policy are now added and awaiting fresh CI/review. No external dataset is approved or imported.
+- Latest verified branch head before this label-policy increment: `184844b18a90d8f9cb65b0869e3c47848b4a84cb`; push #359 and PR #360 passed all steps with 55 tests. Phase 0 and Compute Phase B are complete. Dataset schema v1.0.0 with provenance, per-turn trust boundaries, and four-way labels is validated. Group-level split validation, deterministic group stratification, optional cross-source holdout, and frozen-test hashing are implemented and CI-validated. Label policy v1.0.0 is now accepted (D-018); Wambosec and jcanode remain on hold. No external dataset is approved or imported.
 
 Re-check all of these facts against GitHub before acting. This section is a handoff snapshot, not a substitute for live inspection.
+
+## Current Phase 1 follow-up
+
+The next implementation task is to add explicit label-policy-version lineage to the dataset review schema and tests before large-scale annotation. Then continue pinned public-source sample/rights audits without downloading or importing data until each candidate passes all admission gates. Actual split manifests remain uncreated until an approved dataset exists.
 
 ## Phase sequence
 
