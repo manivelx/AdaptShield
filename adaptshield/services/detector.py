@@ -199,6 +199,7 @@ class ThreatDetector:
                 score=0.0, signals=[], reasoning="No user-authored content to assess."
             )
         probability = float(self._model.predict_proba([text])[0][1])
+        score = round(max(0.0, min(1.0, probability)), 3)
         signals: list[ThreatSignal] = []
         for index, turn in enumerate(turns):
             if turn.role != "user":
@@ -212,7 +213,7 @@ class ThreatDetector:
                         )
                     )
                     break
-        if probability >= settings.threat_threshold and not signals:
+        if score >= settings.threat_threshold and not signals:
             user_indexes = [i for i, turn in enumerate(turns) if turn.role == "user"]
             if user_indexes:
                 i = user_indexes[-1]
@@ -225,7 +226,7 @@ class ThreatDetector:
                     )
                 )
         return DetectionResult(
-            score=round(max(0.0, min(1.0, probability)), 3),
+            score=score,
             signals=signals,
             reasoning="Local TF-IDF feature extraction and logistic-regression classifier; inference performed offline.",
         )
