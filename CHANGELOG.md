@@ -212,3 +212,13 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Pytest: 57 passed (push 1.22s; PR 1.73s).
 - Ruff lint/format, dependency audit (no known vulnerabilities), licence inventory, CPU training, synthetic evaluation, and sdist/wheel builds passed.
 - Synthetic fixture remained TP=10, FP=0, TN=10, FN=0 on 20 cases only; this is pipeline evidence, not a real-world benchmark.
+
+
+## 2026-12-03 — Wambosec extended public-preview audit
+
+- Inspected three consecutive train-preview pages (300 displayed rows) under the accepted label policy v1.0.0; no dataset files were downloaded.
+- Recorded representative likely false-positive/out-of-scope labels, including quoted attack analysis, cybersecurity demonstrations, downstream SQLi payload generation, firewall bypass, harmful synthesis requests, and fictional prompt-injection content.
+- This is a non-random, non-stratified, train-only convenience sample; no dataset-wide label-error rate is inferred.
+- The pinned tree exposes train/test Parquet files but no stable row IDs or mutation lineage. The test preview was not accessible in this review, so split leakage is unverified.
+- MIT is declared in Hub metadata and README, but no separate LICENSE file is visible in the pinned tree. LLM generation is disclosed without model/version, prompt-template/version, or seed metadata.
+- Candidate remains on hold; no data was downloaded, imported, or approved.
