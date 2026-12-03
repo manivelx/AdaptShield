@@ -32,6 +32,7 @@ class Settings:
         "ADAPTSHIELD_CONTEXT_WINDOW_TURNS", 12, minimum=1, maximum=100
     )
     rule_namespace: str = os.getenv("ADAPTSHIELD_RULE_NAMESPACE", "llm_firewall")
+    trusted_model_path: str | None = os.getenv("ADAPTSHIELD_TRUSTED_MODEL_PATH") or None
 
 
 settings = Settings()
