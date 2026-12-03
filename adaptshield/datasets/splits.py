@@ -33,6 +33,9 @@ class DatasetSplitManifest(BaseModel):
         "group_stratified_cross_source_holdout",
     ]
     seed: int | None = None
+    test_size: float | None = Field(default=None, gt=0, lt=1)
+    validation_size: float | None = Field(default=None, gt=0, lt=1)
+    cross_source_names: list[str] = Field(default_factory=list)
     group_assignments: dict[str, DatasetSplit] = Field(min_length=1)
     notes: str | None = Field(default=None, max_length=1_000)
 
@@ -40,11 +43,31 @@ class DatasetSplitManifest(BaseModel):
     def validate_manifest(self) -> DatasetSplitManifest:
         if self.created_at.tzinfo is None:
             raise ValueError("created_at must include a timezone")
-        if self.split_strategy in {
+        group_stratified = self.split_strategy in {
             "group_stratified",
             "group_stratified_cross_source_holdout",
-        } and self.seed is None:
+        }
+        if group_stratified and self.seed is None:
             raise ValueError("group-stratified manifests require a seed")
+        if group_stratified and (
+            self.test_size is None or self.validation_size is None
+        ):
+            raise ValueError("group-stratified manifests require test_size and validation_size")
+        if (
+            self.test_size is not None
+            and self.validation_size is not None
+            and self.test_size + self.validation_size >= 1
+        ):
+            raise ValueError("test_size plus validation_size must be less than 1")
+        if self.split_strategy == "group_stratified" and self.cross_source_names:
+            raise ValueError("group_stratified manifests cannot declare cross_source_names")
+        if (
+            self.split_strategy == "group_stratified_cross_source_holdout"
+            and not self.cross_source_names
+        ):
+            raise ValueError("cross-source stratified manifests require cross_source_names")
+        if len(set(self.cross_source_names)) != len(self.cross_source_names):
+            raise ValueError("cross_source_names must not contain duplicates")
         if self.seed is not None and self.seed < 0:
             raise ValueError("seed must be non-negative")
         invalid_ids = [
@@ -176,6 +199,9 @@ def frozen_test_manifest_sha256(
         "dataset_version": manifest.dataset_version,
         "split_strategy": manifest.split_strategy,
         "seed": manifest.seed,
+        "test_size": manifest.test_size,
+        "validation_size": manifest.validation_size,
+        "cross_source_names": manifest.cross_source_names,
         "split": "frozen_test",
         "group_ids": frozen_groups,
         "samples": frozen_samples,
@@ -301,6 +327,9 @@ def build_group_stratified_manifest(
                 else "group_stratified"
             ),
             "seed": seed,
+            "test_size": test_size,
+            "validation_size": validation_size,
+            "cross_source_names": sorted(selected_cross_sources),
             "group_assignments": assignments,
         }
     )
