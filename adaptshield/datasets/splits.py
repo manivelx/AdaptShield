@@ -247,6 +247,8 @@ def build_group_stratified_manifest(
 
     remaining_labels = [group_labels[group_id] for group_id in remaining_groups]
     class_counts = Counter(remaining_labels)
+    if len(class_counts) < 2:
+        raise ValueError("group-stratified splitting requires at least two label classes")
     test_folds = round(1 / test_size)
     validation_relative_size = validation_size / (1 - test_size)
     validation_folds = round(1 / validation_relative_size)
