@@ -127,7 +127,7 @@ Record material decisions that affect architecture, security, data, evaluation, 
 - **Context:** Public dataset cards may declare an aggregate licence while containing mixed upstream sources, synthetic generations, missing per-row lineage, or ambiguous labels. Repository code licences do not automatically apply to separate data repositories.
 - **Alternatives considered:** Adopt a dataset based only on its Hub licence field (insufficient); merge several public corpora immediately (creates rights, duplicate, and label ambiguity); perform source-level review before use.
 - **Consequences:** Candidate lists remain research notes, not approvals. Each imported sample must have traceable source metadata and pass the schema's licence, privacy, and label gates. Upstream test splits remain excluded from training.
-- **Evidence:** `docs/DATASET_RESEARCH.md` and the source links recorded there.
+- **Evidence:** `docs/DATASET_RESEARCH.md`, `docs/WAMBOSEC_SAMPLE_AUDIT.md`, `docs/JCANODE_REVIEW.md`, and the source links recorded there.
 
 
 ## D-014 — Generation provenance is required for generated-sample admission
