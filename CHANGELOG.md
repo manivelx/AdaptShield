@@ -152,3 +152,13 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Synthetic fixture remained TP=10, FP=0, TN=10, FN=0 on 20 cases; pipeline smoke evidence only.
 - Schema now records explicit per-turn trust boundaries and supports attack, benign, out-of-scope, and ambiguous labels. Only reviewed attack/benign samples with known trust boundaries can pass the binary training-admission gate.
 - `docs/LABEL_POLICY.md` remains proposed and requires review before annotation/migration. No external data has been downloaded or imported.
+
+
+## 2026-12-03 — Group-aware split manifest and frozen-test integrity
+
+- Added `DatasetSplitManifest`, which assigns `group_id` values—not individual samples—to train, validation, frozen-test, or cross-source splits.
+- Added dataset-level validation for duplicate sample IDs, exact group-assignment coverage, missing seed/parent references, cross-group parent links, and mutation-lineage cycles.
+- Added canonical sample/manifest SHA-256 helpers and a frozen-test hash over sorted test group IDs, sample IDs, and per-record hashes. Raw conversation text is not placed in the manifest hash payload.
+- Added 12 focused split/lineage/hash tests in `tests/test_dataset_splits.py`.
+- No actual dataset split manifest or frozen test set has been created; candidate datasets remain on hold. A deterministic group-stratified assignment generator is still pending label-policy acceptance and approved data.
+- Fresh CI validation is pending.
