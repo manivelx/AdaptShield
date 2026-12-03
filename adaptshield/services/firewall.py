@@ -11,9 +11,7 @@ from adaptshield.services.rule_generator import RuleGenerator
 class FirewallService:
     def __init__(self) -> None:
         if settings.trusted_model_path:
-            self._detector = ThreatDetector.from_trusted_artifact(
-                Path(settings.trusted_model_path)
-            )
+            self._detector = ThreatDetector.from_trusted_artifact(Path(settings.trusted_model_path))
         else:
             self._detector = ThreatDetector()
         self._rule_generator = RuleGenerator()
