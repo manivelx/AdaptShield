@@ -24,7 +24,7 @@ The repository currently contains an offline classical-ML prototype:
 - **API:** POST /analyze and GET /health.
 - **Rule drafting:** a flagged assessment can produce an explicitly non-executable text draft requiring human review. It does not block traffic, log events, or retrain a model.
 - **Synthetic evaluation:** a separate small synthetic fixture runner reports confusion counts, precision, recall, and F1; independence from the training distribution has not been established.
-- **Tests and CI:** the current GitHub Actions quality workflow passed on PR #7 head `eb1e5aeab558a076ccd39f9f773eefc63a88d95f` (push run #121 and PR run #122): 14 tests passed, dependency audit reported no known vulnerabilities, and training, synthetic evaluation, and package builds completed. Synthetic fixture metrics are not real-world performance.
+- **Tests and CI:** the current GitHub Actions quality workflow passed on PR #7 head `6b0688e4792299ecc2690b4a66e13ed9184e2973` (push run #160 and PR run #161): 20 tests passed, dependency audit reported no known vulnerabilities, and training, synthetic evaluation, and package builds completed. Synthetic fixture metrics are not real-world performance.
 
 ### Current data and evaluation limits
 
