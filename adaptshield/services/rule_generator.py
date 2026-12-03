@@ -6,7 +6,9 @@ from adaptshield.core.models import RuleDraft, ThreatSignal
 class RuleGenerator:
     def generate(self, conversation_id: str, signals: list[ThreatSignal]) -> RuleDraft:
         signal_names = sorted({signal.name for signal in signals})
-        conditions = " AND ".join(f'conversation_contains(signal="{name}")' for name in signal_names)
+        conditions = " AND ".join(
+            f'conversation_contains(signal="{name}")' for name in signal_names
+        )
         if not conditions:
             conditions = 'conversation_contains(signal="unknown")'
 
