@@ -160,3 +160,14 @@ Record material decisions that affect architecture, security, data, evaluation, 
 - **Alternatives considered:** Keep only attack/benign (forces noisy labels); treat every unsafe request as an attack (changes the research target); preserve out-of-scope/ambiguous classes and explicit trust boundaries.
 - **Consequences:** The schema supports broader research while excluding ambiguous/out-of-scope/unknown-trust records from current binary training. The label policy remains proposed and requires review before annotation/migration.
 - **Evidence:** `adaptshield/datasets/schema.py`, `tests/test_dataset_schema.py`, and `docs/LABEL_POLICY.md`.
+
+
+## D-017 — Group-level split manifests and frozen-test hashes
+
+- **Status:** Accepted
+- **Date:** 2026-12-03
+- **Decision:** Store split assignments in a separate manifest mapping each seed/group ID to exactly one split. Validate sample uniqueness, complete group coverage, seed/parent references, and mutation-chain integrity. Hash frozen-test membership and canonical sample records separately from training data.
+- **Context:** Assigning mutations independently can leak seed-derived variants across train, validation, and frozen test. Split labels inside sample records also couple source data to one split strategy.
+- **Alternatives considered:** Per-sample split assignment (leakage-prone); mutate sample records to change splits (poor provenance); separate group-level manifest with frozen-test hash.
+- **Consequences:** All variants inherit their root group's split. A frozen-test hash changes when its membership or content changes, but not when training records change. Actual manifest creation and deterministic stratified assignment remain pending approved data and label policy.
+- **Evidence:** `adaptshield/datasets/splits.py`, `tests/test_dataset_splits.py`, and `docs/DATASET_SPLITS.md`.
