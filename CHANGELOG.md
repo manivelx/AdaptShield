@@ -172,3 +172,10 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Ruff lint/format, dependency audit (no known vulnerabilities), licence inventory, CPU training, synthetic evaluation, and sdist/wheel builds passed.
 - Synthetic fixture remained TP=10, FP=0, TN=10, FN=0 on 20 cases only.
 - Group-level split assignments and deterministic stratification are now implemented and tested. No actual split manifest/frozen test set exists because no external dataset has passed rights/provenance/label review.
+
+
+## 2026-12-03 — Final Phase 1 documentation CI sync
+
+- The final documentation head `abdb365a3d2cd71478440d3a592afd4948588a0a` passed push run #352 (`47165088707`) and PR run #353 (`47165098546`).
+- Pytest: 55 passed (push 2.14s; PR 1.73s); dependency audit found no known vulnerabilities; Ruff, licence inventory, training, synthetic evaluation, and package builds passed.
+- PR #7 remains draft/open/unmerged and targets `feat/github-compute-architecture`.
