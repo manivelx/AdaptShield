@@ -101,9 +101,10 @@ This is the live progress ledger. Update it whenever implementation, validation,
 
 - [x] Ruff lint/import checks passed on PR #7 run #89.
 - [x] Ruff formatting check passed on PR #7 run #89.
-- [!] Runtime dependency audit failed on PR #7 run #89: pytest 8.4.2 flagged as PYSEC-2026-1845; advisory reports fix version 9.0.3.
-- [ ] Resolve the pytest advisory by reviewing compatibility and updating dependency constraints/lock or requirements consistently; do not suppress the finding blindly.
-- [ ] Rerun dependency audit.
+- [x] Investigate PR #7 run #89 audit finding: pytest 8.4.2 was flagged as PYSEC-2026-1845; the advisory listed 9.0.3 as a fix.
+- [x] Move pytest out of runtime requirements and update the development constraint to pytest>=9.0.3,<10.0.0.
+- [x] Change CI audit to inspect the installed environment, including runtime and development dependencies, rather than only requirements.txt.
+- [ ] Verify pytest 9 compatibility and rerun the complete dependency audit in CI.
 - [ ] Confirm licence inventory completes.
 - [ ] Confirm full pytest suite completes in CI.
 - [ ] Confirm CPU training smoke test completes in CI.
