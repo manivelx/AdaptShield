@@ -195,7 +195,6 @@ def test_manifest_requires_seed_for_group_stratified_strategy() -> None:
         )
 
 
-
 def test_frozen_test_hash_requires_a_frozen_test_group() -> None:
     sample = _sample("seed-001", "seed-001")
     manifest = _manifest({"seed-001": "train"})
