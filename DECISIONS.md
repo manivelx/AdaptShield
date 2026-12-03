@@ -106,3 +106,14 @@ Record material decisions that affect architecture, security, data, evaluation, 
 - **Context:** Silent acceptance of unknown fields could create ambiguous API semantics and allow callers to assume that unsupported trust/provenance fields affect detection.
 - **Consequences:** Clients must send only the documented schema. Future trust/provenance fields require explicit schema and detector support.
 - **Evidence:** `adaptshield/core/models.py` and API validation regression test.
+
+
+## D-012 — Versioned provenance-aware conversation dataset records
+
+- **Status:** Accepted
+- **Date:** 2026-12-03
+- **Decision:** Use dataset schema v1.0.0 with stable sample/group IDs, explicit source and licence provenance, privacy/label review status, and mutation lineage. Keep split assignments in separate group-aware manifests rather than inside individual sample records.
+- **Context:** The existing bundled training and synthetic evaluation JSONL fixtures contain only labels/expected outcomes and turns. They lack stable sample IDs, source/licence provenance, review metadata, and mutation lineage. This is insufficient for frozen, group-aware, cross-source evaluation.
+- **Alternatives considered:** Add ad hoc metadata fields to legacy records without validation (weak guarantees); place split labels in samples (couples data records to one split); use a strict versioned Pydantic schema and separate manifests.
+- **Consequences:** New dataset records are not training-eligible until label/privacy review and licence gates pass. Public datasets require source and licence evidence. Legacy fixtures remain explicitly unverified until migrated; no provenance or approval metadata may be fabricated.
+- **Evidence:** `adaptshield/datasets/schema.py`, `tests/test_dataset_schema.py`, and `docs/DATASET_SCHEMA.md`.
