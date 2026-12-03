@@ -57,6 +57,7 @@ def test_approved_sample_requires_reviewer_and_timezone_aware_timestamp() -> Non
     sample = DatasetSample.model_validate(payload)
 
     assert sample.eligible_for_training is True
+    assert sample.review.label_policy_version == "1.0.0"
 
 
 def test_public_dataset_requires_source_and_license_evidence() -> None:
@@ -288,7 +289,6 @@ def test_dataset_turn_rejects_unknown_trust_boundary_value() -> None:
 
     with pytest.raises(ValidationError):
         DatasetSample.model_validate(payload)
-
 
 
 def test_approved_label_review_requires_policy_version() -> None:
