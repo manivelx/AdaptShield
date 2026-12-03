@@ -159,6 +159,7 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Added `DatasetSplitManifest`, which assigns `group_id` values—not individual samples—to train, validation, frozen-test, or cross-source splits.
 - Added dataset-level validation for duplicate sample IDs, exact group-assignment coverage, missing seed/parent references, cross-group parent links, and mutation-lineage cycles.
 - Added canonical sample/manifest SHA-256 helpers and a frozen-test hash over sorted test group IDs, sample IDs, and per-record hashes. Raw conversation text is not placed in the manifest hash payload.
-- Added 12 focused split/lineage/hash tests in `tests/test_dataset_splits.py`.
-- No actual dataset split manifest or frozen test set has been created; candidate datasets remain on hold. A deterministic group-stratified assignment generator is still pending label-policy acceptance and approved data.
+- Added focused split/lineage/hash tests in `tests/test_dataset_splits.py`.
+- Added deterministic group-level stratification with approximate test/validation fractions, optional cross-source reservation by root source, and persisted split parameters in the manifest. Groups with conflicting labels or insufficient per-class group counts fail closed.
+- No actual dataset split manifest or frozen test set has been created; candidate datasets remain on hold.
 - Fresh CI validation is pending.
