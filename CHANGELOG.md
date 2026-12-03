@@ -33,3 +33,11 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Raised the development pytest constraint to >=9.0.3,<10.0.0.
 - Changed CI to run pip-audit against the installed environment, covering both runtime and development dependencies.
 - Validation is pending on the new CI run; pytest 9 compatibility and all downstream steps must be verified before marking the quality-gate phase complete.
+
+
+## 2026-12-03 — Correct editable-project audit handling
+
+- Inspected PR #7 push run #105 (`47152057537`) and PR run #106 (`47152067648`) at head `a17639bfdf911b3db8ece63b72d45ddc1ba20a48`.
+- Both runs confirmed dependency installation, Ruff lint, and formatting passed; `pip-audit --strict` failed while trying to resolve the repository's own editable install (`adaptshield==0.2.0`) as a PyPI distribution. This was an audit collection error, not a vulnerability finding.
+- Updated the audit invocation to `pip-audit --strict --skip-editable`. The supported flag excludes the local editable project itself while retaining auditing of installed third-party dependencies, including runtime and development packages.
+- Validation of the correction and all downstream gates is pending on the next CI runs. The PR remains draft and unmerged.
