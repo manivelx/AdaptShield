@@ -128,7 +128,7 @@ The repository is the durable source of truth for ongoing work. Before continuin
 - [Dataset candidate research](docs/DATASET_RESEARCH.md) — preliminary source, licence, provenance, and label-quality review; no dataset is approved yet.
 - [Wambosec sample audit](docs/WAMBOSEC_SAMPLE_AUDIT.md) — preview-level label/provenance findings for the first candidate; not approved for training.
 - [jcanode review](docs/JCANODE_REVIEW.md) — mixed upstream licence, viewer schema, and provenance blockers; not approved for training.
-- [Label policy proposal](docs/LABEL_POLICY.md) — distinguishes prompt injection/jailbreak from out-of-scope harmful requests and ambiguous cases.
+- [Label policy v1.0.0](docs/LABEL_POLICY.md) — accepted conversation-level target separating instruction hijacking, benign analysis, out-of-scope harmful requests, and ambiguous cases.
 - [Dataset splits](docs/DATASET_SPLITS.md) — group-level manifests, mutation lineage validation, and frozen-test integrity hashes.
 
 When substantial workstation diagnostics are needed, provide a safe, preferably read-only script that writes a report file and ask for the report attachment instead of requesting a large terminal paste. For small outputs, request concise direct output.
