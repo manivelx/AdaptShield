@@ -47,9 +47,10 @@ If you need substantial diagnostic output from my workstation, **do not ask me t
 Revalidate live GitHub state before acting:
 
 - Active branch: `feat/compute-quality-gates`; PR #7 remains draft/open/unmerged and targets `feat/github-compute-architecture`.
-- Dataset schema v1.1.0 with policy-version lineage passed push #407/PR #408 (57 tests each) on head `15fdd08b1aa4a5b4adeed794160195434b092a0b`.
+- Dataset schema v1.1.0 with policy-version lineage passed push #407/PR #408 (57 tests each).
+- Latest verified documentation head `0c2f1956f49f940338e1d57a5af152ed129581d7` passed push #431 (`47168667520`) and PR #432 (`47168673733`); 57 tests passed in both, no known dependency vulnerabilities, and all quality workflow steps passed.
 - Label policy v1.0.0 is accepted (D-018). Group-level split validation, deterministic stratification, cross-source holdout, and frozen-test hashing are implemented; no actual split manifest exists.
-- Wambosec revision `071ee17`: three consecutive train-preview pages (300 rows) reviewed under policy v1.0.0. This is non-random/non-stratified/train-only; candidate label disagreements are recorded in `docs/WAMBOSEC_SAMPLE_AUDIT.md`. No data was downloaded.
+- Wambosec revision `071ee17`: three consecutive train-preview pages (300 rows) reviewed under policy v1.0.0. This is non-random/non-stratified/train-only; candidate label disagreements are recorded in `docs/WAMBOSEC_SAMPLE_AUDIT.md` (correct path: `docs/WAMBOSEC_SAMPLE_AUDIT.md`? Use `docs/WAMBOSEC_SAMPLE_AUDIT.md`). No data was downloaded.
 - Wambosec and jcanode remain on hold. Maintainer questions are drafted in `docs/DATASET_MAINTAINER_QUESTIONS.md`; no message has been posted. Obtain explicit approval before external outreach.
 - **Next task:** review/approve the prepared maintainer questions for posting. Then continue source-rights, generation-provenance, label, and split-integrity review. Do not download/import records.
 - Do not create actual split manifests until a source passes rights, privacy, provenance, label, and duplicate/split-leakage review.
