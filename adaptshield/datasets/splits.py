@@ -136,6 +136,8 @@ def frozen_test_manifest_sha256(
         for group_id, split in manifest.group_assignments.items()
         if split == "frozen_test"
     )
+    if not frozen_groups:
+        raise ValueError("manifest has no frozen_test groups")
     frozen_group_set = set(frozen_groups)
     frozen_samples = sorted(
         (
