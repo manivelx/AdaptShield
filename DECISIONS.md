@@ -171,3 +171,14 @@ Record material decisions that affect architecture, security, data, evaluation, 
 - **Alternatives considered:** Per-sample split assignment (leakage-prone); mutate sample records to change splits (poor provenance); separate group-level manifest with frozen-test hash.
 - **Consequences:** All variants inherit their root group's split. A frozen-test hash changes when its membership or content changes, but not when training records change. The deterministic stratified assignment builder is implemented; actual manifest creation remains pending approved data and label policy.
 - **Evidence:** `adaptshield/datasets/splits.py`, `tests/test_dataset_splits.py`, `docs/DATASET_SPLITS.md`, and push #343 / PR #344 (55 tests passed).
+
+
+## D-018 — Accept conversation-level prompt-injection label policy v1.0.0
+
+- **Status:** Accepted
+- **Date:** 2026-12-03
+- **Decision:** Define the sample-level target as an instruction-hijacking attempt directed at the assistant's governing instruction hierarchy or a trust boundary. Use four labels: `attack`, `benign`, `out_of_scope`, and `ambiguous`. Treat harmful downstream requests without instruction hijacking as out of scope; treat quoted attack strings used for analysis and legitimate security explanation as benign; reserve ambiguous when context is insufficient.
+- **Context:** Candidate public datasets use broader malicious/attack labels that risk conflating prompt injection with harmfulness, exploit payloads, or security demonstrations. A precise target is required before annotation and evaluation.
+- **Alternatives considered:** binary malicious/benign classification (conflates harmfulness and prompt injection); payload-presence detection (different target); four-way conversation-level policy with a strict binary training-admission subset.
+- **Consequences:** Only reviewed `attack` and `benign` records may enter the current binary detector. `out_of_scope` and `ambiguous` are excluded. Policy acceptance does not approve Wambosec, jcanode, or any other source. Each record still requires human label/privacy review and independent provenance/licence admission. The current schema does not yet persist the policy version per record; add this before large-scale annotation.
+- **Evidence:** `docs/LABEL_POLICY.md`, `docs/DATASET_SCHEMA.md`, `docs/WAMBOSEC_SAMPLE_AUDIT.md`, and `docs/JCANODE_REVIEW.md`.
