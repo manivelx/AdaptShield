@@ -16,7 +16,7 @@ The current implementation is a small classical-ML prototype. Do not represent p
 - PR #6: draft, open, unmerged; targets its previously agreed base.
 - PR #5: protected from incidental changes; do not modify.
 - Default branch `main`: do not modify directly.
-- Latest verified PR #7 head before the current Phase 0 validation run: `a6e914e94e67b22ef77385dd6aba66cf5eada635`. The Compute Phase B runs #121/#122 passed on the previous exact head; fresh CI is pending for Phase 0 hardening.
+- Latest verified PR #7 head: `6b0688e4792299ecc2690b4a66e13ed9184e2973`. Push run #160 and PR run #161 both passed all quality gates on this exact head. Phase 0 and Compute Phase B acceptance gates are complete.
 
 Re-check all of these facts against GitHub before acting. This section is a handoff snapshot, not a substitute for live inspection.
 
