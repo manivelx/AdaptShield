@@ -243,3 +243,10 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Push #439 (`47169047753`) and PR #440 (`47169058032`) passed every workflow step on exact head `1e1d60cfdb1a64fabadce60f0e2f4b1fe3322d04`.
 - Pytest: 57 passed (push 1.74s; PR 1.48s); dependency audit found no known vulnerabilities; Ruff, licence inventory, CPU training, synthetic evaluation, and sdist/wheel builds passed.
 - The 300-row Wambosec review and maintainer question draft are documentation-only research outputs. No dataset files were downloaded or imported, and no external message was posted.
+
+
+## 2026-12-03 — Final handoff and checklist CI sync
+
+- Push #445 (`47169382429`) and PR #446 (`47169390286`) passed every workflow step on exact head `28764f90e76b84da2ea6ab556e0d5c88ac32ecd9`.
+- Pytest: 57 passed (push 1.37s; PR 1.41s); dependency audit found no known vulnerabilities; Ruff, licence inventory, CPU training, synthetic evaluation, and sdist/wheel builds passed.
+- PR #7 remains draft/open/unmerged and targets `feat/github-compute-architecture`.
