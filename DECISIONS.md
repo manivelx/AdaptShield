@@ -117,3 +117,14 @@ Record material decisions that affect architecture, security, data, evaluation, 
 - **Alternatives considered:** Add ad hoc metadata fields to legacy records without validation (weak guarantees); place split labels in samples (couples data records to one split); use a strict versioned Pydantic schema and separate manifests.
 - **Consequences:** New dataset records are not training-eligible until label/privacy review and licence gates pass. Public datasets require source and licence evidence. Legacy fixtures remain explicitly unverified until migrated; no provenance or approval metadata may be fabricated.
 - **Evidence:** `adaptshield/datasets/schema.py`, `tests/test_dataset_schema.py`, and `docs/DATASET_SCHEMA.md`.
+
+
+## D-013 — No external dataset adoption before source-level review
+
+- **Status:** Accepted
+- **Date:** 2026-12-03
+- **Decision:** Do not download, import, or train on external datasets until the exact revision, source-level licence/rights, provenance, privacy, label semantics, and split/lineage properties are reviewed and recorded.
+- **Context:** Public dataset cards may declare an aggregate licence while containing mixed upstream sources, synthetic generations, missing per-row lineage, or ambiguous labels. Repository code licences do not automatically apply to separate data repositories.
+- **Alternatives considered:** Adopt a dataset based only on its Hub licence field (insufficient); merge several public corpora immediately (creates rights, duplicate, and label ambiguity); perform source-level review before use.
+- **Consequences:** Candidate lists remain research notes, not approvals. Each imported sample must have traceable source metadata and pass the schema's licence, privacy, and label gates. Upstream test splits remain excluded from training.
+- **Evidence:** `docs/DATASET_RESEARCH.md` and the source links recorded there.
