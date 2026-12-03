@@ -29,7 +29,7 @@ This is the live progress ledger. Update it whenever implementation, validation,
 
 ## Phase 1 — Data provenance and evaluation integrity
 
-- [ ] Define versioned dataset schema and required provenance fields.
+- [x] Define versioned dataset schema v1.0.0 with source/licence provenance, privacy/label review, stable sample/group IDs, and mutation lineage (`adaptshield/datasets/schema.py`, `docs/DATASET_SCHEMA.md`). The legacy training/evaluation fixtures are not yet migrated.
 - [ ] Inspect candidate dataset availability, licence, provenance, and label quality.
 - [ ] Manually inspect representative samples from each source.
 - [ ] Add and review hard negatives.
@@ -141,7 +141,7 @@ This is the live progress ledger. Update it whenever implementation, validation,
 
 **Phase status:** Phase 0 acceptance gate is complete: detector/API/model-loading/rule-draft behaviour has been reviewed, documented, hardened, and validated on both push and PR CI. Compute Phase B is complete; type checking and licence-policy enforcement remain deferred as documented.
 
-**Next task:** begin Phase 1 with a versioned conversation dataset schema and required provenance fields. Do not source or import external datasets until availability, licence, provenance, and label quality are reviewed.
+**Next task:** review the legacy bundled fixtures and candidate external datasets for source, licence, provenance, and label quality. Do not import external records or train on samples until the required review gates are satisfied.
 
 ## Checklist maintenance rules
 
