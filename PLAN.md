@@ -16,13 +16,13 @@ The current implementation is a small classical-ML prototype. Do not represent p
 - PR #6: draft, open, unmerged; targets its previously agreed base.
 - PR #5: protected from incidental changes; do not modify.
 - Default branch `main`: do not modify directly.
-- Latest verified pre-schema-v1.1.0 branch head: `1d4c076c14c8671159046d2ec1a7f53cc413b488`; the prior docs head passed push #359/PR #360 with 55 tests. Phase 0 and Compute Phase B are complete. Dataset schema v1.0.0, group-level split validation, deterministic group stratification, optional cross-source holdout, and frozen-test hashing passed CI. Label policy v1.0.0 is accepted (D-018). Schema v1.1.0 adds label-policy-version lineage (D-019) and awaits fresh CI. Wambosec and jcanode remain on hold; no external dataset is approved or imported.
+- Latest verified branch head: `0c2f1956f49f940338e1d57a5af152ed129581d7`; push #431 and PR #432 passed all workflow steps with 57 tests. Phase 0 and Compute Phase B are complete. Dataset schema v1.1.0, label-policy-version lineage, group-level split validation, deterministic group stratification, optional cross-source holdout, and frozen-test hashing are CI-validated. Label policy v1.0.0 is accepted (D-018); schema policy-version lineage is accepted (D-019). Wambosec's 300-row preview audit and maintainer questions are documented; jcanode remains on hold. No external dataset is approved or imported.
 
 Re-check all of these facts against GitHub before acting. This section is a handoff snapshot, not a substitute for live inspection.
 
 ## Current Phase 1 follow-up
 
-Schema v1.1.0 and label-policy-version lineage passed push #407 and PR #408 with 57 tests. Next, conduct a pinned Wambosec sample audit using public preview evidence only and continue exact licence/generation-provenance verification. No dataset download/import or real split manifest is authorised until all admission gates pass.
+Schema v1.1.0 passed push #407/PR #408; the extended Wambosec preview audit and maintainer-question docs passed push #431/PR #432 (57 tests) on the latest head. Next, review the prepared maintainer questions and obtain explicit approval before posting. No dataset download/import or real split manifest is authorised until all admission gates pass.
 
 ## Phase sequence
 
