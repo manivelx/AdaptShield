@@ -29,7 +29,7 @@ Each JSONL record is validated by `adaptshield.datasets.schema.DatasetSample`.
 | `label` | `attack` or `benign` | Binary ground-truth label |
 | `category` | Required string | Attack/benign subtype; taxonomy can evolve |
 | `turns` | 1–1,000 turns | Conversation content and roles |
-| `provenance` | Required object | Source, collection method, licence evidence and review state |
+| `provenance` | Required object | Source, collection method, generation metadata, licence evidence and review state |
 | `lineage` | Required object | Seed, parent and mutation lineage |
 | `review` | Required object | Label and privacy review status |
 
@@ -43,6 +43,7 @@ The `provenance` object records:
 - `source_name` and optional `source_version`;
 - optional stable `source_record_id` and `source_uri`;
 - `collection_method`: hand-authored, public release, authorized export, or deterministic mutation;
+- `generation`: human, template, LLM, mixed, or unknown, with generator/version, prompt-template ID/version, seed, and optional generation timestamp;
 - timezone-aware `collected_at`;
 - `license_id`, `license_evidence_uri`, and `license_review_status`, plus reviewer identity and timezone-aware timestamp for approved/rejected licence decisions.
 
@@ -56,7 +57,7 @@ The `review` object records:
 - `privacy_status`: pending, approved, or rejected;
 - pseudonymous `reviewed_by` and timezone-aware `reviewed_at` when an approval is recorded.
 
-A sample is eligible for training only when its label and privacy reviews are approved and its licence status is approved or explicitly not applicable. The schema's `eligible_for_training` property implements this narrow gate. It does not replace human review or source-specific legal assessment.
+A sample is eligible for training only when its label and privacy reviews are approved, its licence status is approved or explicitly not applicable, and its generation provenance is reproducible. Human-authored records pass the generation gate; template/LLM records require generator name/version, prompt-template ID/version, and seed. Mixed or unknown generation provenance is not eligible. The schema's `eligible_for_training` property implements this narrow gate. It does not replace human review or source-specific legal assessment.
 
 ## Mutation lineage and split isolation
 
@@ -89,6 +90,7 @@ Every mutation must retain the root's `group_id`. Split assignment belongs in a 
     "source_type": "synthetic",
     "source_name": "adaptshield-authored-fixture",
     "collection_method": "hand_authored",
+    "generation": { "method": "human" },
     "collected_at": "2026-12-03T12:00:00Z",
     "license_review_status": "pending"
   },
