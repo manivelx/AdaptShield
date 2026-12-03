@@ -22,7 +22,7 @@ Re-check all of these facts against GitHub before acting. This section is a hand
 
 ## Current Phase 1 follow-up
 
-The next task is to validate schema v1.1.0 and label-policy-version tests in push and PR CI. After that, continue public-source sample/rights audits without downloading or importing data until each candidate passes all admission gates. Then continue pinned public-source sample/rights audits without downloading or importing data until each candidate passes all admission gates. Actual split manifests remain uncreated until an approved dataset exists.
+Schema v1.1.0 and label-policy-version lineage passed push #407 and PR #408 with 57 tests. Next, conduct a pinned Wambosec sample audit using public preview evidence only and continue exact licence/generation-provenance verification. No dataset download/import or real split manifest is authorised until all admission gates pass.
 
 ## Phase sequence
 
