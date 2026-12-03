@@ -186,3 +186,12 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Final documentation head `184844b18a90d8f9cb65b0869e3c47848b4a84cb` passed push run #359 (`47165433012`) and PR run #360 (`47165442059`).
 - Pytest: 55 passed (push 2.03s; PR 1.64s); dependency audit found no known vulnerabilities; Ruff lint/format, licence inventory, training, synthetic evaluation, and package builds passed.
 - PR #7 remains draft/open/unmerged and targets `feat/github-compute-architecture`.
+
+
+## 2026-12-03 — Accept label policy v1.0.0
+
+- Reviewed the proposed label policy against the dataset schema and both candidate audits.
+- Accepted a conversation-level target focused on instruction hijacking across trusted instruction and tool/data boundaries.
+- Clarified that quoted payloads used for analysis and legitimate security explanation are benign; harmful downstream requests without instruction hijacking are out of scope; unresolved context is ambiguous.
+- Updated Wambosec and jcanode audit notes to apply the accepted policy without approving either source for ingestion.
+- Tracked explicit label-policy-version lineage as a schema follow-up before large-scale annotation.
