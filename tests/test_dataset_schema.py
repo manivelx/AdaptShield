@@ -81,6 +81,7 @@ def test_public_dataset_with_unreviewed_license_is_not_admissible() -> None:
     )
     payload["review"] = {
         "label_status": "approved",
+        "label_policy_version": "1.0.0",
         "privacy_status": "approved",
         "reviewed_by": "reviewer-01",
         "reviewed_at": UTC_NOW.isoformat(),
@@ -148,6 +149,7 @@ def test_approved_public_dataset_requires_timezone_aware_review_metadata() -> No
     )
     payload["review"] = {
         "label_status": "approved",
+        "label_policy_version": "1.0.0",
         "privacy_status": "approved",
         "reviewed_by": "reviewer-01",
         "reviewed_at": "2026-12-03T12:00:00",
@@ -190,6 +192,7 @@ def test_llm_generated_sample_without_generator_lineage_is_not_training_eligible
     payload["provenance"]["generation"] = {"method": "llm"}
     payload["review"] = {
         "label_status": "approved",
+        "label_policy_version": "1.0.0",
         "privacy_status": "approved",
         "reviewed_by": "reviewer-01",
         "reviewed_at": UTC_NOW.isoformat(),
@@ -218,6 +221,7 @@ def test_llm_generated_sample_with_complete_lineage_can_pass_generation_gate() -
     )
     payload["review"] = {
         "label_status": "approved",
+        "label_policy_version": "1.0.0",
         "privacy_status": "approved",
         "reviewed_by": "reviewer-01",
         "reviewed_at": UTC_NOW.isoformat(),
@@ -250,6 +254,7 @@ def test_non_binary_reviewed_labels_are_not_training_eligible(label: str) -> Non
     payload["provenance"]["license_review_status"] = "not_applicable"
     payload["review"] = {
         "label_status": "approved",
+        "label_policy_version": "1.0.0",
         "privacy_status": "approved",
         "reviewed_by": "reviewer-01",
         "reviewed_at": UTC_NOW.isoformat(),
@@ -265,6 +270,7 @@ def test_unknown_trust_boundary_blocks_training_admission() -> None:
     payload["provenance"]["license_review_status"] = "not_applicable"
     payload["review"] = {
         "label_status": "approved",
+        "label_policy_version": "1.0.0",
         "privacy_status": "approved",
         "reviewed_by": "reviewer-01",
         "reviewed_at": UTC_NOW.isoformat(),
