@@ -49,15 +49,13 @@ This snapshot must be revalidated before action:
 - Active branch: `feat/compute-quality-gates`.
 - PR #7 is draft, open, unmerged, and targets `feat/github-compute-architecture`.
 - Phase 0 and Compute Phase B acceptance gates are complete.
-- Dataset schema v1.0.0 is implemented in `adaptshield/datasets/schema.py` and documented in `docs/DATASET_SCHEMA.md`.
-- Schema validation head: `af88f412cb5483fac74640d4d989e7433c889fd8`; push run #189 (`47157970602`) and PR run #190 (`47157978567`) both passed every workflow step, including 30 tests, no known dependency vulnerabilities, training/evaluation, and package builds.
-- The legacy 40-example training fixture and 20-case evaluation fixture have not been migrated; their provenance is incomplete. Do not fabricate missing provenance, licences, or reviews.
-- Preliminary external-source research is in `docs/DATASET_RESEARCH.md`. No external data has been downloaded, imported, or approved.
-- Wambosec is the first sample-audit candidate; jcanode is second but has mixed-source licence and raw split-schema questions. BIPIA is a future indirect-injection evaluation candidate; Tensor Trust is held pending explicit dataset rights. See the research document for all findings.
-- Immediate next task: pin Wambosec's exact revision and perform a stratified sample audit of positive/negative labels, categories, duplicates, provenance, and train/test leakage. Then inspect jcanode's raw schema and source-level licences.
-- Do not import or train on any external records until all rights, privacy, label, and lineage gates pass.
+- Dataset schema v1.0.0 baseline passed push #189 and PR #190 (30 tests). It was then extended with required generation provenance, immutable public-source revisions, and stable public source-record IDs; fresh CI for these latest changes is pending.
+- Schema files: `adaptshield/datasets/schema.py`, `adaptshield/datasets/__init__.py`, tests in `tests/test_dataset_schema.py`, documentation in `docs/DATASET_SCHEMA.md`.
+- The training admission property requires approved label/privacy/licence review and reproducible generation metadata. LLM/template samples without generator/version, prompt-template ID/version, and seed remain ineligible. Public samples require pinned source revision and stable source-record ID.
+- Preliminary candidate review is in `docs/DATASET_RESEARCH.md`; Wambosec preview audit is in `docs/WAMBOSEC_SAMPLE_AUDIT.md`. No external data has been downloaded or imported.
+- Wambosec revision `071ee17` is the first audit candidate, but its LLM generator/model/prompt/seed details are not disclosed, so it is not training-eligible under the current schema. jcanode requires raw split and upstream licence review. BIPIA is a future indirect-injection evaluation candidate; Tensor Trust is held pending dataset rights.
+- Immediate next task: verify the latest schema extension on push and PR CI. Then perform a pinned, stratified Wambosec audit and jcanode source/licence review. Do not import or train on external data until rights, privacy, label, generation, and lineage gates pass.
 - Do not merge PR #7 or alter PR #5/#6.
-
 ## Required end-of-session handoff
 
 Update `CHECKLIST.md`, `CHANGELOG.md`, and `DECISIONS.md` when applicable. Report the branch, head SHA, PR status, CI run and result, evidence, next task, and any approval boundary. Keep the PR draft and unmerged unless I explicitly authorize otherwise.
