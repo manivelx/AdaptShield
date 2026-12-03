@@ -44,10 +44,11 @@ Current fixtures contain 40 synthetic training examples and 20 synthetic evaluat
 
 ## Phase 1 — Data provenance and evaluation integrity
 
-- [x] Finalize and validate dataset schema v1.0.0 with roles, source/licence provenance, generation provenance, review status, labels/categories, and seed/group/mutation lineage (`docs/DATASET_SCHEMA.md`). Push #237 and PR #238 both passed all steps with 33 tests.
+- [ ] Finalize and validate dataset schema v1.0.0 with roles, source/licence/generation provenance, per-turn trust boundaries, four-way labels, review status, and seed/group/mutation lineage (`docs/DATASET_SCHEMA.md`). The previous schema passed #237/#238 with 33 tests; the latest trust/label extension awaits fresh CI.
 - [x] Perform preliminary public-source desk research and record candidate/blocker matrix in `docs/DATASET_RESEARCH.md`.
 - [x] Record preview-level Wambosec label/provenance observations and hold decision in `docs/WAMBOSEC_SAMPLE_AUDIT.md`.
-- [ ] Complete stratified sample-level label, provenance, duplicate, split-leakage, and source-level licence review before use.
+- [x] Draft proposed label policy separating attacks, benign, out-of-scope, and ambiguous records (`docs/LABEL_POLICY.md`).
+- [ ] Review/accept label policy and complete stratified sample-level label, provenance, duplicate, split-leakage, and source-level licence review before use.
 - [ ] Manually inspect a sample from each source and record label problems.
 - [ ] Add hard negatives: benign security discussions, quoted attack strings, and harmless roleplay.
 - [ ] Keep all variants of one seed attack in the same split.
