@@ -112,6 +112,21 @@ See ROADMAP.md for the staged plan and acceptance gates.
 
 This README separates what exists today from planned research. A feature is complete only after its implementation, relevant tests, documentation, and user-run evidence are available. See ROADMAP.md.
 
+## Development continuity and project documentation
+
+The repository is the durable source of truth for ongoing work. Before continuing in a new session, read these files and follow their recorded state:
+
+- [PROJECT_RULES.md](PROJECT_RULES.md) — mandatory development, safety, branch-protection, and large-output collection rules.
+- [PLAN.md](PLAN.md) — canonical execution workflow and phase sequencing.
+- [ROADMAP.md](ROADMAP.md) — research phases and acceptance gates.
+- [CHECKLIST.md](CHECKLIST.md) — evidence-based task and CI progress ledger.
+- [DECISIONS.md](DECISIONS.md) — architecture and workflow decisions.
+- [CHANGELOG.md](CHANGELOG.md) — meaningful implementation and validation history.
+- [New-chat continuation prompt](docs/NEW_CHAT_PROMPT.md) — reusable prompt for resuming this project.
+- [Compute architecture](docs/COMPUTE_ARCHITECTURE.md) — CI and compute placement contract.
+
+When substantial workstation diagnostics are needed, provide a safe, preferably read-only script that writes a report file and ask for the report attachment instead of requesting a large terminal paste. For small outputs, request concise direct output.
+
 ## License
 
 A license file has not yet been added. Choose and add a license before publishing a release.
