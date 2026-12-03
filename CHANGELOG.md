@@ -229,3 +229,10 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Added `docs/DATASET_MAINTAINER_QUESTIONS.md` with source-specific rights, attribution, generation, label, split, duplicate, and schema questions for Wambosec and jcanode.
 - No discussion, issue, or message was posted. External outreach awaits explicit approval.
 - Both candidate datasets remain on hold; no records were downloaded or imported.
+
+
+## 2026-12-03 — Wambosec audit and maintainer-question CI validation
+
+- Push #431 (`47168667520`) and PR #432 (`47168673733`) passed every workflow step on exact head `0c2f1956f49f940338e1d57a5af152ed129581d7`.
+- Pytest: 57 passed (push 1.96s; PR 1.39s); no known dependency vulnerabilities; Ruff, licence inventory, training, synthetic evaluation, and package builds passed.
+- The 300-row Wambosec preview audit remains non-random, non-stratified, and train-only. The candidate remains on hold; no records were downloaded or imported.
