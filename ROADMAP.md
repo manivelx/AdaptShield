@@ -48,15 +48,17 @@ Current fixtures contain 40 synthetic training examples and 20 synthetic evaluat
 - [x] Perform preliminary public-source desk research and record candidate/blocker matrix in `docs/DATASET_RESEARCH.md`.
 - [x] Record preview-level Wambosec label/provenance observations and hold decision in `docs/WAMBOSEC_SAMPLE_AUDIT.md`.
 - [x] Draft proposed label policy separating attacks, benign, out-of-scope, and ambiguous records (`docs/LABEL_POLICY.md`).
-- [ ] Review/accept label policy and complete stratified sample-level label, provenance, duplicate, split-leakage, and source-level licence review before use.
+- [x] Review and accept conversation-level label policy v1.0.0 (`docs/LABEL_POLICY.md`, D-018).
+- [ ] Add label-policy-version lineage to the schema before large-scale annotation.
+- [ ] Complete stratified sample-level label, provenance, duplicate, split-leakage, and source-level licence review before use.
 - [ ] Manually inspect a sample from each source and record label problems.
 - [ ] Add hard negatives: benign security discussions, quoted attack strings, and harmless roleplay.
-- [ ] Keep all variants of one seed attack in the same split.
-- [ ] Create train, validation, frozen test, and cross-source evaluation manifests.
-- [ ] Hash the frozen test manifest and add a test preventing group leakage.
+- [x] Implement group-level split manifest, seed/parent lineage checks, deterministic group stratification, optional cross-source source holdout, and frozen-test hashing (`docs/DATASET_SPLITS.md`; push #343/PR #344 and final doc push #359/PR #360 passed with 55 tests).
+- [ ] Create actual train, validation, frozen-test, and cross-source evaluation manifests after dataset admission.
+- [ ] Add reviewed hard negatives and verify frozen-test isolation on an approved dataset.
 - [ ] Never tune thresholds or train on the frozen test set.
 
-**Acceptance gate:** dataset manifest, documented splits, group-leakage test, hard-negative set, and frozen-set integrity check.
+**Acceptance gate:** admitted dataset with policy-versioned human-reviewed labels, documented source/licence/privacy/generation provenance, actual group-aware split manifests, hard-negative set, and frozen-set integrity check. Current code validates manifest structure; no real dataset manifest exists yet.
 
 ## Phase 2 — Defensible Blue baselines
 
