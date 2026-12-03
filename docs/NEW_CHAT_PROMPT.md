@@ -47,7 +47,7 @@ If you need substantial diagnostic output from my workstation, **do not ask me t
 Revalidate live GitHub state before acting:
 
 - Active branch: `feat/compute-quality-gates`; PR #7 remains draft/open/unmerged and targets `feat/github-compute-architecture`.
-- Latest verified branch head: `1e1d60cfdb1a64fabadce60f0e2f4b1fe3322d04`; push #439 (`47169047753`) and PR #440 (`47169058032`) passed all workflow steps with 57 tests in each run.
+- Latest verified branch head: `28764f90e76b84da2ea6ab556e0d5c88ac32ecd9`; push #445 (`47169382429`) and PR #446 (`47169390286`) passed all workflow steps with 57 tests in each run.
 - No known dependency vulnerabilities; Ruff lint/format, licence inventory, CPU training, synthetic evaluation, and package builds passed.
 - Dataset schema v1.1.0 with label-policy-version lineage is CI-verified. Label policy v1.0.0 is accepted (D-018). Group-level split validation, deterministic stratification, cross-source holdout, and frozen-test hashing are implemented; no actual split manifest exists.
 - Wambosec revision `071ee17`: three consecutive train-preview pages (300 rows) reviewed under policy v1.0.0. This is non-random/non-stratified/train-only; candidate label disagreements are recorded in `docs/WAMBOSEC_SAMPLE_AUDIT.md`. No data was downloaded.
