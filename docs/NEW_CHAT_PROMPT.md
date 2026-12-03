@@ -50,13 +50,14 @@ This snapshot must be revalidated before action:
 - PR #7 is draft, open, unmerged, and targets `feat/github-compute-architecture`.
 - Phase 0 and Compute Phase B acceptance gates are complete.
 - Dataset schema v1.0.0 with provenance, generation metadata, immutable public source IDs, per-turn trust boundaries, and four-way labels passed push #277/PR #278 (37 tests) on head `71ede39cc2582dd6c98b40b7c5ae4382a980eda6`.
-- The latest split-manifest increment adds group-only split assignments, parent/seed integrity validation, duplicate-ID checks, and frozen-test SHA-256 helpers in `adaptshield/datasets/splits.py`; 12 new focused tests are awaiting fresh CI.
-- `docs/DATASET_SPLITS.md` describes the manifest and hash contract. No actual train/validation/frozen-test/cross-source manifest exists yet; deterministic group-stratified assignment generation is still pending.
-- Proposed label policy is in `docs/LABEL_POLICY.md`; it is not yet frozen/accepted. Review it before external sample annotation or split generation.
+- Group-level split manifest, seed/parent/duplicate/label integrity validation, canonical frozen-test hashing, deterministic group-stratified assignment, and optional root-source holdout have been added in `adaptshield/datasets/splits.py`. The new split tests are awaiting fresh CI.
+- The manifest records split strategy, seed, test/validation fractions, cross-source names, and group-to-split assignments. Group variants cannot be assigned independently. No actual dataset split manifest or frozen test set exists yet.
+- `docs/DATASET_SPLITS.md` describes the contract. The split builder uses only approved/validated sample records; no external data has been imported.
+- Proposed label policy is in `docs/LABEL_POLICY.md`; it is not yet frozen/accepted. Review it before external sample annotation or actual split-manifest creation.
 - Preliminary candidate research is in `docs/DATASET_RESEARCH.md`; Wambosec preview audit is in `docs/WAMBOSEC_SAMPLE_AUDIT.md`; jcanode review is in `docs/JCANODE_REVIEW.md`. No external data has been downloaded or imported.
 - Wambosec revision `071ee17` remains on hold: generator/model/prompt/seed details are not disclosed, and preview labels mix instruction hijacking with harmful/dual-use requests.
 - jcanode revision `61fbe35` remains on hold: source list includes Alpaca CC BY-NC 4.0, Dolly CC BY-SA 3.0, and OpenAssistant Apache-2.0; its README's ToxiGen-removal claim conflicts with visible `toxigen_` preview IDs, and the hosted viewer reports split-schema cast errors.
-- Immediate next task: validate split-manifest code with push and PR CI. Then review/accept the label policy before deterministic group-stratified split generation and full sample audits.
+- Immediate next task: validate split manifest/builder code with push and PR CI. Then review/accept the label policy before actual split creation and full sample audits.
 - Do not merge PR #7 or alter PR #5/#6.
 ## Required end-of-session handoff
 
