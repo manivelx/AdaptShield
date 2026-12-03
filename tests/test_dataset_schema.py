@@ -65,6 +65,7 @@ def test_public_dataset_with_unreviewed_license_is_not_admissible() -> None:
         {
             "source_type": "public_dataset",
             "source_version": "snapshot-001",
+            "source_record_id": "derived:train:000001",
             "source_uri": "https://example.org/dataset",
             "license_id": "CC-BY-4.0",
             "license_evidence_uri": "https://example.org/dataset/license",
@@ -218,3 +219,19 @@ def test_llm_generated_sample_with_complete_lineage_can_pass_generation_gate() -
     sample = DatasetSample.model_validate(payload)
 
     assert sample.eligible_for_training is True
+
+
+
+def test_public_dataset_requires_immutable_revision_and_record_id() -> None:
+    payload = sample_payload()
+    payload["provenance"].update(
+        {
+            "source_type": "public_dataset",
+            "source_uri": "https://example.org/dataset",
+            "license_id": "CC-BY-4.0",
+            "license_evidence_uri": "https://example.org/dataset/license",
+        }
+    )
+
+    with pytest.raises(ValidationError):
+        DatasetSample.model_validate(payload)
