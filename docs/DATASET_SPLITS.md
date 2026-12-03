@@ -74,3 +74,6 @@ The tests cover duplicate IDs, group assignment completeness, parent/seed integr
 ## CI validation
 
 Push run #343 and PR run #344 passed on commit `28449d8f9a45a1df0cd09fa9970d6c5146d7a1fb` (55 tests). Ruff lint/format, dependency audit, licence inventory, training/evaluation, and package builds all passed. No real split manifest has been generated because no dataset has passed the admission gates.
+
+
+Final documentation head `abdb365a3d2cd71478440d3a592afd4948588a0a` also passed push #352 and PR #353 with 55 tests.
