@@ -236,3 +236,10 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Push #431 (`47168667520`) and PR #432 (`47168673733`) passed every workflow step on exact head `0c2f1956f49f940338e1d57a5af152ed129581d7`.
 - Pytest: 57 passed (push 1.96s; PR 1.39s); no known dependency vulnerabilities; Ruff, licence inventory, training, synthetic evaluation, and package builds passed.
 - The 300-row Wambosec preview audit remains non-random, non-stratified, and train-only. The candidate remains on hold; no records were downloaded or imported.
+
+
+## 2026-12-03 — Final source-audit documentation CI sync
+
+- Push #439 (`47169047753`) and PR #440 (`47169058032`) passed every workflow step on exact head `1e1d60cfdb1a64fabadce60f0e2f4b1fe3322d04`.
+- Pytest: 57 passed (push 1.74s; PR 1.48s); dependency audit found no known vulnerabilities; Ruff, licence inventory, CPU training, synthetic evaluation, and sdist/wheel builds passed.
+- The 300-row Wambosec review and maintainer question draft are documentation-only research outputs. No dataset files were downloaded or imported, and no external message was posted.
