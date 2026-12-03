@@ -9,7 +9,7 @@
 
 - Hub dataset card and metadata.
 - Visible schema and split preview.
-- The first visible train-preview page (`?p=1`), containing 100 rows across benign and malicious labels (the page reports 5.19k rows in the train split).
+- The first visible train-preview page (`?p=0`), containing 100 rows across benign and malicious labels (the page reports 5.19k rows in the train split).
 - Hub file tree at the pinned revision.
 
 No dataset files were downloaded or copied into the repository. This was not a complete or statistically representative sample audit.
