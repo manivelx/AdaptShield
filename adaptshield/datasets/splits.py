@@ -22,7 +22,7 @@ class DatasetSplitManifest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     manifest_version: Literal["1.0.0"] = "1.0.0"
-    schema_version: Literal["1.0.0"] = DATASET_SCHEMA_VERSION
+    schema_version: Literal["1.1.0"] = DATASET_SCHEMA_VERSION
     dataset_id: str = Field(min_length=1, max_length=128)
     dataset_version: str = Field(min_length=1, max_length=128)
     created_at: datetime
