@@ -49,12 +49,13 @@ This snapshot must be revalidated before action:
 - Active branch: `feat/compute-quality-gates`.
 - PR #7 is draft, open, unmerged, and targets `feat/github-compute-architecture`.
 - Phase 0 and Compute Phase B acceptance gates are complete.
-- Dataset schema v1.0.0, including generation provenance and immutable public-source IDs, passed push run #237 and PR run #238 on exact head `7b9df1648dc8ed865d8c41b0c37e155b99e54d7a` (33 tests, all workflow steps passed). The subsequent documentation-only head passed PR run #247.
-- The schema requires approved label/privacy/licence review and reproducible generation metadata. LLM/template samples without generator/version, prompt-template ID/version, and seed remain ineligible. Public samples require pinned source revision, stable source-record ID, source URI, and licence evidence.
+- Dataset schema v1.0.0 with source/licence/generation provenance passed push #237 and PR #238 (33 tests) before the latest trust-boundary/label extension. The current extension adds per-turn trust boundaries and `attack`/`benign`/`out_of_scope`/`ambiguous` labels; fresh push/PR CI is pending.
+- The training-admission gate requires known trust boundaries, attack/benign labels, approved label/privacy/licence review, and reproducible generation metadata. Public samples require pinned source revision, stable source-record ID, source URI, and licence evidence.
+- Proposed label policy is in `docs/LABEL_POLICY.md`; it is not yet frozen/accepted. Review it before external sample annotation or migration.
 - Preliminary candidate research is in `docs/DATASET_RESEARCH.md`; Wambosec preview audit is in `docs/WAMBOSEC_SAMPLE_AUDIT.md`; jcanode review is in `docs/JCANODE_REVIEW.md`. No external data has been downloaded or imported.
 - Wambosec revision `071ee17` remains on hold: generator/model/prompt/seed details are not disclosed, and preview labels mix instruction hijacking with harmful/dual-use requests.
 - jcanode revision `61fbe35` remains on hold: source list includes Alpaca CC BY-NC 4.0, Dolly CC BY-SA 3.0, and OpenAssistant Apache-2.0; its README's ToxiGen-removal claim conflicts with visible `toxigen_` preview IDs, and the hosted viewer reports split-schema cast errors.
-- Immediate next task: complete a pinned, stratified Wambosec audit and seek jcanode maintainer clarification on source/licence and raw split schema. No import or training until rights, privacy, label, generation, and lineage gates pass.
+- Immediate next task: verify the trust-boundary/four-way-label schema extension on push and PR CI, review the proposed label policy, then continue pinned sample/source audits. No import or training until rights, privacy, label, generation, and lineage gates pass.
 - Do not merge PR #7 or alter PR #5/#6.
 ## Required end-of-session handoff
 
