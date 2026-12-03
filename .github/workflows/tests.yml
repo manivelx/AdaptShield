@@ -44,7 +44,7 @@ jobs:
         run: ruff format --check .
 
       - name: Audit runtime dependencies
-        run: pip-audit --strict -r requirements.txt
+        run: pip-audit --strict
 
       - name: Report dependency licences
         run: pip-licenses --format=markdown --with-urls
