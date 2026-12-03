@@ -16,7 +16,7 @@ The current implementation is a small classical-ML prototype. Do not represent p
 - PR #6: draft, open, unmerged; targets its previously agreed base.
 - PR #5: protected from incidental changes; do not modify.
 - Default branch `main`: do not modify directly.
-- Latest verified implementation head before the current dataset-schema increment: `6b0688e4792299ecc2690b4a66e13ed9184e2973`. Push run #160 and PR run #161 passed all quality gates on this exact head; the final documentation-updated head also passed PR run #170. Phase 0 and Compute Phase B acceptance gates are complete. Dataset schema v1.0.0 baseline passed push run #189 and PR run #190 (30 tests). It was subsequently extended with required generation metadata and immutable public-source IDs; fresh CI is pending for those additions. Preliminary candidate research and Wambosec preview audit are documented; no external dataset is approved or imported.
+- Latest verified implementation head before the current dataset-schema increment: `6b0688e4792299ecc2690b4a66e13ed9184e2973`. Push run #160 and PR run #161 passed all quality gates on this exact head; the final documentation-updated head also passed PR run #170. Phase 0 and Compute Phase B acceptance gates are complete. Dataset schema v1.0.0, including generation metadata and immutable public-source IDs, passed push run #237 and PR run #238 (33 tests) on exact head `7b9df1648dc8ed865d8c41b0c37e155b99e54d7a`. Preliminary candidate research and Wambosec preview audit are documented; no external dataset is approved or imported.
 
 Re-check all of these facts against GitHub before acting. This section is a handoff snapshot, not a substitute for live inspection.
 
