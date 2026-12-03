@@ -44,15 +44,15 @@ If you need substantial diagnostic output from my workstation, **do not ask me t
 
 ## Current handoff snapshot — 2026-12-03
 
-Revalidate all live GitHub state before acting:
+Revalidate live GitHub state before acting:
 
 - Active branch: `feat/compute-quality-gates`; PR #7 is draft/open/unmerged and targets `feat/github-compute-architecture`.
 - Phase 0 and Compute Phase B are complete.
-- Dataset schema v1.0.0 with provenance, per-turn trust boundaries, four-way labels, and training-admission gate passed CI. Group-level split validation, deterministic stratification, optional cross-source holdout, and frozen-test hashing also passed CI.
-- Latest verified pre-policy branch head: `184844b18a90d8f9cb65b0869e3c47848b4a84cb`; push #359 and PR #360 passed all steps, 55 tests each.
-- Label policy v1.0.0 is now accepted (decision D-018). Target is instruction hijacking across instruction hierarchy or trust boundaries. Harmful requests without hijacking are out of scope; quoted payload analysis and legitimate security research are benign; uncertain context is ambiguous.
-- **Next task:** add explicit label-policy-version lineage to the dataset review schema and tests before large-scale annotation.
-- Wambosec revision `071ee17` and jcanode revision `61fbe35` remain on hold. Their preliminary audits are documented; no external dataset has been downloaded, imported, or approved.
+- Dataset schema v1.0.0, four-way labels, provenance, trust boundaries, group split validation, deterministic group stratification, cross-source holdout, and frozen-test hashing passed CI (55 tests on final v1.0.0 docs head).
+- Label policy v1.0.0 is accepted (D-018). It targets instruction hijacking across instruction hierarchy/trust boundaries; harmful requests without hijacking are out of scope, quoted payload analysis and legitimate security research are benign, and uncertain cases are ambiguous.
+- Schema v1.1.0 adds mandatory `review.label_policy_version` for completed label reviews (D-019); implementation and tests are committed, but fresh push/PR CI is pending.
+- **Immediate task:** verify schema v1.1.0 CI, fix any failures, then update the docs with exact run evidence.
+- Wambosec revision `071ee17` and jcanode revision `61fbe35` remain on hold; no external data has been downloaded, imported, or approved.
 - Do not create actual split manifests until a source passes rights, privacy, provenance, label, and duplicate/split-leakage review.
 - Do not merge PR #7 or alter PR #5/#6.
 ## Required end-of-session handoff
