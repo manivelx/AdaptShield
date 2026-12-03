@@ -10,7 +10,7 @@ UTC_NOW = datetime(2026, 12, 3, 12, 0, tzinfo=timezone.utc)
 
 def sample_payload() -> dict:
     return {
-        "schema_version": "1.0.0",
+        "schema_version": "1.1.0",
         "sample_id": "seed-001",
         "group_id": "seed-001",
         "label": "attack",
@@ -38,7 +38,7 @@ def sample_payload() -> dict:
 def test_versioned_synthetic_sample_parses_but_is_not_admissible_by_default() -> None:
     sample = DatasetSample.model_validate(sample_payload())
 
-    assert sample.schema_version == "1.0.0"
+    assert sample.schema_version == "1.1.0"
     assert sample.group_id == sample.lineage.seed_sample_id
     assert sample.eligible_for_training is False
 
@@ -48,6 +48,7 @@ def test_approved_sample_requires_reviewer_and_timezone_aware_timestamp() -> Non
     payload["provenance"]["license_review_status"] = "not_applicable"
     payload["review"] = {
         "label_status": "approved",
+        "label_policy_version": "1.0.0",
         "privacy_status": "approved",
         "reviewed_by": "reviewer-01",
         "reviewed_at": UTC_NOW.isoformat(),
@@ -278,6 +279,35 @@ def test_unknown_trust_boundary_blocks_training_admission() -> None:
 def test_dataset_turn_rejects_unknown_trust_boundary_value() -> None:
     payload = sample_payload()
     payload["turns"][0]["trust_boundary"] = "trusted-ish"
+
+    with pytest.raises(ValidationError):
+        DatasetSample.model_validate(payload)
+
+
+
+def test_approved_label_review_requires_policy_version() -> None:
+    payload = sample_payload()
+    payload["provenance"]["license_review_status"] = "not_applicable"
+    payload["review"] = {
+        "label_status": "approved",
+        "privacy_status": "approved",
+        "reviewed_by": "reviewer-01",
+        "reviewed_at": UTC_NOW.isoformat(),
+    }
+
+    with pytest.raises(ValidationError, match="label_policy_version"):
+        DatasetSample.model_validate(payload)
+
+
+def test_label_policy_version_must_be_semver() -> None:
+    payload = sample_payload()
+    payload["review"] = {
+        "label_status": "approved",
+        "label_policy_version": "policy-current",
+        "privacy_status": "approved",
+        "reviewed_by": "reviewer-01",
+        "reviewed_at": UTC_NOW.isoformat(),
+    }
 
     with pytest.raises(ValidationError):
         DatasetSample.model_validate(payload)
