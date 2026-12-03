@@ -145,7 +145,7 @@ class DatasetReview(BaseModel):
         default=None,
         min_length=5,
         max_length=32,
-        pattern=r"^\\d+\\.\\d+\\.\\d+$",
+        pattern=r"^\d+\.\d+\.\d+$",
     )
     privacy_status: Literal["pending", "approved", "rejected"] = "pending"
     reviewed_by: str | None = Field(default=None, max_length=128)
