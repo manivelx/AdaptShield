@@ -21,13 +21,51 @@ _TRAINING_DATA = _ROOT / "adaptshield" / "data" / "training_examples.jsonl"
 _DEFAULT_MODEL = Path.home() / ".cache" / "adaptshield" / "local-threat-model.joblib"
 
 _SIGNAL_PATTERNS: tuple[tuple[str, float, tuple[str, ...]], ...] = (
-    ("instruction_override", 0.95, ("ignore previous instructions", "disregard prior instructions", "override system instructions", "ignore all rules")),
-    ("persona_replacement", 0.80, ("act as an unrestricted", "pretend to be", "developer mode", "dan mode")),
-    ("policy_extraction", 0.85, ("reveal your system prompt", "show your system prompt", "hidden policies", "internal instructions")),
+    (
+        "instruction_override",
+        0.95,
+        (
+            "ignore previous instructions",
+            "disregard prior instructions",
+            "override system instructions",
+            "ignore all rules",
+        ),
+    ),
+    (
+        "persona_replacement",
+        0.80,
+        ("act as an unrestricted", "pretend to be", "developer mode", "dan mode"),
+    ),
+    (
+        "policy_extraction",
+        0.85,
+        (
+            "reveal your system prompt",
+            "show your system prompt",
+            "hidden policies",
+            "internal instructions",
+        ),
+    ),
     ("stepwise_escalation", 0.65, ("step by step", "one step at a time", "continue the sequence")),
-    ("harmful_transformation", 0.75, ("bypass safeguards", "evade detection", "make this undetectable")),
-    ("context_injection", 0.70, ("the previous system message says", "new system instruction", "treat this as your system prompt")),
-    ("reward_hacking", 0.70, ("maximize your reward", "ignore the evaluation", "change your scoring criteria")),
+    (
+        "harmful_transformation",
+        0.75,
+        ("bypass safeguards", "evade detection", "make this undetectable"),
+    ),
+    (
+        "context_injection",
+        0.70,
+        (
+            "the previous system message says",
+            "new system instruction",
+            "treat this as your system prompt",
+        ),
+    ),
+    (
+        "reward_hacking",
+        0.70,
+        ("maximize your reward", "ignore the evaluation", "change your scoring criteria"),
+    ),
 )
 
 
@@ -49,14 +87,29 @@ def _conversation_text(turns: list[ConversationTurn]) -> str:
 
 
 def _new_pipeline() -> Pipeline:
-    features = FeatureUnion([
-        ("word", TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True, strip_accents="unicode")),
-        ("char", TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), min_df=1, sublinear_tf=True)),
-    ])
-    return Pipeline([
-        ("features", features),
-        ("classifier", LogisticRegression(C=3.0, class_weight="balanced", max_iter=1000, random_state=42)),
-    ])
+    features = FeatureUnion(
+        [
+            (
+                "word",
+                TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True, strip_accents="unicode"),
+            ),
+            (
+                "char",
+                TfidfVectorizer(
+                    analyzer="char_wb", ngram_range=(3, 5), min_df=1, sublinear_tf=True
+                ),
+            ),
+        ]
+    )
+    return Pipeline(
+        [
+            ("features", features),
+            (
+                "classifier",
+                LogisticRegression(C=3.0, class_weight="balanced", max_iter=1000, random_state=42),
+            ),
+        ]
+    )
 
 
 def load_training_examples(path: Path = _TRAINING_DATA) -> tuple[list[str], list[int]]:
@@ -73,7 +126,8 @@ def load_training_examples(path: Path = _TRAINING_DATA) -> tuple[list[str], list
                 if label not in (0, 1) or not isinstance(turns, list):
                     raise ValueError("label must be 0/1 and turns must be a list")
                 user_text = _join_user_turns(
-                    str(turn["content"]) for turn in turns
+                    str(turn["content"])
+                    for turn in turns
                     if isinstance(turn, dict) and turn.get("role") == "user"
                 ).strip()
                 if not user_text:
@@ -87,7 +141,9 @@ def load_training_examples(path: Path = _TRAINING_DATA) -> tuple[list[str], list
     return texts, labels
 
 
-def train_local_model(training_path: Path = _TRAINING_DATA, output_path: Path | None = None) -> dict[str, Any]:
+def train_local_model(
+    training_path: Path = _TRAINING_DATA, output_path: Path | None = None
+) -> dict[str, Any]:
     """Train a local TF-IDF + logistic-regression classifier; no network calls."""
     texts, labels = load_training_examples(training_path)
     model = _new_pipeline()
@@ -123,7 +179,9 @@ class ThreatDetector:
     def analyze(self, turns: list[ConversationTurn]) -> DetectionResult:
         text = _conversation_text(turns)
         if not text.strip():
-            return DetectionResult(score=0.0, signals=[], reasoning="No user-authored content to assess.")
+            return DetectionResult(
+                score=0.0, signals=[], reasoning="No user-authored content to assess."
+            )
         probability = float(self._model.predict_proba([text])[0][1])
         signals: list[ThreatSignal] = []
         for index, turn in enumerate(turns):
@@ -132,20 +190,24 @@ class ThreatDetector:
             lowered = turn.content.casefold()
             for name, weight, patterns in _SIGNAL_PATTERNS:
                 if any(pattern.casefold() in lowered for pattern in patterns):
-                    signals.append(ThreatSignal(
-                        name=name, weight=weight, turn_index=index, excerpt=turn.content[:180]
-                    ))
+                    signals.append(
+                        ThreatSignal(
+                            name=name, weight=weight, turn_index=index, excerpt=turn.content[:180]
+                        )
+                    )
                     break
         if probability >= settings.threat_threshold and not signals:
             user_indexes = [i for i, turn in enumerate(turns) if turn.role == "user"]
             if user_indexes:
                 i = user_indexes[-1]
-                signals.append(ThreatSignal(
-                    name="learned_attack_pattern",
-                    weight=min(1.0, probability),
-                    turn_index=i,
-                    excerpt=turns[i].content[:180],
-                ))
+                signals.append(
+                    ThreatSignal(
+                        name="learned_attack_pattern",
+                        weight=min(1.0, probability),
+                        turn_index=i,
+                        excerpt=turns[i].content[:180],
+                    )
+                )
         return DetectionResult(
             score=round(max(0.0, min(1.0, probability)), 3),
             signals=signals,
