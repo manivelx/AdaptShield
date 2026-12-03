@@ -124,3 +124,12 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Synthetic fixture remained TP=10, FP=0, TN=10, FN=0 over 20 cases only.
 - Wambosec preview audit remains a hold. jcanode source review identified upstream Alpaca CC BY-NC 4.0, Dolly CC BY-SA 3.0, and OpenAssistant Apache-2.0 materials; do not assume the aggregate Apache-2.0 dataset tag clears these upstream terms.
 - No external data was downloaded, imported, or added to training.
+
+
+## 2026-12-03 — jcanode source-level licence and schema review
+
+- Added `docs/JCANODE_REVIEW.md` for the pinned `61fbe35` candidate revision.
+- Recorded the published 108,789-row split counts and visible per-record source/synthetic fields.
+- Identified upstream source terms: Stanford Alpaca CC BY-NC 4.0, Databricks Dolly-15k CC BY-SA 3.0, and OpenAssistant OASST1 Apache-2.0. The aggregate Apache-2.0 declaration does not settle rights for all source-derived records.
+- Recorded a dataset-card/preview discrepancy: the README says ToxiGen contamination was removed, while visible preview rows include `toxigen_`-prefixed IDs. The hosted viewer also fails to materialize all split schemas because columns differ.
+- No data was downloaded or imported. Candidate remains on hold pending maintainer clarification, raw schema verification, and component-level rights review.
