@@ -343,7 +343,6 @@ def test_group_stratified_builder_rejects_unknown_cross_source() -> None:
         )
 
 
-
 def test_group_stratified_builder_requires_multiple_label_classes() -> None:
     samples = [
         _sample(f"seed-{index:03d}", f"seed-{index:03d}", label="attack") for index in range(60)
