@@ -11,6 +11,7 @@ from adaptshield.datasets.schema import (
 )
 from adaptshield.datasets.splits import (
     DatasetSplitManifest,
+    build_group_stratified_manifest,
     dataset_sample_sha256,
     dataset_split_manifest_sha256,
     frozen_test_manifest_sha256,
@@ -26,6 +27,7 @@ __all__ = [
     "DatasetSample",
     "DatasetTurn",
     "DatasetSplitManifest",
+    "build_group_stratified_manifest",
     "dataset_sample_sha256",
     "dataset_split_manifest_sha256",
     "frozen_test_manifest_sha256",
