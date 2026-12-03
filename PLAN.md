@@ -16,7 +16,7 @@ The current implementation is a small classical-ML prototype. Do not represent p
 - PR #6: draft, open, unmerged; targets its previously agreed base.
 - PR #5: protected from incidental changes; do not modify.
 - Default branch `main`: do not modify directly.
-- Latest verified PR #7 head when this plan was written: `dc629c1fd6991286414dca647efa622e1a425a40`.
+- Latest verified PR #7 head in the prior handoff snapshot: `a17639bfdf911b3db8ece63b72d45ddc1ba20a48`. Subsequent documentation/workflow commits will advance this SHA; always inspect live GitHub state.
 
 Re-check all of these facts against GitHub before acting. This section is a handoff snapshot, not a substitute for live inspection.
 
