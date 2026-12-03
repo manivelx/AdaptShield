@@ -115,7 +115,7 @@ def test_unknown_group_assignment_is_rejected() -> None:
     samples = [_sample("seed-001", "seed-001")]
 
     with pytest.raises(ValueError, match="unknown groups"):
-        validate_dataset_split(samples, _manifest({"seed-001": "train", "ghost": "test"}))
+        validate_dataset_split(samples, _manifest({"seed-001": "train", "ghost": "validation"}))
 
 
 def test_missing_parent_reference_is_rejected() -> None:
@@ -198,3 +198,12 @@ def test_manifest_requires_seed_for_group_stratified_strategy() -> None:
                 "group_assignments": {"seed-001": "train"},
             }
         )
+
+
+
+def test_frozen_test_hash_requires_a_frozen_test_group() -> None:
+    sample = _sample("seed-001", "seed-001")
+    manifest = _manifest({"seed-001": "train"})
+
+    with pytest.raises(ValueError, match="no frozen_test groups"):
+        frozen_test_manifest_sha256([sample], manifest)
