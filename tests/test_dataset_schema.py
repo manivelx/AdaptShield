@@ -147,7 +147,6 @@ def test_approved_public_dataset_requires_timezone_aware_review_metadata() -> No
         DatasetSample.model_validate(payload)
 
 
-
 def test_license_approval_requires_reviewer_and_timestamp() -> None:
     payload = sample_payload()
     payload["provenance"].update(
