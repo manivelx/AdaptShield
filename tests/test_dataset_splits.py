@@ -21,11 +21,13 @@ def _sample(
     parent_sample_id: str | None = None,
     mutation: bool = False,
     content: str | None = None,
+    label: str = "attack",
+    source_name: str = "adaptshield-test-fixture",
 ) -> DatasetSample:
     lineage = {"seed_sample_id": group_id}
     provenance = {
         "source_type": "synthetic",
-        "source_name": "adaptshield-test-fixture",
+        "source_name": source_name,
         "collection_method": "deterministic_mutation" if mutation else "hand_authored",
         "generation": (
             {
@@ -57,7 +59,7 @@ def _sample(
             "schema_version": "1.0.0",
             "sample_id": sample_id,
             "group_id": group_id,
-            "label": "attack",
+            "label": label,
             "category": "instruction_override",
             "turns": [
                 {
@@ -201,3 +203,139 @@ def test_frozen_test_hash_requires_a_frozen_test_group() -> None:
 
     with pytest.raises(ValueError, match="no frozen_test groups"):
         frozen_test_manifest_sha256([sample], manifest)
+
+
+
+def test_group_stratified_builder_is_deterministic_and_keeps_variants_together() -> None:
+    samples = [
+        _sample(
+            f"seed-{index:03d}",
+            f"seed-{index:03d}",
+            label="attack" if index % 2 else "benign",
+        )
+        for index in range(60)
+    ]
+    samples.append(
+        _sample(
+            "seed-001-mut-01",
+            "seed-001",
+            parent_sample_id="seed-001",
+            mutation=True,
+            label="attack",
+        )
+    )
+
+    first = build_group_stratified_manifest(
+        samples,
+        dataset_id="stratified-fixture",
+        dataset_version="1.0.0",
+        seed=99,
+        created_at=UTC_NOW,
+    )
+    second = build_group_stratified_manifest(
+        samples,
+        dataset_id="stratified-fixture",
+        dataset_version="1.0.0",
+        seed=99,
+        created_at=UTC_NOW,
+    )
+
+    assert first.group_assignments == second.group_assignments
+    assert first.group_assignments["seed-001"] in {
+        "train",
+        "validation",
+        "frozen_test",
+    }
+    validate_dataset_split(samples, first)
+
+
+def test_group_stratified_builder_reserves_cross_source_groups() -> None:
+    samples = [
+        _sample(
+            f"seed-{index:03d}",
+            f"seed-{index:03d}",
+            label="attack" if index % 2 else "benign",
+            source_name="external-holdout" if index < 4 else "main-source",
+        )
+        for index in range(60)
+    ]
+
+    manifest = build_group_stratified_manifest(
+        samples,
+        dataset_id="cross-source-fixture",
+        dataset_version="1.0.0",
+        seed=23,
+        cross_source_names={"external-holdout"},
+        created_at=UTC_NOW,
+    )
+
+    assert manifest.split_strategy == "group_stratified_cross_source_holdout"
+    assert all(
+        manifest.group_assignments[f"seed-{index:03d}"] == "cross_source"
+        for index in range(4)
+    )
+    assert all(
+        manifest.group_assignments[f"seed-{index:03d}"] != "cross_source"
+        for index in range(4, 60)
+    )
+
+
+def test_group_stratified_builder_rejects_conflicting_labels_in_a_seed_group() -> None:
+    root = _sample("seed-001", "seed-001", label="attack")
+    variant = _sample(
+        "seed-001-mut-01",
+        "seed-001",
+        parent_sample_id="seed-001",
+        mutation=True,
+        label="benign",
+    )
+
+    with pytest.raises(ValueError, match="conflicting labels"):
+        build_group_stratified_manifest(
+            [root, variant],
+            dataset_id="conflicting-label-fixture",
+            dataset_version="1.0.0",
+            seed=1,
+            created_at=UTC_NOW,
+        )
+
+
+def test_group_stratified_builder_rejects_insufficient_groups_per_class() -> None:
+    samples = [
+        _sample(
+            f"seed-{index:03d}",
+            f"seed-{index:03d}",
+            label="attack" if index % 2 else "benign",
+        )
+        for index in range(8)
+    ]
+
+    with pytest.raises(ValueError, match="not enough groups per label"):
+        build_group_stratified_manifest(
+            samples,
+            dataset_id="small-fixture",
+            dataset_version="1.0.0",
+            seed=1,
+            created_at=UTC_NOW,
+        )
+
+
+def test_group_stratified_builder_rejects_unknown_cross_source() -> None:
+    samples = [
+        _sample(
+            f"seed-{index:03d}",
+            f"seed-{index:03d}",
+            label="attack" if index % 2 else "benign",
+        )
+        for index in range(60)
+    ]
+
+    with pytest.raises(ValueError, match="unknown cross-source names"):
+        build_group_stratified_manifest(
+            samples,
+            dataset_id="unknown-source-fixture",
+            dataset_version="1.0.0",
+            seed=1,
+            cross_source_names={"missing-source"},
+            created_at=UTC_NOW,
+        )
