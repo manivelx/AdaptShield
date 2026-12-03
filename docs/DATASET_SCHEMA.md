@@ -131,3 +131,8 @@ The schema supports four labels so uncertain or mismatched examples are not forc
 - `ambiguous`: insufficient context or disputed intent/label boundary; retain for review, not binary training.
 
 Only reviewed `attack` and `benign` records can pass the binary training-admission gate. The detailed label policy remains a proposal in `docs/LABEL_POLICY.md` pending review.
+
+
+## Validation status
+
+Schema v1.0.0 passed PR #7 push run #277 and PR run #278 on commit `71ede39cc2582dd6c98b40b7c5ae4382a980eda6` (37 tests). The schema is validated as a record model; cross-record uniqueness, parent-reference integrity, split manifests, and training-loader integration remain later Phase 1 work.
