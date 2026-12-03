@@ -68,3 +68,8 @@ This is a promising larger candidate because it has per-record source and synthe
 - Stanford Alpaca data licence: https://github.com/tatsu-lab/stanford_alpaca/blob/main/README.md
 - Databricks Dolly-15k licence: https://huggingface.co/datasets/databricks/databricks-dolly-15k/blob/main/README.md
 - OpenAssistant OASST1: https://huggingface.co/datasets/OpenAssistant/oasst1
+
+
+## Label-policy dependency
+
+The proposed four-way label policy is in [LABEL_POLICY.md](LABEL_POLICY.md). In particular, unsafe downstream payload requests without instruction hijacking should remain out-of-scope rather than being relabelled as prompt injection. The policy is not yet accepted.
