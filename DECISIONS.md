@@ -170,4 +170,4 @@ Record material decisions that affect architecture, security, data, evaluation, 
 - **Context:** Assigning mutations independently can leak seed-derived variants across train, validation, and frozen test. Split labels inside sample records also couple source data to one split strategy.
 - **Alternatives considered:** Per-sample split assignment (leakage-prone); mutate sample records to change splits (poor provenance); separate group-level manifest with frozen-test hash.
 - **Consequences:** All variants inherit their root group's split. A frozen-test hash changes when its membership or content changes, but not when training records change. The deterministic stratified assignment builder is implemented; actual manifest creation remains pending approved data and label policy.
-- **Evidence:** `adaptshield/datasets/splits.py`, `tests/test_dataset_splits.py`, and `docs/DATASET_SPLITS.md`.
+- **Evidence:** `adaptshield/datasets/splits.py`, `tests/test_dataset_splits.py`, `docs/DATASET_SPLITS.md`, and push #343 / PR #344 (55 tests passed).
