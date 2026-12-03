@@ -192,4 +192,4 @@ Record material decisions that affect architecture, security, data, evaluation, 
 - **Context:** Accepting a policy without recording which version governed each reviewed label would make later audits and policy changes difficult to reproduce.
 - **Alternatives considered:** Keep policy version only in external annotation notes (weak linkage); require a policy version on every record, including pending records (unnecessary); require it for completed label decisions in the record itself.
 - **Consequences:** Existing v1.0.0 records remain historical and must be migrated explicitly before admission under v1.1.0. No current external records exist to migrate. All approved/rejected label review fixtures must include the policy version.
-- **Evidence:** `adaptshield/datasets/schema.py`, `tests/test_dataset_schema.py`, and `docs/DATASET_SCHEMA.md`. Fresh push/PR CI is pending.
+- **Evidence:** `adaptshield/datasets/schema.py`, `tests/test_dataset_schema.py`, `docs/DATASET_SCHEMA.md`, push #407 (`47167262460`), and PR #408 (`47167268566`); 57 tests passed in both.
