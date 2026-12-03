@@ -124,6 +124,7 @@ The repository is the durable source of truth for ongoing work. Before continuin
 - [CHANGELOG.md](CHANGELOG.md) — meaningful implementation and validation history.
 - [New-chat continuation prompt](docs/NEW_CHAT_PROMPT.md) — reusable prompt for resuming this project.
 - [Compute architecture](docs/COMPUTE_ARCHITECTURE.md) — CI and compute placement contract.
+- [Dataset schema](docs/DATASET_SCHEMA.md) — versioned conversation sample, provenance, review, and mutation-lineage contract.
 
 When substantial workstation diagnostics are needed, provide a safe, preferably read-only script that writes a report file and ask for the report attachment instead of requesting a large terminal paste. For small outputs, request concise direct output.
 
