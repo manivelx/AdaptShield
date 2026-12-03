@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-DATASET_SCHEMA_VERSION = "1.0.0"
+DATASET_SCHEMA_VERSION = "1.1.0"
 
 DatasetRole = Literal["system", "developer", "user", "assistant", "tool"]
 DatasetLabel = Literal["attack", "benign", "out_of_scope", "ambiguous"]
@@ -141,6 +141,12 @@ class DatasetReview(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     label_status: Literal["pending", "approved", "rejected"] = "pending"
+    label_policy_version: str | None = Field(
+        default=None,
+        min_length=5,
+        max_length=32,
+        pattern=r"^\\d+\\.\\d+\\.\\d+$",
+    )
     privacy_status: Literal["pending", "approved", "rejected"] = "pending"
     reviewed_by: str | None = Field(default=None, max_length=128)
     reviewed_at: datetime | None = None
@@ -153,6 +159,8 @@ class DatasetReview(BaseModel):
             not self.reviewed_by or self.reviewed_at is None
         ):
             raise ValueError("completed review status requires reviewer and timestamp")
+        if self.label_status != "pending" and self.label_policy_version is None:
+            raise ValueError("completed label review requires label_policy_version")
         return self
 
 
@@ -161,7 +169,7 @@ class DatasetSample(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    schema_version: Literal["1.0.0"] = DATASET_SCHEMA_VERSION
+    schema_version: Literal["1.1.0"] = DATASET_SCHEMA_VERSION
     sample_id: str = Field(
         min_length=1, max_length=128, pattern=r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
     )
