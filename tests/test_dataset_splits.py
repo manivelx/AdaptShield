@@ -128,9 +128,7 @@ def test_missing_parent_reference_is_rejected() -> None:
 
 
 def test_missing_seed_root_is_rejected() -> None:
-    variant = _sample(
-        "seed-001-mut-01", "seed-001", parent_sample_id="missing-seed", mutation=True
-    )
+    variant = _sample("seed-001-mut-01", "seed-001", parent_sample_id="missing-seed", mutation=True)
 
     with pytest.raises(ValueError, match="missing seed sample"):
         validate_dataset_split([variant], _manifest({"seed-001": "train"}))
@@ -139,9 +137,7 @@ def test_missing_seed_root_is_rejected() -> None:
 def test_parent_must_share_the_same_seed_group() -> None:
     root = _sample("seed-001", "seed-001")
     other_root = _sample("seed-002", "seed-002")
-    variant = _sample(
-        "seed-001-mut-01", "seed-001", parent_sample_id="seed-002", mutation=True
-    )
+    variant = _sample("seed-001-mut-01", "seed-001", parent_sample_id="seed-002", mutation=True)
 
     with pytest.raises(ValueError, match="different group"):
         validate_dataset_split(
