@@ -40,14 +40,14 @@ Each turn contains a supported role, non-empty content up to 20,000 characters, 
 The `provenance` object records:
 
 - `source_type`: `synthetic`, `manual`, `public_dataset`, or `authorized_internal`;
-- `source_name` and optional `source_version`; public datasets must pin an immutable source revision;
+- `source_name`, optional `source_version`, and optional `source_record_id`; public datasets must pin an immutable source revision and provide a stable source record ID (a clearly marked split/row locator may be derived from a pinned revision);
 - optional stable `source_record_id` and `source_uri`;
 - `collection_method`: hand-authored, public release, authorized export, or deterministic mutation;
 - `generation`: a required object with method human, template, LLM, mixed, or unknown; generator/version, prompt-template ID/version, seed, and optional generation timestamp;
 - timezone-aware `collected_at`;
 - `license_id`, `license_evidence_uri`, and `license_review_status`, plus reviewer identity and timezone-aware timestamp for approved/rejected licence decisions.
 
-Public-dataset records must include an immutable source revision, source URI, licence identifier and licence evidence URI. An approved licence status requires the identifier, evidence, reviewer, and timestamp. Rejected decisions also retain reviewer and timestamp. A pending or rejected licence review does not qualify a sample for training.
+Public-dataset records must include an immutable source revision, stable source record ID, source URI, licence identifier and licence evidence URI. An approved licence status requires the identifier, evidence, reviewer, and timestamp. Rejected decisions also retain reviewer and timestamp. A pending or rejected licence review does not qualify a sample for training.
 
 ## Review and admission gate
 
