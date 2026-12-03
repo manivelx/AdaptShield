@@ -64,6 +64,7 @@ def test_public_dataset_with_unreviewed_license_is_not_admissible() -> None:
     payload["provenance"].update(
         {
             "source_type": "public_dataset",
+            "source_version": "snapshot-001",
             "source_uri": "https://example.org/dataset",
             "license_id": "CC-BY-4.0",
             "license_evidence_uri": "https://example.org/dataset/license",
