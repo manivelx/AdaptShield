@@ -96,3 +96,27 @@ def test_default_detector_trains_in_memory_without_loading_cache(
 
     assert detector.model_path is None
     assert 0.0 <= result.score <= 1.0
+
+
+
+def test_fallback_signal_uses_rounded_score_for_threshold_comparison(monkeypatch) -> None:
+    from types import SimpleNamespace
+
+    import adaptshield.services.detector as detector_module
+
+    class FixedProbabilityModel:
+        def predict_proba(self, texts):
+            return [[0.3502, 0.6498]]
+
+    monkeypatch.setattr(
+        detector_module, "settings", SimpleNamespace(threat_threshold=0.65)
+    )
+    detector = ThreatDetector()
+    detector._model = FixedProbabilityModel()
+
+    result = detector.analyze(
+        [ConversationTurn(role="user", content="a novel harmless probe")]
+    )
+
+    assert result.score == 0.65
+    assert [signal.name for signal in result.signals] == ["learned_attack_pattern"]
