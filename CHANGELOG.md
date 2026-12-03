@@ -24,3 +24,12 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Branch / commit:
 - Known limitations:
 - Follow-up:
+
+
+## 2026-12-03 — Dependency audit remediation
+
+- Investigated PR #7 run #89: pip-audit flagged pytest 8.4.2 as PYSEC-2026-1845; the advisory listed 9.0.3 as a fixed version.
+- Removed pytest from runtime requirements to keep runtime and development dependencies separated.
+- Raised the development pytest constraint to >=9.0.3,<10.0.0.
+- Changed CI to run pip-audit against the installed environment, covering both runtime and development dependencies.
+- Validation is pending on the new CI run; pytest 9 compatibility and all downstream steps must be verified before marking the quality-gate phase complete.
