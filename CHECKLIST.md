@@ -20,10 +20,10 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [x] Run existing pytest suite locally: 13 passed (recorded in prior validated session; rerun if code changes affect tests).
 - [x] Run baseline training locally: 40 synthetic examples; output artifact created; network not required.
 - [x] Run bundled synthetic evaluation locally: 20 cases; TP=10, FP=0, TN=10, FN=0. This is a pipeline fixture result only, not a real-world benchmark.
-- [ ] Review detector, API, model loading, and generated rule-draft semantics against the current code.
-- [ ] Document exact input schema, threshold behaviour, context-window behaviour, and signal semantics.
-- [ ] Define trusted model-artifact handling and reject untrusted joblib/pickle artifacts where applicable.
-- [ ] Meet the Phase 0 acceptance gate in ROADMAP.md.
+- [x] Review detector, API, model loading, and generated rule-draft semantics against the current code; findings and fixes are recorded in CHANGELOG.md and docs/PROTOTYPE_BEHAVIOR.md.
+- [x] Document exact input schema, threshold behaviour, context-window behaviour, and signal semantics in docs/PROTOTYPE_BEHAVIOR.md.
+- [x] Define trusted model-artifact handling: default in-memory training; joblib loading only through explicit trusted-artifact factory and ADAPTSHIELD_TRUSTED_MODEL_PATH opt-in.
+- [ ] Verify Phase 0 hardening with CI on the new head, then meet the Phase 0 acceptance gate in ROADMAP.md.
 
 ## Phase 1 — Data provenance and evaluation integrity
 
@@ -137,7 +137,7 @@ This is the live progress ledger. Update it whenever implementation, validation,
 
 **Audit note:** pip-audit emitted a recommendation to hash-pin the fully pinned inventory. The current audit is passing, but dependency hash locking remains a supply-chain hardening follow-up; it is not represented as complete.
 
-**Next task:** continue Phase 0 in order: review detector, API, model loading, and rule-draft semantics against the code; then document exact input schema, threshold, context-window, and signal behaviour; then decide and implement trusted model-artifact handling. Do not jump to Phase 1 until the Phase 0 acceptance gate is met.
+**Next task:** Phase 0 review and documentation are implemented. Verify the current hardening changes with CI on the final commit: strict input schema, trusted-artifact opt-in, non-executable rule drafts, context-window indexing, no-user-content handling, and rounded threshold boundary. Address any regressions before marking Phase 0 complete. Do not jump to Phase 1 until the Phase 0 acceptance gate is met.
 
 ## Checklist maintenance rules
 
