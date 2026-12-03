@@ -24,6 +24,10 @@ Re-check all of these facts against GitHub before acting. This section is a hand
 
 The next implementation task is to add explicit label-policy-version lineage to the dataset review schema and tests before large-scale annotation. Then continue pinned public-source sample/rights audits without downloading or importing data until each candidate passes all admission gates. Actual split manifests remain uncreated until an approved dataset exists.
 
+## Current Phase 1 follow-up
+
+The next implementation task is to add explicit label-policy-version lineage to the dataset review schema and tests before large-scale annotation. Then continue pinned public-source sample/rights audits without downloading or importing data until each candidate passes all admission gates. Actual split manifests remain uncreated until an approved dataset exists.
+
 ## Phase sequence
 
 Follow [ROADMAP.md](ROADMAP.md) in order:
