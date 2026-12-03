@@ -29,7 +29,7 @@ This is the live progress ledger. Update it whenever implementation, validation,
 
 ## Phase 1 — Data provenance and evaluation integrity
 
-- [?] Extend dataset schema v1.0.0 with required generation provenance, immutable public-source revisions, and stable public source-record IDs. The earlier schema baseline passed push #189/PR #190 (30 tests) on `af88f412cb5483fac74640d4d989e7433c889fd8`; the new stricter version and added tests require fresh CI. Legacy fixtures are not migrated.
+- [x] Finalize dataset schema v1.0.0 with required generation provenance, immutable public-source revisions, and stable public source-record IDs. Push run #237 (`47159934649`) and PR run #238 (`47159944608`) passed every workflow step on head `7b9df1648dc8ed865d8c41b0c37e155b99e54d7a`; 33 tests passed in both. Legacy fixtures are not migrated.
 - [x] Complete preliminary public-source desk research; candidate matrix and blockers are recorded in `docs/DATASET_RESEARCH.md`.
 - [x] Complete a preview-level Wambosec label/provenance audit; findings and hold decision are in `docs/WAMBOSEC_SAMPLE_AUDIT.md`.
 - [ ] Complete a pinned, stratified Wambosec sample-level label, duplicate, split-leakage, and rights audit. No external dataset is approved or imported.
@@ -143,7 +143,7 @@ This is the live progress ledger. Update it whenever implementation, validation,
 
 **Phase status:** Phase 0 acceptance gate is complete: detector/API/model-loading/rule-draft behaviour has been reviewed, documented, hardened, and validated on both push and PR CI. Compute Phase B is complete; type checking and licence-policy enforcement remain deferred as documented.
 
-**Next task:** first validate the latest schema extension with push and PR CI. Then conduct the full pinned Wambosec sample audit (revision `071ee17`) and review jcanode's per-source licence/raw split schema. Wambosec remains on hold because its card does not disclose the generator/model/prompt/seed details required by the training-admission gate. No external data may be imported or used for training until all rights, privacy, label, generation, and lineage gates pass.
+**Next task:** conduct the full pinned Wambosec sample audit (revision `071ee17`) and review jcanode's raw split schema and upstream rights. Wambosec remains on hold because its card does not disclose the generator/model/prompt/seed details required by the training-admission gate. jcanode includes upstream Alpaca CC BY-NC 4.0 and Dolly CC BY-SA 3.0 material alongside OpenAssistant Apache-2.0 material; the aggregate Apache-2.0 tag does not resolve those component obligations. No external data may be imported or used for training until all rights, privacy, label, generation, and lineage gates pass.
 
 ## Checklist maintenance rules
 
