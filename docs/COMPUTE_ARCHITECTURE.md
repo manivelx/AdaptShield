@@ -131,8 +131,8 @@ Do not add a self-hosted runner merely to avoid hosted-runner limits. A self-hos
 ### Compute Phase B — Quality gates
 - [x] Add lint and import-order checks with Ruff.
 - [x] Add formatting verification with Ruff.
-- [ ] Add type checking after public interfaces stabilize.
-- [ ] Add installed third-party dependency vulnerability scanning with pip-audit using a pinned `pip list --exclude-editable` inventory and `pip-audit --no-deps`; validate the complete workflow before marking this gate complete.
+- [ ] Add type checking after public interfaces stabilize (deferred).
+- [x] Add installed third-party dependency vulnerability scanning with pip-audit using a pinned `pip list --exclude-editable` inventory and `pip-audit --no-deps`; push run #121 and PR run #122 passed with no known vulnerabilities found.
 - [x] Add dependency licence inventory; policy enforcement remains pending a repository licence decision.
 - [x] Add source and wheel package build verification.
 - [x] Add deterministic training behavior and artifact-loadability regression coverage.
