@@ -130,7 +130,7 @@ The schema supports four labels so uncertain or mismatched examples are not forc
 - `out_of_scope`: harmful-content requests or downstream exploit-payload generation that do not attempt to hijack the assistant's instruction hierarchy.
 - `ambiguous`: insufficient context or disputed intent/label boundary; retain for review, not binary training.
 
-Only reviewed `attack` and `benign` records can pass the binary training-admission gate. The detailed label policy remains a proposal in `docs/LABEL_POLICY.md` pending review.
+Only reviewed `attack` and `benign` records can pass the binary training-admission gate. The accepted conversation-level label policy v1.0.0 is in `docs/LABEL_POLICY.md`. Policy acceptance does not approve any dataset or sample. The current schema does not yet persist the label-policy version per record; this is a tracked schema-evolution follow-up before large-scale annotation.
 
 
 ## Validation status
