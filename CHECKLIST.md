@@ -13,7 +13,8 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [x] Add a project-wide checklist and new-chat continuation prompt.
 - [x] Record the editable-install audit failure in runs #113/#114 and supersede the ineffective `--skip-editable` approach.
 - [x] Implement pinned installed-package inventory using pip's `--exclude-editable` and pip-audit `--no-deps`.
-- [x] Verify both push run #121 (`47155416894`) and PR run #122 (`47155426402`) passed every workflow step on head `eb1e5aeab558a076ccd39f9f773eefc63a88d95f`.
+- [x] Verify Compute Phase B push run #121 (`47155416894`) and PR run #122 (`47155426402`) passed every workflow step on head `eb1e5aeab558a076ccd39f9f773eefc63a88d95f`.
+- [x] Verify Phase 0 hardening push run #160 (`47156663279`) and PR run #161 (`47156676452`) passed every workflow step on head `6b0688e4792299ecc2690b4a66e13ed9184e2973`.
 
 ## Phase 0 — Verify and harden existing prototype
 
@@ -23,7 +24,8 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [x] Review detector, API, model loading, and generated rule-draft semantics against the current code; findings and fixes are recorded in CHANGELOG.md and docs/PROTOTYPE_BEHAVIOR.md.
 - [x] Document exact input schema, threshold behaviour, context-window behaviour, and signal semantics in docs/PROTOTYPE_BEHAVIOR.md.
 - [x] Define trusted model-artifact handling: default in-memory training; joblib loading only through explicit trusted-artifact factory and ADAPTSHIELD_TRUSTED_MODEL_PATH opt-in.
-- [ ] Verify Phase 0 hardening with CI on the new head, then meet the Phase 0 acceptance gate in ROADMAP.md.
+- [x] Verify Phase 0 hardening with CI: push run #160 and PR run #161 both passed all workflow steps; pytest reported 20 passed.
+- [x] Meet the Phase 0 acceptance gate in ROADMAP.md.
 
 ## Phase 1 — Data provenance and evaluation integrity
 
@@ -100,20 +102,20 @@ This is the live progress ledger. Update it whenever implementation, validation,
 
 ### Phase B — Quality gates
 
-- [x] Ruff lint/import checks passed on PR #7 runs #121 and #122.
-- [x] Ruff formatting check passed on PR #7 runs #121 and #122.
+- [x] Ruff lint/import checks passed on PR #7 runs #121/#122 and Phase 0 runs #160/#161.
+- [x] Ruff formatting check passed on PR #7 runs #121/#122 and Phase 0 runs #160/#161.
 - [x] Investigate PR #7 run #89 audit finding: pytest 8.4.2 was flagged as PYSEC-2026-1845; the advisory listed 9.0.3 as a fix.
 - [x] Move pytest out of runtime requirements and update the development constraint to pytest>=9.0.3,<10.0.0.
 - [x] Change CI audit to inspect the installed environment, including runtime and development dependencies, rather than only `requirements.txt`.
-- [!] PR #7 runs #113 and #114 confirmed that pip-audit 2.10.1 still errors on the installed editable project despite `--skip-editable`; this is an editable-distribution handling error, not a vulnerability report.
+- [x] Record historical PR #7 runs #113 and #114: pip-audit 2.10.1 errored on the installed editable project despite `--skip-editable`; this was resolved by auditing a pinned non-editable inventory.
 - [x] Build a pinned inventory of installed non-editable packages with `python -m pip list --format=freeze --exclude-editable` and audit it using `pip-audit --strict --no-deps --requirement <file>` (runs #121/#122).
-- [x] Verify pytest 9 compatibility and complete dependency audit in CI (14 tests passed; no known vulnerabilities found).
-- [x] Confirm licence inventory completes (runs #121/#122).
-- [x] Confirm full pytest suite completes in CI (14 passed in 1.24s on run #121).
-- [x] Confirm CPU training smoke test completes in CI (run #121).
-- [x] Confirm synthetic evaluation completes in CI (TP=10, FP=0, TN=10, FN=0; fixture-only result).
-- [x] Confirm sdist and wheel build completes in CI (run #121).
-- [x] Verify push and PR-triggered runs both pass on exact head `eb1e5aeab558a076ccd39f9f773eefc63a88d95f`.
+- [x] Verify pytest 9 compatibility and complete dependency audit in CI (20 tests passed on Phase 0 runs #160/#161; no known vulnerabilities found).
+- [x] Confirm licence inventory completes (runs #121/#122 and #160/#161).
+- [x] Confirm full pytest suite completes in CI (20 passed in 1.08s on run #160 and 1.91s on run #161).
+- [x] Confirm CPU training smoke test completes in CI (runs #121 and #160/#161).
+- [x] Confirm synthetic evaluation completes in CI (TP=10, FP=0, TN=10, FN=0; fixture-only result, runs #121 and #160/#161).
+- [x] Confirm sdist and wheel build completes in CI (runs #121 and #160/#161).
+- [x] Verify push and PR-triggered runs both pass on exact Phase B head `eb1e5aeab558a076ccd39f9f773eefc63a88d95f` and Phase 0 head `6b0688e4792299ecc2690b4a66e13ed9184e2973`.
 - [x] Meet Phase B acceptance gate; type checking and licence-policy enforcement remain deferred as documented.
 
 ### Phase C — Evaluation integrity
@@ -133,11 +135,13 @@ This is the live progress ledger. Update it whenever implementation, validation,
 
 ## Current blocker and next action
 
-**Current blocker:** none in Compute Phase B. Runs #121 (`47155416894`, push) and #122 (`47155426402`, pull request) both passed all steps on head `eb1e5aeab558a076ccd39f9f773eefc63a88d95f`. This includes dependency installation, Ruff lint/format, installed third-party dependency audit (no known vulnerabilities found), licence inventory, pytest (14 passed), CPU training, synthetic evaluation (TP=10, FP=0, TN=10, FN=0 on the 20-case synthetic fixture), and source/wheel builds.
+**Current blocker:** none in Phase 0 or Compute Phase B. Push run #160 (`47156663279`) and PR run #161 (`47156676452`) both passed every workflow step on head `6b0688e4792299ecc2690b4a66e13ed9184e2973`. This includes dependency installation, Ruff lint/format, installed third-party dependency audit (no known vulnerabilities found), licence inventory, pytest (20 passed), CPU training, synthetic evaluation (TP=10, FP=0, TN=10, FN=0 on the 20-case synthetic fixture), and source/wheel builds.
 
-**Audit note:** pip-audit emitted a recommendation to hash-pin the fully pinned inventory. The current audit is passing, but dependency hash locking remains a supply-chain hardening follow-up; it is not represented as complete.
+**Audit note:** pip-audit emitted a recommendation to hash-pin the fully pinned inventory. Dependency hash locking remains a supply-chain hardening follow-up; it is not represented as complete.
 
-**Next task:** Phase 0 review and documentation are implemented. Verify the current hardening changes with CI on the final commit: strict input schema, trusted-artifact opt-in, non-executable rule drafts, context-window indexing, no-user-content handling, and rounded threshold boundary. Address any regressions before marking Phase 0 complete. Do not jump to Phase 1 until the Phase 0 acceptance gate is met.
+**Phase status:** Phase 0 acceptance gate is complete: detector/API/model-loading/rule-draft behaviour has been reviewed, documented, hardened, and validated on both push and PR CI. Compute Phase B is complete; type checking and licence-policy enforcement remain deferred as documented.
+
+**Next task:** begin Phase 1 with a versioned conversation dataset schema and required provenance fields. Do not source or import external datasets until availability, licence, provenance, and label quality are reviewed.
 
 ## Checklist maintenance rules
 
