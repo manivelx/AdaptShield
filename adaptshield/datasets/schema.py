@@ -79,6 +79,8 @@ class DatasetProvenance(BaseModel):
         if self.license_reviewed_at is not None and self.license_reviewed_at.tzinfo is None:
             raise ValueError("license_reviewed_at must include a timezone")
         if self.source_type == "public_dataset":
+            if not self.source_version:
+                raise ValueError("public datasets require an immutable source_version")
             if not self.source_uri or not self.license_id or not self.license_evidence_uri:
                 raise ValueError(
                     "public datasets require source_uri, license_id, and license_evidence_uri"
