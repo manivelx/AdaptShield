@@ -8,7 +8,9 @@ from adaptshield.services.detector import train_local_model
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Train AdaptShield's local threat detector (offline).")
+    parser = argparse.ArgumentParser(
+        description="Train AdaptShield's local threat detector (offline)."
+    )
     parser.add_argument("--data", type=Path, help="Optional JSONL training dataset.")
     parser.add_argument("--output", type=Path, help="Where to save the local model artifact.")
     args = parser.parse_args()
