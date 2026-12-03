@@ -162,4 +162,13 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Added focused split/lineage/hash tests in `tests/test_dataset_splits.py`.
 - Added deterministic group-level stratification with approximate test/validation fractions, optional cross-source reservation by root source, and persisted split parameters in the manifest. Groups with conflicting labels or insufficient per-class group counts fail closed.
 - No actual dataset split manifest or frozen test set has been created; candidate datasets remain on hold.
-- Fresh CI validation is pending.
+- Push run #343 (`47164735050`) and PR run #344 (`47164742204`) passed all steps on exact head `28449d8f9a45a1df0cd09fa9970d6c5146d7a1fb`; 55 tests passed in both. Dependency audit found no known vulnerabilities, training/evaluation, licence inventory, and package builds passed.
+
+
+## 2026-12-03 — Group split manifest and builder CI validation
+
+- Push run #343 and PR run #344 passed every workflow step on exact head `28449d8f9a45a1df0cd09fa9970d6c5146d7a1fb`.
+- Pytest: 55 passed (push 1.86s; PR 1.93s).
+- Ruff lint/format, dependency audit (no known vulnerabilities), licence inventory, CPU training, synthetic evaluation, and sdist/wheel builds passed.
+- Synthetic fixture remained TP=10, FP=0, TN=10, FN=0 on 20 cases only.
+- Group-level split assignments and deterministic stratification are now implemented and tested. No actual split manifest/frozen test set exists because no external dataset has passed rights/provenance/label review.
