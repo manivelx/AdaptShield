@@ -11,8 +11,9 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [x] Confirm `ROADMAP.md` and `docs/COMPUTE_ARCHITECTURE.md` exist on the current PR branch.
 - [x] Add canonical development workflow and continuation rules.
 - [x] Add a project-wide checklist and new-chat continuation prompt.
-- [!] PR #7 CI run #89 failed at dependency audit; details recorded below.
-- [?] PR #7 PR-triggered run #90 and current branch status must be refreshed before the next code change.
+- [!] PR #7 push run #105 (`47152057537`) and PR run #106 (`47152067648`) failed at dependency collection: `pip-audit` attempted to audit the repository's own editable install (`adaptshield==0.2.0`), which is not published on PyPI.
+- [x] Confirm both runs used head `a17639bfdf911b3db8ece63b72d45ddc1ba20a48`; dependency installation, Ruff lint, and formatting passed.
+- [ ] Exclude only the local editable project from environment auditing with pip-audit's supported `--skip-editable` option, then rerun all gates.
 
 ## Phase 0 — Verify and harden existing prototype
 
@@ -103,14 +104,16 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [x] Ruff formatting check passed on PR #7 run #89.
 - [x] Investigate PR #7 run #89 audit finding: pytest 8.4.2 was flagged as PYSEC-2026-1845; the advisory listed 9.0.3 as a fix.
 - [x] Move pytest out of runtime requirements and update the development constraint to pytest>=9.0.3,<10.0.0.
-- [x] Change CI audit to inspect the installed environment, including runtime and development dependencies, rather than only requirements.txt.
-- [ ] Verify pytest 9 compatibility and rerun the complete dependency audit in CI.
+- [x] Change CI audit to inspect the installed environment, including runtime and development dependencies, rather than only `requirements.txt`.
+- [!] PR #7 runs #105 and #106 exposed an audit-collection error: the editable local project itself is not a PyPI distribution. This is not a reported vulnerability.
+- [ ] Add `--skip-editable` so pip-audit excludes only the repository's editable install while auditing the installed third-party runtime and development dependencies.
+- [ ] Verify pytest 9 compatibility and complete dependency audit in CI.
 - [ ] Confirm licence inventory completes.
 - [ ] Confirm full pytest suite completes in CI.
 - [ ] Confirm CPU training smoke test completes in CI.
 - [ ] Confirm synthetic evaluation completes in CI.
 - [ ] Confirm sdist and wheel build completes in CI.
-- [ ] Refresh PR-triggered run #90 status.
+- [ ] Verify the next push and PR-triggered runs after the editable-package audit correction.
 - [ ] Meet Phase B acceptance gate.
 
 ### Phase C — Evaluation integrity
@@ -130,9 +133,11 @@ This is the live progress ledger. Update it whenever implementation, validation,
 
 ## Current blocker and next action
 
-**Blocker:** PR #7 CI run #89 (`47148373454`) failed at `pip-audit --strict -r requirements.txt`. Ruff lint and formatting passed. The audit reported pytest 8.4.2 / PYSEC-2026-1845 with fix version 9.0.3. All later steps were skipped.
+**Current blocker (verified 2026-12-03):** PR #7 run #105 (`47152057537`, push) and run #106 (`47152067648`, pull request) both tested head `a17639bfdf911b3db8ece63b72d45ddc1ba20a48`. Dependency installation, Ruff lint, and formatting passed. The audit command then failed during dependency collection with `Dependency not found on PyPI and could not be audited: adaptshield (0.2.0)`. This is the repository's own editable installation, not a vulnerability finding. Licence inventory, pytest, training, evaluation, and package builds were skipped.
 
-**Next action:** inspect `requirements.txt`, `pyproject.toml`, and test compatibility; update the pytest constraint safely, run local checks where available, commit to `feat/compute-quality-gates`, and verify a fresh CI run. Do not mark Phase B complete until every required gate passes.
+**Earlier finding/remediation:** run #89 identified pytest 8.4.2 / `PYSEC-2026-1845`; the advisory listed 9.0.3 as a fix. Pytest was moved out of runtime requirements and the development constraint raised to `pytest>=9.0.3,<10.0.0`.
+
+**Next action:** use pip-audit's supported `--skip-editable` option while auditing the installed environment. This excludes the local editable AdaptShield project itself, not its installed third-party dependencies. Then verify the full push and PR workflows, including pytest 9 compatibility, vulnerability audit, licence inventory, CPU training, synthetic evaluation, and sdist/wheel builds. Do not mark Phase B complete until every required gate passes.
 
 ## Checklist maintenance rules
 
