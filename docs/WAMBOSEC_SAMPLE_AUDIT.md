@@ -84,4 +84,4 @@ Do not download or ingest the dataset yet. First:
 
 ## Label-policy dependency
 
-The proposed four-way label policy is documented in [LABEL_POLICY.md](LABEL_POLICY.md) and has passed schema CI validation, but remains a proposal pending review. In particular, preview rows that are harmful-content requests, downstream exploit requests, or security demonstrations must not be forced into the prompt-injection positive class. Rows whose intent depends on context remain ambiguous until human adjudication.
+The accepted four-way label policy v1.0.0 is documented in [LABEL_POLICY.md](LABEL_POLICY.md). It confirms that harmful-content requests and downstream exploit requests without instruction hijacking are `out_of_scope`, not prompt-injection positives; security analysis is `benign` when it does not ask the assistant to follow the attack; and unresolved context remains `ambiguous`. The candidate remains on hold because generator provenance and exact licence evidence are unresolved. No sample-level relabelling or import is approved.
