@@ -195,3 +195,12 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Clarified that quoted payloads used for analysis and legitimate security explanation are benign; harmful downstream requests without instruction hijacking are out of scope; unresolved context is ambiguous.
 - Updated Wambosec and jcanode audit notes to apply the accepted policy without approving either source for ingestion.
 - Tracked explicit label-policy-version lineage as a schema follow-up before large-scale annotation.
+
+
+## 2026-12-03 — Dataset schema v1.1.0 policy-version lineage
+
+- Added `review.label_policy_version` to dataset records.
+- Completed label reviews (approved or rejected) now require a semantic policy version; pending reviews may omit it.
+- Bumped `DATASET_SCHEMA_VERSION` and split manifest schema binding to `1.1.0`.
+- Updated schema/split fixtures and added tests for missing and malformed policy versions.
+- Fresh push and PR CI validation is pending. No external records have been migrated or imported.
