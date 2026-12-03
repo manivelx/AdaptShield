@@ -29,9 +29,10 @@ This is the live progress ledger. Update it whenever implementation, validation,
 
 ## Phase 1 — Data provenance and evaluation integrity
 
-- [x] Define versioned dataset schema v1.0.0 with source/licence provenance, privacy/label review, stable sample/group IDs, and mutation lineage (`adaptshield/datasets/schema.py`, `docs/DATASET_SCHEMA.md`). Push run #189 and PR run #190 passed all gates with 30 tests on schema-validation head `af88f412cb5483fac74640d4d989e7433c889fd8`. The legacy training/evaluation fixtures are not yet migrated.
+- [?] Extend dataset schema v1.0.0 with required generation provenance, immutable public-source revisions, and stable public source-record IDs. The earlier schema baseline passed push #189/PR #190 (30 tests) on `af88f412cb5483fac74640d4d989e7433c889fd8`; the new stricter version and added tests require fresh CI. Legacy fixtures are not migrated.
 - [x] Complete preliminary public-source desk research; candidate matrix and blockers are recorded in `docs/DATASET_RESEARCH.md`.
-- [ ] Complete sample-level label, provenance, and licence review for candidate datasets. No external dataset is approved or imported.
+- [x] Complete a preview-level Wambosec label/provenance audit; findings and hold decision are in `docs/WAMBOSEC_SAMPLE_AUDIT.md`.
+- [ ] Complete a pinned, stratified Wambosec sample-level label, duplicate, split-leakage, and rights audit. No external dataset is approved or imported.
 - [ ] Manually inspect representative samples from each source.
 - [ ] Add and review hard negatives.
 - [ ] Implement group-aware splits and seed/mutation lineage.
@@ -142,7 +143,7 @@ This is the live progress ledger. Update it whenever implementation, validation,
 
 **Phase status:** Phase 0 acceptance gate is complete: detector/API/model-loading/rule-draft behaviour has been reviewed, documented, hardened, and validated on both push and PR CI. Compute Phase B is complete; type checking and licence-policy enforcement remain deferred as documented.
 
-**Next task:** conduct a stratified sample-level audit of the Wambosec candidate (pin its exact revision; review positive/negative categories, duplicates, label boundaries, and train/test leakage). Then review jcanode's per-source licence and raw split schema. No external data may be imported or used for training until all rights, privacy, label, and lineage gates pass.
+**Next task:** first validate the latest schema extension with push and PR CI. Then conduct the full pinned Wambosec sample audit (revision `071ee17`) and review jcanode's per-source licence/raw split schema. Wambosec remains on hold because its card does not disclose the generator/model/prompt/seed details required by the training-admission gate. No external data may be imported or used for training until all rights, privacy, label, generation, and lineage gates pass.
 
 ## Checklist maintenance rules
 
