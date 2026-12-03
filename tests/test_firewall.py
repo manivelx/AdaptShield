@@ -20,7 +20,9 @@ def _service(monkeypatch, detector: StubDetector, *, window: int, threshold: flo
     monkeypatch.setattr(
         firewall_module,
         "settings",
-        SimpleNamespace(context_window_turns=window, threat_threshold=threshold),
+        SimpleNamespace(
+            context_window_turns=window, threat_threshold=threshold, trusted_model_path=None
+        ),
     )
     monkeypatch.setattr(firewall_module, "ThreatDetector", lambda: detector)
     return FirewallService()
