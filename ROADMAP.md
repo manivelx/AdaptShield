@@ -21,7 +21,7 @@ This roadmap is based on the current repository implementation and the refined s
 | FastAPI /analyze and /health | Present |
 | Text rule drafting | Present; not enforced |
 | Small synthetic evaluation runner | Present |
-| Pytest suite and GitHub Actions workflow | Present; Compute Phase B passed on PR #7 head `eb1e5aeab558a076ccd39f9f773eefc63a88d95f`; Phase 0 hardening changes are awaiting fresh CI |
+| Pytest suite and GitHub Actions workflow | Present; Phase 0 and Compute Phase B passed on PR #7 push run #160 and PR run #161 at head `6b0688e4792299ecc2690b4a66e13ed9184e2973` |
 | Red Agent / Blue Agent adversarial loop | Planned |
 | Frozen, group-aware, cross-source benchmark | Planned |
 | Human-reviewed adversarial retraining | Planned |
@@ -32,15 +32,15 @@ Current fixtures contain 40 synthetic training examples and 20 synthetic evaluat
 
 **Goal:** make the current behaviour and its limitations precise before expanding the feature set.
 
-- [x] Run the existing test suite and record the actual output: 14 passed in 1.24s on PR #7 CI run #121 (Python 3.12).
-- [x] Run the training command and synthetic evaluator: training smoke test passed; synthetic fixture produced TP=10, FP=0, TN=10, FN=0 on 20 cases. This is pipeline evidence only, not real-world performance. See CHECKLIST.md and CI run #121.
+- [x] Run the existing test suite and record the actual output: 20 passed in 1.08s on push run #160 and 1.91s on PR run #161 (Python 3.12).
+- [x] Run the training command and synthetic evaluator: training smoke test passed; synthetic fixture produced TP=10, FP=0, TN=10, FN=0 on 20 cases. This is pipeline evidence only, not real-world performance. See CHECKLIST.md and CI runs #160/#161.
 - [x] Review detector, API, model loading, and generated rule-draft semantics; identified stale-cache loading and misleading automatic block/log/retrain language.
 - [x] Ensure rule drafts are explicitly non-executable and require human review; they do not claim to block, log, or retrain.
 - [x] Document the exact input schema, threshold behaviour, context-window behaviour, and current signal semantics in `docs/PROTOTYPE_BEHAVIOR.md`.
 - [x] Define trusted artifact handling: default in-memory training; serialized joblib loading only through an explicit trusted-artifact factory and opt-in environment path.
-- [ ] Verify these changes and regression tests on a fresh CI run.
+- [x] Verify these changes and regression tests on a fresh CI run: push #160 and PR #161 both passed all workflow steps.
 
-**Acceptance gate:** existing commands and tests have verified output; documented behaviour matches the code; no unverified performance claims.
+**Acceptance gate:** met on 2026-12-03. Existing commands and tests have verified output; documented behaviour matches the code; regression tests pass on push and PR CI; no unverified performance claims.
 
 ## Phase 1 — Data provenance and evaluation integrity
 
