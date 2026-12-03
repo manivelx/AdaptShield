@@ -48,12 +48,12 @@ This snapshot must be revalidated before action:
 
 - Active branch: `feat/compute-quality-gates`.
 - PR #7 is draft, open, unmerged, and targets `feat/github-compute-architecture`.
-- Last verified PR #7 head before the audit correction: `a17639bfdf911b3db8ece63b72d45ddc1ba20a48`.
+- Last verified PR #7 head before the next audit correction: `2ee7c2390421e115a6b76a5daf6243fa2a16658f`.
 - PR #6 is the parent compute-architecture PR; PR #5 is protected from incidental changes.
 - Earlier CI run #89 found pytest 8.4.2 / `PYSEC-2026-1845`; pytest was moved to the dev extra and constrained to `>=9.0.3,<10.0.0`.
-- Runs #105 (`47152057537`, push) and #106 (`47152067648`, PR) installed dependencies successfully and passed Ruff lint/formatting, but failed at `pip-audit --strict` because it tried to audit the repository's own editable install (`adaptshield==0.2.0`), which is not a published PyPI package. This is an audit collection error, not a vulnerability finding.
+- Runs #113 (`47153474020`, push) and #114 (`47153486493`, PR) passed dependency installation, Ruff lint, and formatting, but failed at `pip-audit --strict --skip-editable` with `distribution marked as editable`.
 - Licence inventory, pytest, CPU training, synthetic evaluation, and package build were skipped in those runs.
-- Immediate next task: use the supported `pip-audit --strict --skip-editable` invocation, then verify the full push and PR workflows. Do not suppress vulnerability findings or mark Phase B complete until all required gates pass.
+- Immediate next task: generate a fully pinned inventory using `python -m pip list --format=freeze --exclude-editable`, then audit it with `pip-audit --strict --no-deps --requirement <inventory>`. Verify both push and PR workflows before marking Phase B complete.
 
 ## Required end-of-session handoff
 
