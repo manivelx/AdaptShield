@@ -36,11 +36,15 @@ class DatasetProvenance(BaseModel):
     license_review_status: Literal[
         "pending", "approved", "rejected", "not_applicable"
     ] = "pending"
+    license_reviewed_by: str | None = Field(default=None, max_length=128)
+    license_reviewed_at: datetime | None = None
 
     @model_validator(mode="after")
     def validate_provenance(self) -> DatasetProvenance:
         if self.collected_at.tzinfo is None:
             raise ValueError("collected_at must include a timezone")
+        if self.license_reviewed_at is not None and self.license_reviewed_at.tzinfo is None:
+            raise ValueError("license_reviewed_at must include a timezone")
         if self.source_type == "public_dataset":
             if not self.source_uri or not self.license_id or not self.license_evidence_uri:
                 raise ValueError(
@@ -51,14 +55,20 @@ class DatasetProvenance(BaseModel):
         if self.license_review_status == "approved":
             if not self.license_id or not self.license_evidence_uri:
                 raise ValueError("approved license review requires license_id and evidence")
+        if self.license_review_status in {"approved", "rejected"} and (
+            not self.license_reviewed_by or self.license_reviewed_at is None
+        ):
+            raise ValueError("completed license review requires reviewer and timestamp")
         return self
 
 
 class DatasetLineage(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    seed_sample_id: str = Field(min_length=1, max_length=128)
-    parent_sample_id: str | None = Field(default=None, max_length=128)
+    seed_sample_id: str = Field(min_length=1, max_length=128, pattern=r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
+    parent_sample_id: str | None = Field(
+        default=None, max_length=128, pattern=r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    )
     mutation_family: str | None = Field(default=None, max_length=128)
     mutation_operator: str | None = Field(default=None, max_length=128)
     mutation_seed: int | None = None
@@ -92,9 +102,9 @@ class DatasetReview(BaseModel):
         if self.reviewed_at is not None and self.reviewed_at.tzinfo is None:
             raise ValueError("reviewed_at must include a timezone")
         if (
-            self.label_status == "approved" or self.privacy_status == "approved"
+            self.label_status != "pending" or self.privacy_status != "pending"
         ) and (not self.reviewed_by or self.reviewed_at is None):
-            raise ValueError("approved review status requires reviewer and timestamp")
+            raise ValueError("completed review status requires reviewer and timestamp")
         return self
 
 
@@ -104,8 +114,12 @@ class DatasetSample(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     schema_version: Literal["1.0.0"] = DATASET_SCHEMA_VERSION
-    sample_id: str = Field(min_length=1, max_length=128)
-    group_id: str = Field(min_length=1, max_length=128)
+    sample_id: str = Field(
+        min_length=1, max_length=128, pattern=r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    )
+    group_id: str = Field(
+        min_length=1, max_length=128, pattern=r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    )
     label: DatasetLabel
     category: str = Field(min_length=1, max_length=128)
     turns: list[DatasetTurn] = Field(min_length=1, max_length=1_000)
@@ -119,6 +133,11 @@ class DatasetSample(BaseModel):
             raise ValueError("group_id must equal seed_sample_id to prevent split leakage")
         if self.lineage.parent_sample_id is None and self.sample_id != self.lineage.seed_sample_id:
             raise ValueError("root sample sample_id must equal seed_sample_id")
+        if self.lineage.parent_sample_id is not None and (
+            self.sample_id == self.lineage.seed_sample_id
+            or self.sample_id == self.lineage.parent_sample_id
+        ):
+            raise ValueError("mutated sample must have a new ID distinct from seed and parent")
         return self
 
     @property
