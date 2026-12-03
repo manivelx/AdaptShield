@@ -207,7 +207,6 @@ def frozen_test_manifest_sha256(
     return hashlib.sha256(_canonical_json(payload)).hexdigest()
 
 
-
 def build_group_stratified_manifest(
     samples: list[DatasetSample],
     *,
