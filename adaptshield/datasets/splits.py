@@ -3,10 +3,12 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from datetime import datetime
+from collections import Counter
+from datetime import datetime, timezone
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+from sklearn.model_selection import StratifiedKFold
 
 from adaptshield.datasets.schema import DATASET_SCHEMA_VERSION, DatasetSample
 
@@ -24,7 +26,12 @@ class DatasetSplitManifest(BaseModel):
     dataset_id: str = Field(min_length=1, max_length=128)
     dataset_version: str = Field(min_length=1, max_length=128)
     created_at: datetime
-    split_strategy: Literal["group_stratified", "manual", "cross_source_holdout"]
+    split_strategy: Literal[
+        "group_stratified",
+        "manual",
+        "cross_source_holdout",
+        "group_stratified_cross_source_holdout",
+    ]
     seed: int | None = None
     group_assignments: dict[str, DatasetSplit] = Field(min_length=1)
     notes: str | None = Field(default=None, max_length=1_000)
@@ -33,8 +40,13 @@ class DatasetSplitManifest(BaseModel):
     def validate_manifest(self) -> DatasetSplitManifest:
         if self.created_at.tzinfo is None:
             raise ValueError("created_at must include a timezone")
-        if self.split_strategy == "group_stratified" and self.seed is None:
-            raise ValueError("group_stratified manifests require a seed")
+        if self.split_strategy in {
+            "group_stratified",
+            "group_stratified_cross_source_holdout",
+        } and self.seed is None:
+            raise ValueError("group-stratified manifests require a seed")
+        if self.seed is not None and self.seed < 0:
+            raise ValueError("seed must be non-negative")
         invalid_ids = [
             group_id
             for group_id in self.group_assignments
@@ -79,6 +91,15 @@ def validate_dataset_split(
         if sample.sample_id in samples_by_id:
             raise ValueError(f"duplicate sample_id: {sample.sample_id}")
         samples_by_id[sample.sample_id] = sample
+
+    labels_by_group: dict[str, set[str]] = {}
+    for sample in samples:
+        labels_by_group.setdefault(sample.group_id, set()).add(sample.label)
+    conflicting_groups = sorted(
+        group_id for group_id, labels in labels_by_group.items() if len(labels) > 1
+    )
+    if conflicting_groups:
+        raise ValueError(f"conflicting labels within seed groups: {conflicting_groups}")
 
     dataset_groups = {sample.group_id for sample in samples}
     manifest_groups = set(manifest.group_assignments)
@@ -160,3 +181,126 @@ def frozen_test_manifest_sha256(
         "samples": frozen_samples,
     }
     return hashlib.sha256(_canonical_json(payload)).hexdigest()
+
+
+
+def build_group_stratified_manifest(
+    samples: list[DatasetSample],
+    *,
+    dataset_id: str,
+    dataset_version: str,
+    seed: int,
+    test_size: float = 0.2,
+    validation_size: float = 0.1,
+    cross_source_names: set[str] | None = None,
+    created_at: datetime | None = None,
+) -> DatasetSplitManifest:
+    """Build deterministic group-level train/validation/frozen-test assignments.
+
+    test_size and validation_size are approximate fractions of the non-cross-source
+    pool. Cross-source groups are reserved first using the root sample's source_name.
+    """
+    if not 0 < test_size < 1 or not 0 < validation_size < 1:
+        raise ValueError("test_size and validation_size must be between 0 and 1")
+    if test_size + validation_size >= 1:
+        raise ValueError("test_size plus validation_size must be less than 1")
+    if seed < 0:
+        raise ValueError("seed must be non-negative")
+    if not samples:
+        raise ValueError("dataset must contain at least one sample")
+
+    samples_by_id = {sample.sample_id: sample for sample in samples}
+    if len(samples_by_id) != len(samples):
+        raise ValueError("duplicate sample_id in dataset")
+    roots = {
+        sample.sample_id: sample
+        for sample in samples
+        if sample.lineage.parent_sample_id is None
+    }
+    group_roots: dict[str, DatasetSample] = {}
+    for sample in samples:
+        root = roots.get(sample.lineage.seed_sample_id)
+        if root is None:
+            raise ValueError(f"missing seed root for group {sample.group_id}")
+        group_roots[sample.group_id] = root
+
+    group_labels: dict[str, str] = {}
+    for sample in samples:
+        previous = group_labels.setdefault(sample.group_id, sample.label)
+        if previous != sample.label:
+            raise ValueError(f"conflicting labels within seed group {sample.group_id}")
+
+    all_source_names = {root.provenance.source_name for root in group_roots.values()}
+    selected_cross_sources = cross_source_names or set()
+    unknown_sources = selected_cross_sources - all_source_names
+    if unknown_sources:
+        raise ValueError(f"unknown cross-source names: {sorted(unknown_sources)}")
+
+    assignments: dict[str, DatasetSplit] = {}
+    for group_id, root in group_roots.items():
+        if root.provenance.source_name in selected_cross_sources:
+            assignments[group_id] = "cross_source"
+
+    remaining_groups = sorted(set(group_labels) - set(assignments))
+    if not remaining_groups:
+        raise ValueError("cross-source selection leaves no groups for train/validation/test")
+
+    remaining_labels = [group_labels[group_id] for group_id in remaining_groups]
+    class_counts = Counter(remaining_labels)
+    test_folds = round(1 / test_size)
+    validation_relative_size = validation_size / (1 - test_size)
+    validation_folds = round(1 / validation_relative_size)
+    if test_folds < 2 or validation_folds < 2:
+        raise ValueError("requested split sizes cannot produce at least two stratified folds")
+    if min(class_counts.values()) < test_folds:
+        raise ValueError("not enough groups per label for the requested frozen-test fraction")
+
+    test_splitter = StratifiedKFold(n_splits=test_folds, shuffle=True, random_state=seed)
+    group_indices = list(range(len(remaining_groups)))
+    train_validation_indices, frozen_test_indices = next(
+        test_splitter.split(group_indices, remaining_labels)
+    )
+    train_validation_groups = [remaining_groups[index] for index in train_validation_indices]
+    frozen_test_groups = [remaining_groups[index] for index in frozen_test_indices]
+
+    train_validation_labels = [group_labels[group_id] for group_id in train_validation_groups]
+    validation_counts = Counter(train_validation_labels)
+    if min(validation_counts.values()) < validation_folds:
+        raise ValueError("not enough remaining groups per label for the requested validation fraction")
+
+    validation_splitter = StratifiedKFold(
+        n_splits=validation_folds,
+        shuffle=True,
+        random_state=seed + 1,
+    )
+    train_indices, validation_indices = next(
+        validation_splitter.split(
+            list(range(len(train_validation_groups))),
+            train_validation_labels,
+        )
+    )
+    train_groups = [train_validation_groups[index] for index in train_indices]
+    validation_groups = [
+        train_validation_groups[index] for index in validation_indices
+    ]
+
+    assignments.update({group_id: "train" for group_id in train_groups})
+    assignments.update({group_id: "validation" for group_id in validation_groups})
+    assignments.update({group_id: "frozen_test" for group_id in frozen_test_groups})
+
+    manifest = DatasetSplitManifest.model_validate(
+        {
+            "dataset_id": dataset_id,
+            "dataset_version": dataset_version,
+            "created_at": (created_at or datetime.now(timezone.utc)).isoformat(),
+            "split_strategy": (
+                "group_stratified_cross_source_holdout"
+                if selected_cross_sources
+                else "group_stratified"
+            ),
+            "seed": seed,
+            "group_assignments": assignments,
+        }
+    )
+    validate_dataset_split(samples, manifest)
+    return manifest
