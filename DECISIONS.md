@@ -150,3 +150,13 @@ Record material decisions that affect architecture, security, data, evaluation, 
 - **Alternatives considered:** Store only a repository URL (not immutable); invent IDs (unacceptable); use a pinned revision plus native or explicitly derived split/row locator.
 - **Consequences:** A derived source-record ID must identify its split and row within the pinned revision. Public datasets without these fields cannot validate.
 - **Evidence:** `adaptshield/datasets/schema.py` and public-source validation tests.
+
+## D-016 — Four-way labels and explicit per-turn trust boundaries
+
+- **Status:** Proposed
+- **Date:** 2026-12-03
+- **Decision:** Support `attack`, `benign`, `out_of_scope`, and `ambiguous` labels, plus explicit per-turn trust-boundary metadata. Only reviewed attack/benign records can enter the current binary detector's training pool.
+- **Context:** Candidate data mixes instruction hijacking with jailbreaks, harmful-content requests, downstream exploit payloads, and benign security analysis. A binary-only schema would force ambiguous/out-of-scope records into the wrong class. Indirect injection also requires preserving the source trust boundary separately from the asserted role.
+- **Alternatives considered:** Keep only attack/benign (forces noisy labels); treat every unsafe request as an attack (changes the research target); preserve out-of-scope/ambiguous classes and explicit trust boundaries.
+- **Consequences:** The schema supports broader research while excluding ambiguous/out-of-scope/unknown-trust records from current binary training. The label policy remains proposed and requires review before annotation/migration.
+- **Evidence:** `adaptshield/datasets/schema.py`, `tests/test_dataset_schema.py`, and `docs/LABEL_POLICY.md`.
