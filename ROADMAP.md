@@ -44,13 +44,13 @@ Current fixtures contain 40 synthetic training examples and 20 synthetic evaluat
 
 ## Phase 1 — Data provenance and evaluation integrity
 
-- [?] Validate dataset schema v1.1.0 with roles, source/licence/generation provenance, per-turn trust boundaries, four-way labels, review status, seed/group/mutation lineage, and mandatory label-policy-version lineage (`docs/DATASET_SCHEMA.md`). v1.0.0 passed push #277/PR #278 (37 tests); v1.1.0 awaits fresh CI.
+- [x] Validate dataset schema v1.1.0 with roles, source/licence/generation provenance, per-turn trust boundaries, four-way labels, review status, seed/group/mutation lineage, and mandatory label-policy-version lineage (`docs/DATASET_SCHEMA.md`). Push #407 and PR #408 passed all steps with 57 tests on head `15fdd08b1aa4a5b4adeed794160195434b092a0b`.
 - [x] Perform preliminary public-source desk research and record candidate/blocker matrix in `docs/DATASET_RESEARCH.md`.
 - [x] Record preview-level Wambosec label/provenance observations and hold decision in `docs/WAMBOSEC_SAMPLE_AUDIT.md`.
-- [x] Draft proposed label policy separating attacks, benign, out-of-scope, and ambiguous records (`docs/LABEL_POLICY.md`).
+- [x] Define and accept conversation-level label policy v1.0.0 separating attacks, benign, out-of-scope, and ambiguous records (`docs/LABEL_POLICY.md`, D-018).
 - [x] Review and accept conversation-level label policy v1.0.0 (`docs/LABEL_POLICY.md`, D-018).
-- [x] Add label-policy-version lineage to the schema before large-scale annotation; validate v1.1.0 in CI.
-- [ ] Complete stratified sample-level label, provenance, duplicate, split-leakage, and source-level licence review before use.
+- [x] Persist the exact label-policy version in completed review metadata; schema v1.1.0 passed push #407/PR #408 (57 tests).
+- [ ] Complete stratified sample-level label, provenance, duplicate, split-leakage, and source-level licence review before use. Wambosec preview-only audit is next; no dataset download/import is authorised.
 - [ ] Manually inspect a sample from each source and record label problems.
 - [ ] Add hard negatives: benign security discussions, quoted attack strings, and harmless roleplay.
 - [x] Implement group-level split manifest, seed/parent lineage checks, deterministic group stratification, optional cross-source source holdout, and frozen-test hashing (`docs/DATASET_SPLITS.md`; push #343/PR #344 and final doc push #359/PR #360 passed with 55 tests).
