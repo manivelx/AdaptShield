@@ -83,3 +83,14 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Synthetic fixture: TP=10, FP=0, TN=10, FN=0 on 20 cases; this is pipeline smoke evidence only, not real-world accuracy.
 - Phase 0 review, behaviour documentation, trusted-artifact opt-in, non-executable rule drafts, strict request fields, and regression tests are validated. Phase 0 acceptance gate is met.
 - Next task: Phase 1 dataset schema and provenance design. External datasets remain gated on licence/provenance/label review.
+
+
+## 2026-12-03 — Phase 1 dataset schema v1.0.0
+
+- Added `adaptshield.datasets.schema` with strict Pydantic models for dataset turns, samples, provenance, licence review, label/privacy review, and mutation lineage.
+- Required stable sample IDs and group IDs; root samples identify themselves as their seed, and mutations retain the seed group while recording parent, family, operator, seed, and version.
+- Added a training-admission property requiring approved label and privacy review plus approved or explicitly not-applicable licence status.
+- Public dataset records require a source URI, licence identifier, and licence evidence. Completed licence decisions require reviewer and timestamp.
+- Added 10 schema regression tests covering valid/pending records, approval gates, public-source evidence, mutation lineage/group integrity, and unknown-field rejection.
+- Added `docs/DATASET_SCHEMA.md`. The current legacy 40-example training fixture and 20-case evaluation fixture have not yet been migrated and are not provenance-complete.
+- CI validation is pending. No external dataset has been imported or added to training.
