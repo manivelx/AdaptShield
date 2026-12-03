@@ -55,3 +55,14 @@ Record material decisions that affect architecture, security, data, evaluation, 
 - **Alternatives considered:**
 - **Consequences:**
 - **Evidence / approval:**
+
+
+## D-007 — Exclude the local editable project from installed dependency audit
+
+- **Status:** Accepted
+- **Date:** 2026-12-03
+- **Decision:** Run `pip-audit --strict --skip-editable` against the installed CI environment.
+- **Context:** CI installs AdaptShield with `pip install -e ".[dev]"`. The environment audit then attempted to look up the local editable distribution (`adaptshield==0.2.0`) on PyPI and failed because the project is not published there. This was a dependency-collection error, not a vulnerability finding.
+- **Alternatives considered:** Audit only `requirements.txt` (would omit development dependencies); publish the project solely to satisfy the audit (unnecessary); suppress the failure (would weaken the gate).
+- **Consequences:** pip-audit skips only the local editable project while continuing to audit installed third-party runtime and development dependencies. Vulnerability findings and strict dependency-collection failures remain fatal.
+- **Evidence:** pip-audit CLI documents `--skip-editable`; PR #7 runs #105 and #106 exposed the editable-install collection issue.
