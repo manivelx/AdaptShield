@@ -16,17 +16,13 @@ The current implementation is a small classical-ML prototype. Do not represent p
 - PR #6: draft, open, unmerged; targets its previously agreed base.
 - PR #5: protected from incidental changes; do not modify.
 - Default branch `main`: do not modify directly.
-- Latest verified branch head before this label-policy increment: `184844b18a90d8f9cb65b0869e3c47848b4a84cb`; push #359 and PR #360 passed all steps with 55 tests. Phase 0 and Compute Phase B are complete. Dataset schema v1.0.0 with provenance, per-turn trust boundaries, and four-way labels is validated. Group-level split validation, deterministic group stratification, optional cross-source holdout, and frozen-test hashing are implemented and CI-validated. Label policy v1.0.0 is now accepted (D-018); Wambosec and jcanode remain on hold. No external dataset is approved or imported.
+- Latest verified pre-schema-v1.1.0 branch head: `1d4c076c14c8671159046d2ec1a7f53cc413b488`; the prior docs head passed push #359/PR #360 with 55 tests. Phase 0 and Compute Phase B are complete. Dataset schema v1.0.0, group-level split validation, deterministic group stratification, optional cross-source holdout, and frozen-test hashing passed CI. Label policy v1.0.0 is accepted (D-018). Schema v1.1.0 adds label-policy-version lineage (D-019) and awaits fresh CI. Wambosec and jcanode remain on hold; no external dataset is approved or imported.
 
 Re-check all of these facts against GitHub before acting. This section is a handoff snapshot, not a substitute for live inspection.
 
 ## Current Phase 1 follow-up
 
-The next implementation task is to add explicit label-policy-version lineage to the dataset review schema and tests before large-scale annotation. Then continue pinned public-source sample/rights audits without downloading or importing data until each candidate passes all admission gates. Actual split manifests remain uncreated until an approved dataset exists.
-
-## Current Phase 1 follow-up
-
-The next implementation task is to add explicit label-policy-version lineage to the dataset review schema and tests before large-scale annotation. Then continue pinned public-source sample/rights audits without downloading or importing data until each candidate passes all admission gates. Actual split manifests remain uncreated until an approved dataset exists.
+The next task is to validate schema v1.1.0 and label-policy-version tests in push and PR CI. After that, continue public-source sample/rights audits without downloading or importing data until each candidate passes all admission gates. Then continue pinned public-source sample/rights audits without downloading or importing data until each candidate passes all admission gates. Actual split manifests remain uncreated until an approved dataset exists.
 
 ## Phase sequence
 
