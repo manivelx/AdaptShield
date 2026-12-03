@@ -142,3 +142,13 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Training admission now rejects unknown trust boundaries and out-of-scope/ambiguous labels.
 - Added `docs/LABEL_POLICY.md` as a proposal. It distinguishes instruction hijacking/jailbreak from harmful-content and downstream exploit requests, and preserves security-analysis/quoted-payload hard negatives.
 - Added schema regression tests for non-binary labels and trust-boundary validation. Fresh CI is pending for this extension; no external data has been imported.
+
+
+## 2026-12-03 — Trust-boundary and four-way label schema validated
+
+- Push run #277 (`47161503763`) and PR run #278 (`47161517643`) passed every workflow step on exact head `71ede39cc2582dd6c98b40b7c5ae4382a980eda6`.
+- Pytest: 37 passed (push 1.94s; PR 1.61s).
+- Ruff lint/format, dependency audit (no known vulnerabilities), licence inventory, CPU training, synthetic evaluation, and sdist/wheel builds all passed.
+- Synthetic fixture remained TP=10, FP=0, TN=10, FN=0 on 20 cases; pipeline smoke evidence only.
+- Schema now records explicit per-turn trust boundaries and supports attack, benign, out-of-scope, and ambiguous labels. Only reviewed attack/benign samples with known trust boundaries can pass the binary training-admission gate.
+- `docs/LABEL_POLICY.md` remains proposed and requires review before annotation/migration. No external data has been downloaded or imported.
