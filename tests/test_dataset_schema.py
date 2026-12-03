@@ -242,7 +242,6 @@ def test_public_dataset_requires_immutable_revision_and_record_id() -> None:
         DatasetSample.model_validate(payload)
 
 
-
 @pytest.mark.parametrize("label", ["out_of_scope", "ambiguous"])
 def test_non_binary_reviewed_labels_are_not_training_eligible(label: str) -> None:
     payload = sample_payload()
