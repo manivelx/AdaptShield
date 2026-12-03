@@ -112,7 +112,7 @@ Record material decisions that affect architecture, security, data, evaluation, 
 
 - **Status:** Accepted
 - **Date:** 2026-12-03
-- **Decision:** Use dataset schema v1.0.0 with stable sample/group IDs, explicit source and licence provenance, privacy/label review status, and mutation lineage. Keep split assignments in separate group-aware manifests rather than inside individual sample records.
+- **Decision:** Use dataset schema v1.0.0 with stable sample/group IDs, explicit source and licence provenance, privacy/label review status, generation provenance, and mutation lineage. Public dataset records must pin immutable revisions and stable source-record IDs. Keep split assignments in separate group-aware manifests rather than inside individual sample records.
 - **Context:** The existing bundled training and synthetic evaluation JSONL fixtures contain only labels/expected outcomes and turns. They lack stable sample IDs, source/licence provenance, review metadata, and mutation lineage. This is insufficient for frozen, group-aware, cross-source evaluation.
 - **Alternatives considered:** Add ad hoc metadata fields to legacy records without validation (weak guarantees); place split labels in samples (couples data records to one split); use a strict versioned Pydantic schema and separate manifests.
 - **Consequences:** New dataset records are not training-eligible until label/privacy review and licence gates pass. Public datasets require source and licence evidence. Legacy fixtures remain explicitly unverified until migrated; no provenance or approval metadata may be fabricated.
@@ -128,3 +128,25 @@ Record material decisions that affect architecture, security, data, evaluation, 
 - **Alternatives considered:** Adopt a dataset based only on its Hub licence field (insufficient); merge several public corpora immediately (creates rights, duplicate, and label ambiguity); perform source-level review before use.
 - **Consequences:** Candidate lists remain research notes, not approvals. Each imported sample must have traceable source metadata and pass the schema's licence, privacy, and label gates. Upstream test splits remain excluded from training.
 - **Evidence:** `docs/DATASET_RESEARCH.md` and the source links recorded there.
+
+
+## D-014 — Generation provenance is required for generated-sample admission
+
+- **Status:** Accepted
+- **Date:** 2026-12-03
+- **Decision:** Record whether sample content is human-authored, template-generated, LLM-generated, mixed, or unknown. Template/LLM samples are not training-eligible without generator name/version, prompt-template ID/version, and generation seed.
+- **Context:** Candidate corpora may disclose that prompts are LLM-generated while omitting the model, prompt template, or seed. Treating such rows as reproducible would invent provenance.
+- **Alternatives considered:** Accept source-level “LLM-generated” labels alone (insufficient for replay/audit); allow unknown generation provenance into training (untraceable); require reproducible metadata or keep rows ineligible.
+- **Consequences:** LLM-generated public data with missing generator lineage remains on hold. Human-authored samples can pass this generation gate but still require label, privacy, and licence approval.
+- **Evidence:** `adaptshield/datasets/schema.py`, generation admission tests, and Wambosec sample audit.
+
+
+## D-015 — Pin public dataset revisions and row identity
+
+- **Status:** Accepted
+- **Date:** 2026-12-03
+- **Decision:** Public dataset samples must include immutable source revision, stable source record ID, source URI, licence identifier, and licence evidence URI.
+- **Context:** Mutable branch URLs and row positions without a pinned revision are not durable provenance.
+- **Alternatives considered:** Store only a repository URL (not immutable); invent IDs (unacceptable); use a pinned revision plus native or explicitly derived split/row locator.
+- **Consequences:** A derived source-record ID must identify its split and row within the pinned revision. Public datasets without these fields cannot validate.
+- **Evidence:** `adaptshield/datasets/schema.py` and public-source validation tests.
