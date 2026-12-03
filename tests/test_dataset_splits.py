@@ -57,7 +57,7 @@ def _sample(
         )
     return DatasetSample.model_validate(
         {
-            "schema_version": "1.0.0",
+            "schema_version": "1.1.0",
             "sample_id": sample_id,
             "group_id": group_id,
             "label": label,
