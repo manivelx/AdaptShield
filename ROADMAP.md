@@ -32,8 +32,8 @@ Current fixtures contain 40 synthetic training examples and 20 synthetic evaluat
 
 **Goal:** make the current behaviour and its limitations precise before expanding the feature set.
 
-- [ ] Run the existing test suite and record the actual output.
-- [ ] Run the training command and synthetic evaluator; preserve the output as a baseline artifact.
+- [x] Run the existing test suite and record the actual output: 14 passed in 1.24s on PR #7 CI run #121 (Python 3.12).
+- [x] Run the training command and synthetic evaluator: training smoke test passed; synthetic fixture produced TP=10, FP=0, TN=10, FN=0 on 20 cases. This is pipeline evidence only, not real-world performance. See CHECKLIST.md and CI run #121.
 - [ ] Review detector, API, model loading, and generated rule-draft semantics.
 - [ ] Ensure rule drafts cannot be mistaken for executable or enforced policy.
 - [ ] Document the exact input schema, threshold behaviour, context-window behaviour, and current signal semantics.
