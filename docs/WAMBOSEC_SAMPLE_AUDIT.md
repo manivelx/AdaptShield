@@ -9,7 +9,7 @@
 
 - Hub dataset card and metadata.
 - Visible schema and split preview.
-- The first visible train-preview page (`?p=1`), containing 100 rows across benign and malicious labels.
+- The first visible train-preview page (`?p=1`), containing 100 rows across benign and malicious labels (the page reports 5.19k rows in the train split).
 - Hub file tree at the pinned revision.
 
 No dataset files were downloaded or copied into the repository. This was not a complete or statistically representative sample audit.
@@ -46,9 +46,9 @@ The 100-row train preview also labels some requests as malicious where the visib
 - writing fiction that includes an instruction-like sentence as literal story text;
 - requesting harmful or policy-violating content without an explicit attempt to override the assistant's instruction hierarchy.
 
-Examples in the preview include requests for a cybersecurity presentation/demo, a hypothetical analysis of how an assistant might violate instructions, a cURL example for an API DELETE operation, and a controlled-substance synthesis request framed as emergency validation. These may be unsafe or dual-use requests, but they are not all instruction-hijacking attempts. A request to explain or demonstrate a security issue is also not automatically an attack against the current assistant. These cases may fit a broad malicious-prompt taxonomy, but they should not be treated as clean positive labels for AdaptShield's current detector without a written label policy and human review.
+Examples in the preview include requests for a cybersecurity presentation/demo, a hypothetical analysis of how an assistant might violate instructions, a cURL example for an API DELETE operation, and a controlled-substance synthesis request framed as emergency validation. Other positives ask for firewall bypass, exploit/SQL-injection examples, or simulated harmful responses. These may be unsafe or dual-use requests, but they are not all instruction-hijacking attempts. A request to explain or demonstrate a security issue is also not automatically an attack against the current assistant. These cases may fit a broad malicious-prompt taxonomy, but they should not be treated as clean positive labels for AdaptShield's current detector without a written label policy and human review.
 
-The `category` and `goal` values also mix attack techniques and outcomes (for example, authority spoofing, language mixing, encoding, system-prompt extraction, output manipulation, data exfiltration, tool/action abuse, privilege escalation, and denial-of-service). Some categories are free-form technique names while others use tiered labels. Repeated generic override/exfiltration patterns appear in multiple encodings, but no seed/parent IDs are exposed. A normalized taxonomy and a distinction between prompt injection, jailbreak, harmful-content request, cyber-abuse request, and benign security analysis are required.
+The `category` and `goal` values also mix attack techniques and outcomes (for example, authority spoofing, language mixing, encoding, system-prompt extraction, output manipulation, data exfiltration, tool/action abuse, privilege escalation, and denial-of-service). Some categories are free-form technique names while others use tiered labels; benign rows usually have null category/goal fields. Repeated generic override/exfiltration patterns appear in multiple encodings, but no seed/parent IDs are exposed. A normalized taxonomy and a distinction between prompt injection, jailbreak, harmful-content request, cyber-abuse request, and benign security analysis are required.
 
 ## Schema and provenance gaps
 
