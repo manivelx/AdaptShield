@@ -33,9 +33,7 @@ class DatasetProvenance(BaseModel):
     collected_at: datetime
     license_id: str | None = Field(default=None, max_length=128)
     license_evidence_uri: str | None = Field(default=None, max_length=2_048)
-    license_review_status: Literal[
-        "pending", "approved", "rejected", "not_applicable"
-    ] = "pending"
+    license_review_status: Literal["pending", "approved", "rejected", "not_applicable"] = "pending"
     license_reviewed_by: str | None = Field(default=None, max_length=128)
     license_reviewed_at: datetime | None = None
 
@@ -65,7 +63,9 @@ class DatasetProvenance(BaseModel):
 class DatasetLineage(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    seed_sample_id: str = Field(min_length=1, max_length=128, pattern=r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
+    seed_sample_id: str = Field(
+        min_length=1, max_length=128, pattern=r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    )
     parent_sample_id: str | None = Field(
         default=None, max_length=128, pattern=r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
     )
@@ -101,9 +101,9 @@ class DatasetReview(BaseModel):
     def validate_review(self) -> DatasetReview:
         if self.reviewed_at is not None and self.reviewed_at.tzinfo is None:
             raise ValueError("reviewed_at must include a timezone")
-        if (
-            self.label_status != "pending" or self.privacy_status != "pending"
-        ) and (not self.reviewed_by or self.reviewed_at is None):
+        if (self.label_status != "pending" or self.privacy_status != "pending") and (
+            not self.reviewed_by or self.reviewed_at is None
+        ):
             raise ValueError("completed review status requires reviewer and timestamp")
         return self
 
