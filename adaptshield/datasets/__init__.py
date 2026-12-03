@@ -9,6 +9,13 @@ from adaptshield.datasets.schema import (
     DatasetSample,
     DatasetTurn,
 )
+from adaptshield.datasets.splits import (
+    DatasetSplitManifest,
+    dataset_sample_sha256,
+    dataset_split_manifest_sha256,
+    frozen_test_manifest_sha256,
+    validate_dataset_split,
+)
 
 __all__ = [
     "DATASET_SCHEMA_VERSION",
@@ -18,4 +25,9 @@ __all__ = [
     "DatasetReview",
     "DatasetSample",
     "DatasetTurn",
+    "DatasetSplitManifest",
+    "dataset_sample_sha256",
+    "dataset_split_manifest_sha256",
+    "frozen_test_manifest_sha256",
+    "validate_dataset_split",
 ]
