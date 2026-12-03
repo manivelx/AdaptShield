@@ -27,4 +27,5 @@ def test_training_is_reproducible_and_artifacts_are_loadable(tmp_path: Path) -> 
     assert first_result["positive_examples"] == second_result["positive_examples"]
     assert first_result["negative_examples"] == second_result["negative_examples"]
     assert first_path.is_file() and second_path.is_file()
-    assert first_predictions == pytest.approx(second_predictions)
+    for first_row, second_row in zip(first_predictions, second_predictions, strict=True):
+        assert first_row == pytest.approx(second_row)
