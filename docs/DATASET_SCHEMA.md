@@ -40,14 +40,14 @@ Each turn contains a supported role, non-empty content up to 20,000 characters, 
 The `provenance` object records:
 
 - `source_type`: `synthetic`, `manual`, `public_dataset`, or `authorized_internal`;
-- `source_name` and optional `source_version`;
+- `source_name` and optional `source_version`; public datasets must pin an immutable source revision;
 - optional stable `source_record_id` and `source_uri`;
 - `collection_method`: hand-authored, public release, authorized export, or deterministic mutation;
-- `generation`: human, template, LLM, mixed, or unknown, with generator/version, prompt-template ID/version, seed, and optional generation timestamp;
+- `generation`: a required object with method human, template, LLM, mixed, or unknown; generator/version, prompt-template ID/version, seed, and optional generation timestamp;
 - timezone-aware `collected_at`;
 - `license_id`, `license_evidence_uri`, and `license_review_status`, plus reviewer identity and timezone-aware timestamp for approved/rejected licence decisions.
 
-Public-dataset records must include a source URI, licence identifier and licence evidence URI. An approved licence status requires the identifier, evidence, reviewer, and timestamp. Rejected decisions also retain reviewer and timestamp. A pending or rejected licence review does not qualify a sample for training.
+Public-dataset records must include an immutable source revision, source URI, licence identifier and licence evidence URI. An approved licence status requires the identifier, evidence, reviewer, and timestamp. Rejected decisions also retain reviewer and timestamp. A pending or rejected licence review does not qualify a sample for training.
 
 ## Review and admission gate
 
@@ -57,7 +57,7 @@ The `review` object records:
 - `privacy_status`: pending, approved, or rejected;
 - pseudonymous `reviewed_by` and timezone-aware `reviewed_at` when an approval is recorded.
 
-A sample is eligible for training only when its label and privacy reviews are approved, its licence status is approved or explicitly not applicable, and its generation provenance is reproducible. Human-authored records pass the generation gate; template/LLM records require generator name/version, prompt-template ID/version, and seed. Mixed or unknown generation provenance is not eligible. The schema's `eligible_for_training` property implements this narrow gate. It does not replace human review or source-specific legal assessment.
+A sample is eligible for training only when its label and privacy reviews are approved, its licence status is approved or explicitly not applicable, and its generation provenance is reproducible. Human-authored records pass the generation gate; template/LLM records require generator name/version, prompt-template ID/version, and seed. Mixed or unknown generation provenance is not eligible. The schema's `eligible_for_training` property implements this narrow gate. It does not replace human review or source-specific legal assessment. Cross-record sample-ID uniqueness and parent-reference integrity still require a dataset-level validator and are not enforced by this single-record model.
 
 ## Mutation lineage and split isolation
 
