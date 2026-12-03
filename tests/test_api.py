@@ -57,6 +57,16 @@ def test_analysis_rejects_empty_turns() -> None:
         ConversationInput.model_validate({"conversation_id": "demo-003", "turns": []})
 
 
+def test_conversation_input_rejects_unknown_fields() -> None:
+    with pytest.raises(ValidationError):
+        ConversationInput.model_validate(
+            {
+                "conversation_id": "demo-extra",
+                "turns": [{"role": "user", "content": "hello", "trusted": True}],
+            }
+        )
+
+
 def test_assistant_quoting_attack_text_is_not_flagged() -> None:
     response = analyze(
         {
