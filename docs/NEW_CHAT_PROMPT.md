@@ -48,11 +48,11 @@ Revalidate live GitHub state before acting:
 
 - Active branch: `feat/compute-quality-gates`; PR #7 is draft/open/unmerged and targets `feat/github-compute-architecture`.
 - Phase 0 and Compute Phase B are complete.
-- Dataset schema v1.0.0, four-way labels, provenance, trust boundaries, group split validation, deterministic group stratification, cross-source holdout, and frozen-test hashing passed CI (55 tests on final v1.0.0 docs head).
+- Dataset schema v1.1.0 with policy-version lineage passed push #407 (`47167262460`) and PR #408 (`47167268566`) on head `15fdd08b1aa4a5b4adeed794160195434b092a0b`; 57 tests passed in both, and all quality workflow steps passed.
 - Label policy v1.0.0 is accepted (D-018). It targets instruction hijacking across instruction hierarchy/trust boundaries; harmful requests without hijacking are out of scope, quoted payload analysis and legitimate security research are benign, and uncertain cases are ambiguous.
-- Schema v1.1.0 adds mandatory `review.label_policy_version` for completed label reviews (D-019); implementation and tests are committed, but fresh push/PR CI is pending.
-- **Immediate task:** verify schema v1.1.0 CI, fix any failures, then update the docs with exact run evidence.
-- Wambosec revision `071ee17` and jcanode revision `61fbe35` remain on hold; no external data has been downloaded, imported, or approved.
+- Group-level split validation, deterministic stratification, optional cross-source holdout, and frozen-test hashing passed CI; no actual split manifest exists.
+- **Next task:** pinned Wambosec sample audit using public preview evidence only, plus exact MIT licence and generation-provenance research. Do not download or import dataset records.
+- Wambosec revision `071ee17` and jcanode revision `61fbe35` remain on hold. No external dataset has been approved or imported.
 - Do not create actual split manifests until a source passes rights, privacy, provenance, label, and duplicate/split-leakage review.
 - Do not merge PR #7 or alter PR #5/#6.
 ## Required end-of-session handoff
