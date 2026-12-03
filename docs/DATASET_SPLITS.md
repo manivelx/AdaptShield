@@ -55,7 +55,8 @@ The frozen-test hash is independent of changes to training records, but changes 
 ## Current limitations and next work
 
 - No approved dataset is available yet; no actual train/validation/frozen-test/cross-source manifest is checked in.
-- The deterministic group-stratified assignment generator is implemented and tested on fixtures. It fails closed when there are too few groups per label or fewer than two label classes.
+- The deterministic group-stratified assignment generator is implemented. It records the test/validation fractions, seed, and optional cross-source source names in the manifest. Fold-based fractions are approximate.
+- It fails closed when a seed group has conflicting labels, there are too few groups per label, or fewer than two label classes.
 - Cross-source split policy and source-level grouping need to be decided after candidate datasets pass rights and label review.
 - Frozen-test manifests must be reviewed and locked before threshold tuning or model development uses their results.
 
