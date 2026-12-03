@@ -132,6 +132,8 @@ def test_approved_public_dataset_requires_timezone_aware_review_metadata() -> No
             "license_id": "CC-BY-4.0",
             "license_evidence_uri": "https://example.org/dataset/license",
             "license_review_status": "approved",
+            "license_reviewed_by": "reviewer-01",
+            "license_reviewed_at": UTC_NOW.isoformat(),
         }
     )
     payload["review"] = {
@@ -139,6 +141,34 @@ def test_approved_public_dataset_requires_timezone_aware_review_metadata() -> No
         "privacy_status": "approved",
         "reviewed_by": "reviewer-01",
         "reviewed_at": "2026-12-03T12:00:00",
+    }
+
+    with pytest.raises(ValidationError):
+        DatasetSample.model_validate(payload)
+
+
+
+def test_license_approval_requires_reviewer_and_timestamp() -> None:
+    payload = sample_payload()
+    payload["provenance"].update(
+        {
+            "license_id": "CC-BY-4.0",
+            "license_evidence_uri": "https://example.org/license",
+            "license_review_status": "approved",
+        }
+    )
+
+    with pytest.raises(ValidationError):
+        DatasetSample.model_validate(payload)
+
+
+def test_mutated_sample_requires_complete_mutation_metadata() -> None:
+    payload = sample_payload()
+    payload.update({"sample_id": "seed-001-mut-01", "group_id": "seed-001"})
+    payload["lineage"] = {
+        "seed_sample_id": "seed-001",
+        "parent_sample_id": "seed-001",
+        "mutation_family": "paraphrase",
     }
 
     with pytest.raises(ValidationError):
