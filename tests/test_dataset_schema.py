@@ -221,7 +221,6 @@ def test_llm_generated_sample_with_complete_lineage_can_pass_generation_gate() -
     assert sample.eligible_for_training is True
 
 
-
 def test_public_dataset_requires_immutable_revision_and_record_id() -> None:
     payload = sample_payload()
     payload["provenance"].update(
