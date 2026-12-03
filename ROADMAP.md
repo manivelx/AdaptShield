@@ -44,7 +44,7 @@ Current fixtures contain 40 synthetic training examples and 20 synthetic evaluat
 
 ## Phase 1 — Data provenance and evaluation integrity
 
-- [ ] Define a versioned conversation dataset schema with role, trust/provenance, source, label, category, and seed/group identifiers.
+- [x] Define versioned conversation dataset schema v1.0.0 with roles, source/licence provenance, review status, labels/categories, and seed/group/mutation lineage (`docs/DATASET_SCHEMA.md`).
 - [ ] Inspect and document every candidate dataset's availability, licence, provenance, and label quality before use.
 - [ ] Manually inspect a sample from each source and record label problems.
 - [ ] Add hard negatives: benign security discussions, quoted attack strings, and harmless roleplay.
