@@ -34,6 +34,7 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [x] Complete preliminary public-source desk research; candidate matrix and blockers are recorded in `docs/DATASET_RESEARCH.md`.
 - [x] Complete an extended Wambosec train-preview review of 300 consecutive rows and record concrete candidate label disagreements under policy v1.0.0 (`docs/WAMBOSEC_SAMPLE_AUDIT.md`). This is not random/stratified and does not estimate dataset-wide error rates; no data was downloaded.
 - [x] Prepare maintainer clarification questions for Wambosec and jcanode (`docs/DATASET_MAINTAINER_QUESTIONS.md`); no external message has been posted.
+- [x] Validate the extended Wambosec preview audit and maintainer-question documentation on push #431 (`47168667520`) and PR #432 (`47168673733`); both passed all workflow steps with 57 tests on head `0c2f1956f49f940338e1d57a5af152ed129581d7`.
 - [x] Review and accept conversation-level label policy v1.0.0 (`docs/LABEL_POLICY.md`, decision D-018). It distinguishes instruction hijacking from harmful/out-of-scope requests, security analysis, quoted payloads, and ambiguous cases.
 - [x] Complete preliminary jcanode source/licence review; mixed upstream terms, viewer schema error, and ToxiGen-source discrepancy are documented in `docs/JCANODE_REVIEW.md`.
 - [ ] Complete a reproducible stratified Wambosec sample-level label, duplicate, split-leakage, and rights audit across both labels/categories. Current 300-row preview is non-random, train-only, and insufficient. No external dataset is approved or imported.
