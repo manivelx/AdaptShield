@@ -164,17 +164,33 @@ def train_local_model(
 
 
 class ThreatDetector:
-    """Offline, locally trained multi-turn prompt-attack classifier."""
+    """Offline, locally trained multi-turn prompt-attack classifier.
 
-    def __init__(self, model_path: Path | None = None) -> None:
-        self.model_path = model_path or _DEFAULT_MODEL
-        if self.model_path.exists():
-            self._model = joblib.load(self.model_path)
-            log.info("Loaded local AdaptShield model from %s", self.model_path)
-        else:
-            texts, labels = load_training_examples()
-            self._model = _new_pipeline().fit(texts, labels)
-            log.info("Trained local AdaptShield model in memory from %d examples", len(texts))
+    The default constructor always trains in memory. Serialized joblib artifacts
+    are loaded only through the explicitly named trusted-artifact factory.
+    """
+
+    def __init__(self) -> None:
+        self.model_path: Path | None = None
+        texts, labels = load_training_examples()
+        self._model = _new_pipeline().fit(texts, labels)
+        log.info("Trained local AdaptShield model in memory from %d examples", len(texts))
+
+    @classmethod
+    def from_trusted_artifact(cls, model_path: Path) -> ThreatDetector:
+        """Load a joblib model only when the caller explicitly trusts its source.
+
+        joblib uses pickle-based deserialization and can execute code while loading.
+        Never pass an artifact supplied by an untrusted user or downloaded from an
+        unverified source.
+        """
+        if not model_path.is_file():
+            raise FileNotFoundError(f"Trusted model artifact does not exist: {model_path}")
+        detector = cls.__new__(cls)
+        detector.model_path = model_path
+        detector._model = joblib.load(model_path)
+        log.info("Loaded explicitly trusted AdaptShield model from %s", model_path)
+        return detector
 
     def analyze(self, turns: list[ConversationTurn]) -> DetectionResult:
         text = _conversation_text(turns)
