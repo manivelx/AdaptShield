@@ -93,5 +93,5 @@ Do not execute or enforce the draft. Any future rule engine requires a separate 
 - The synthetic evaluation fixture contains 20 synthetic cases (10 expected positive and 10 expected negative).
 - Training accuracy is measured on the same examples used to fit the model; it is not a generalization metric.
 - The synthetic evaluator constructs a fresh in-memory detector from the current bundled training data rather than reusing a potentially stale cache.
-- Current CI run #121 reported TP=10, FP=0, TN=10, FN=0 on the fixture. This is a pipeline smoke result only.
+- Phase 0 CI runs #160 and #161 reported TP=10, FP=0, TN=10, FN=0 on the fixture. This is a pipeline smoke result only.
 - No frozen benchmark, group-aware split, cross-source evaluation, hard-negative benchmark, or calibration study exists yet.
