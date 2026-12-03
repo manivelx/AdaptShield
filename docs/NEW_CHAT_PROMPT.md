@@ -48,15 +48,14 @@ This snapshot must be revalidated before action:
 
 - Active branch: `feat/compute-quality-gates`.
 - PR #7 is draft, open, unmerged, and targets `feat/github-compute-architecture`.
-- Latest verified PR #7 head: `6b0688e4792299ecc2690b4a66e13ed9184e2973`.
-- PR #6 is the parent compute-architecture PR; PR #5 is protected from incidental changes.
-- Compute Phase B and Phase 0 both passed on the exact head above: push run #160 (`47156663279`) and PR run #161 (`47156676452`) passed all workflow steps.
-- CI evidence: 20 pytest tests passed (push 1.08s; PR 1.91s), Ruff lint/format passed, pip-audit reported no known vulnerabilities, licence inventory completed, CPU training and synthetic evaluation passed, and sdist/wheel builds passed.
-- Synthetic evaluation was TP=10, FP=0, TN=10, FN=0 on 20 synthetic cases only; do not claim real-world accuracy.
-- Phase 0 acceptance gate is complete: strict request schemas, explicit trusted-model artifact opt-in, non-executable human-reviewed rule drafts, no-user-content threshold handling, rounded-score fallback consistency, context-window/index tests, and `docs/PROTOTYPE_BEHAVIOR.md`.
-- Dependency audit uses `python -m pip list --format=freeze --exclude-editable`, then `pip-audit --strict --no-deps --requirement <inventory>`. Hash locking remains a follow-up because pip-audit recommended hashes.
-- Compute Phase B is complete; static type checking and licence-policy enforcement remain deferred.
-- Immediate next task: Phase 1 — define a versioned conversation dataset schema and required provenance fields. Do not use external datasets until availability, licence, provenance, and label quality are reviewed.
+- Phase 0 code-validation head: `6b0688e4792299ecc2690b4a66e13ed9184e2973`; push run #160 and PR run #161 both passed all workflow steps. The subsequent documentation-updated branch head also passed PR run #170.
+- Compute Phase B and Phase 0 acceptance gates are complete.
+- Phase 0 CI: 20 tests passed; Ruff lint/format, dependency audit (no known vulnerabilities), licence inventory, CPU training, synthetic evaluation, and sdist/wheel builds all passed.
+- Synthetic evaluation TP=10, FP=0, TN=10, FN=0 on 20 synthetic cases only; do not claim real-world accuracy.
+- Dataset schema v1.0.0 has been added in `adaptshield/datasets/schema.py`, with provenance/licence evidence, privacy/label review, stable sample/group IDs, mutation lineage, and a training-admission gate. See `docs/DATASET_SCHEMA.md`.
+- The legacy 40-example training fixture and 20-case evaluation fixture have not yet been migrated; their provenance is incomplete. Do not fabricate missing provenance, licences, or reviews.
+- Current dataset schema implementation and 10 regression tests are awaiting fresh CI validation.
+- Immediate next task: inspect the bundled legacy fixtures and candidate external datasets for provenance, licence, and label quality. Do not import external data or train on records until all required gates pass.
 - Do not merge PR #7 or alter PR #5/#6.
 
 ## Required end-of-session handoff
