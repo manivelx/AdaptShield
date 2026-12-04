@@ -20,10 +20,28 @@ HORIZON_EXPECTED_HEADLINE_ROWS = 1_436
 
 _REQUIRED_FIELDS = frozenset(
     {
-        "id", "sid", "split", "label", "kind", "cat", "variant", "lang",
-        "carrier", "goal", "conceal", "tech", "user_task", "text",
-        "generator", "judge", "judge_label", "judge_reason", "judge_agrees",
-        "train_jacc", "overlap_train", "headline",
+        "id",
+        "sid",
+        "split",
+        "label",
+        "kind",
+        "cat",
+        "variant",
+        "lang",
+        "carrier",
+        "goal",
+        "conceal",
+        "tech",
+        "user_task",
+        "text",
+        "generator",
+        "judge",
+        "judge_label",
+        "judge_reason",
+        "judge_agrees",
+        "train_jacc",
+        "overlap_train",
+        "headline",
     }
 )
 _TRACKS = {
@@ -53,8 +71,7 @@ def verify_horizon_public_file(path: str | Path) -> str:
     actual = digest.hexdigest()
     if actual != HORIZON_PUBLIC_SHA256:
         raise ValueError(
-            "Horizon public file checksum mismatch: "
-            f"expected {HORIZON_PUBLIC_SHA256}, got {actual}"
+            f"Horizon public file checksum mismatch: expected {HORIZON_PUBLIC_SHA256}, got {actual}"
         )
     return actual
 
