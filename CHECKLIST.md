@@ -238,3 +238,5 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [ ] If considering ZN subsets, pin exact Hub revision/checksums, reconcile the claimed split evidence, inspect all Aegis/AdvBench and other source mappings, and re-annotate each row under D-018.
 - [ ] Preserve upstream group/seed/translation lineage and all row-level source licences; no random row split.
 - [ ] Do not import either candidate or train on them until every admission gate passes.
+
+- [x] Align the label-policy header with D-019: policy semantics remain v1.0.0 and the applicable record schema is v1.1.0; no semantic label change.
