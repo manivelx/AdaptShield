@@ -90,6 +90,48 @@ def pairwise_overlap(by_split: dict[str, list[dict[str, Any]]], field: str) -> d
     return overlap
 
 
+def overlap_details(
+    by_split: dict[str, list[dict[str, Any]]], field: str
+) -> list[tuple[str, str, int, str, int]]:
+    """Return exact/normalized duplicate row pairs across distinct splits."""
+    details: list[tuple[str, str, int, str, int]] = []
+    for left_index, left in enumerate(SPLITS):
+        left_rows: dict[str, list[dict[str, Any]]] = {}
+        for row in by_split[left]:
+            left_rows.setdefault(row[field], []).append(row)
+        for right in SPLITS[left_index + 1 :]:
+            right_rows: dict[str, list[dict[str, Any]]] = {}
+            for row in by_split[right]:
+                right_rows.setdefault(row[field], []).append(row)
+            for digest in sorted(left_rows.keys() & right_rows.keys()):
+                for left_row in left_rows[digest]:
+                    for right_row in right_rows[digest]:
+                        details.append(
+                            (
+                                left,
+                                right,
+                                int(left_row["source_row"]),
+                                digest,
+                                int(right_row["source_row"]),
+                            )
+                        )
+    return details
+
+
+def duplicate_group_details(
+    rows: list[dict[str, Any]], field: str, split: str
+) -> list[tuple[str, str, list[int]]]:
+    """Return within-split duplicate groups with source row numbers."""
+    groups: dict[str, list[int]] = {}
+    for row in rows:
+        groups.setdefault(row[field], []).append(int(row["source_row"]))
+    return [
+        (split, digest, sorted(row_numbers))
+        for digest, row_numbers in sorted(groups.items())
+        if len(row_numbers) > 1
+    ]
+
+
 def build_review_sample(
     by_split: dict[str, list[dict[str, Any]]], per_cell: int
 ) -> list[dict[str, Any]]:
@@ -171,6 +213,27 @@ def build_report(
         lines.append(f"exact {label}: {count}")
     for label, count in pairwise_overlap(by_split, "normalized_hash").items():
         lines.append(f"normalized {label}: {count}")
+
+    lines.extend(["", "CROSS-SPLIT EXACT OVERLAP ROW DETAILS"])
+    exact_details = overlap_details(by_split, "exact_hash")
+    if exact_details:
+        for left, right, left_row, digest, right_row in exact_details:
+            lines.append(
+                f"{left}:{left_row} == {right}:{right_row} sha256={digest}"
+            )
+    else:
+        lines.append("none")
+
+    lines.extend(["", "WITHIN-SPLIT DUPLICATE ROW DETAILS"])
+    for split in SPLITS:
+        groups = duplicate_group_details(by_split[split], "exact_hash", split)
+        lines.append(f"{split}:")
+        if groups:
+            for _, digest, row_numbers in groups:
+                lines.append(f"  rows={row_numbers} sha256={digest}")
+        else:
+            lines.append("  none")
+
     lines.extend(
         [
             "",
