@@ -145,3 +145,11 @@ Do not admit any source, create actual split manifests, or train until all gates
 - Wambosec: resolve generator lineage, exact MIT grant, positive-label scope, and grouped train/test integrity.
 - jcanode: reconcile ToxiGen-prefixed/source-tagged preview rows with the contamination-removal statement; obtain ToxiGen dataset rights/access terms, per-split counts, and removal manifest. Also resolve Alpaca/Dolly source obligations and viewer schema error.
 - The maintainer clarification document is still a draft. No outreach without explicit approval.
+
+
+### Horizon / ZN review handoff — 2026-12-04
+
+- Horizon-Labs evaluation suite is the strongest newly identified evaluation-design reference. Select subsets by configuration, preserve mixed licences, re-annotate against D-018, and recompute overlap against AdaptShield. Large near-duplicate counts mean effective sample size must be group-aware.
+- ZN v15 is not admitted. Its preview maps Aegis `prompt_label=unsafe` rows to `ataque`, including harmful requests without instruction hijacking; this conflicts with D-018. Its provenance/split ideas are useful, but exact Hub revision and the cited evidence artifacts remain unverified.
+- Preserve the four-way AdaptShield policy. Do not convert generic unsafe/malicious labels to `attack`.
+- Next: pin exact Hub revisions/checksums, inspect candidate config rows, complete D-018 re-annotation, and run AdaptShield-specific contamination audits. No import, split creation, or training until all gates pass.
