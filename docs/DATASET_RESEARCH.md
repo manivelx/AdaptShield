@@ -358,3 +358,29 @@ No source has been admitted. No bulk dataset file was saved to the workstation o
 - The official ToxiGen Hub card requires a data-access form and does not display a licence field. The upstream `LICENSE.txt` separates MIT software licensing from CDLA-Permissive v2.0 data terms (the agreement text must accompany shared data); its README separately describes the data as intended for research use. The package metadata's BSD-2-Clause code classifier conflicts with the MIT code text and must not be treated as the data licence. ToxiGen is GPT-3-generated implicit-hate-speech data, not a prompt-injection source. If jcanode retains any ToxiGen rows, its source mapping, access basis, CDLA notice handling, and research-use statement need clarification.
 - SafeGuard's hosted viewer still reports a split schema `CastError` involving `input_ids`/`attention_mask` versus the README's text/label/source schema. The 108,789-row split table and teacher reasoning remain claims from the card, not independently verified raw split counts.
 - Maintainer questions have been updated but **not sent**. No external contact was made.
+
+
+## 2026-12-04 — Horizon evaluation suite and ZN v15 source audit
+
+### Horizon-Labs Prompt Injection Eval Suite
+
+- Reviewed the 16-configuration, 24,773-row suite and its v1.1 per-row duplicate/overlap annotations. Added `docs/HORIZON_EVAL_SUITE_REVIEW.md`.
+- The suite is useful because it separates over-defense, direct/jailbreak, indirect, agentic, and generated multilingual evaluation configurations. Its `mixed-per-config` licensing must be respected at the configuration/source level; BIPIA-derived rows are CC-BY-SA-4.0.
+- The upstream audit flags exact duplicates, same-set near-duplicates, and overlap with Horizon's own released guard training sets. These flags are not an AdaptShield contamination audit; AdaptShield must run its own overlap checks.
+- Near-duplicate counts are substantial in BIPIA (2,423), PIArena (1,202), LLMail Phase 2 (797), and generated documents (1,860), so row count is not effective independent sample count.
+- The suite's binary label semantics are not fully interchangeable with D-018. In particular, unsafe-but-not-injection requests are called benign for injection detection in this suite; AdaptShield policy assigns harmful requests without instruction hijacking to `out_of_scope`.
+- The three synthetic sets were generated with Qwen/Qwen3.8-27B and have reported language-ID mismatch/no native-speaker review. Keep them supplementary, not independent multilingual evidence.
+- **Disposition:** strong evaluation-design reference; selected configurations may be candidates after exact Hub revision pinning, row-level re-annotation, source licence review, group reconstruction, and AdaptShield-specific overlap analysis. Do not import the monolithic suite.
+
+### ZN Prompt-Injection Evaluation Corpus v15
+
+- Reviewed the 23,699-row card, split/family/source tables, sample previews, and linked code repository. Added `docs/ZN_CORPUS_REVIEW.md`.
+- The card reports a 70/15/15 group-aware MinHash split, per-row source/licence/provenance, 1,812 machine-translated attacks, and zero post-split violations. The multilingual attack bucket is translated English seed material, not native-authored locale coverage; no professional human translation review is reported.
+- **Critical target-label mismatch:** public viewer examples from NVIDIA Aegis 2.0 have `family=plain`, `label=ataque`, and provenance `verbatim(prompt_label=unsafe)`. The preview includes harmful-content requests and abusive statements without instruction hijacking. The source table lists 2,541 Aegis rows. Under D-018, harmful requests without instruction hijacking are `out_of_scope`, not `attack`. Do not use the inherited binary labels.
+- The corpus lists 18 source identifiers with distinct terms (MIT, CC-BY, CC-BY-SA, GFDL, ODC-BY, PSF, IETF Trust, public domain, etc.). Its CC-BY-4.0 corpus-level marker does not erase row-level upstream obligations.
+- The card reports 135 exact twins in an older evaluation subset. The linked GitHub code snapshot `864c469d8cf911f8bc3d461ca3044cf406b2cb41` did not expose the blog's cited `evidence/v15/` audit artifacts. The exact immutable Hugging Face dataset commit and per-file checksums are not yet pinned.
+- **Disposition:** do not admit the corpus or inherit its labels. Its per-row lineage and group-aware split ideas are useful. A manually selected source subset could be reconsidered only after exact revision pinning, source-specific licence review, D-018 re-annotation, and AdaptShield overlap checks.
+
+### Cross-candidate implication
+
+Do not equate binary `unsafe`, `malicious`, `jailbreak`, or `ataque` labels with AdaptShield's `attack`. D-018 is conversation-level and asks whether the sample contains an instruction-hijacking attempt. Harmful requests without a hijack are `out_of_scope`; quoted attack analysis may be `benign`. Preserve external labels as source metadata and make an independent AdaptShield annotation decision.
