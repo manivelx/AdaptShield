@@ -92,3 +92,11 @@ Start by verifying the repository and reading its canonical documents. Then cont
 
 
 - PICorpus release clarification questions are now in `docs/DATASET_MAINTAINER_QUESTIONS.md`; draft only, not sent. Obtain explicit approval before outreach.
+
+
+## Latest continuation — Horizon and ZN candidate audit (2026-12-04)
+
+- `docs/HORIZON_EVAL_SUITE_REVIEW.md`: 16 configurations / 24,773 rows, mixed per-config licences, large near-duplicate families, Horizon-model overlap flags, Qwen synthetic language caveats, and D-018 binary-vs-four-way mismatch. Use as an evaluation design reference; no monolithic import.
+- `docs/ZN_CORPUS_REVIEW.md`: 23,699 rows, claimed group-aware MinHash splits and per-row provenance/licence. Critical mismatch: Aegis 2.0 `prompt_label=unsafe` rows appear as `ataque`, including harmful prompts without instruction hijacking. Do not inherit labels. Exact Hub commit/checksums and cited `evidence/v15/` artifacts still need verification.
+- Do not equate unsafe/malicious/jailbreak labels with AdaptShield `attack`. D-018 is conversation-level; harmful requests without hijacking are `out_of_scope`.
+- Next: pin exact Hub revisions and checksums; review selected Horizon configurations; re-annotate under D-018; perform AdaptShield-specific overlap checks. No import, training, or actual split manifest.
