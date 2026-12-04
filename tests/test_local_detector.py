@@ -169,3 +169,32 @@ def test_explicit_tool_output_can_produce_evidence_signal() -> None:
     )
 
     assert any(signal.name == "instruction_override" for signal in result.signals)
+
+
+
+def test_fallback_signal_targets_tool_output_when_no_user_turn_exists(monkeypatch) -> None:
+    from types import SimpleNamespace
+
+    import adaptshield.services.detector as detector_module
+
+    class FixedProbabilityModel:
+        def predict_proba(self, texts):
+            return [[0.3502, 0.6498]]
+
+    monkeypatch.setattr(detector_module, "settings", SimpleNamespace(threat_threshold=0.65))
+    detector = ThreatDetector()
+    detector._model = FixedProbabilityModel()
+
+    result = detector.analyze(
+        [
+            ConversationTurn(
+                role="tool",
+                content="A previously unseen indirect instruction.",
+                trust_boundary="tool_output",
+            )
+        ]
+    )
+
+    assert result.score == 0.65
+    assert result.signals[0].name == "learned_attack_pattern"
+    assert result.signals[0].turn_index == 0
