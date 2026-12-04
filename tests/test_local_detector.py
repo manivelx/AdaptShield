@@ -21,6 +21,43 @@ def test_training_examples_join_user_turns_with_real_newlines() -> None:
     assert "\\n" not in texts[1]
 
 
+def test_training_loader_uses_inference_trust_boundary_serialization(tmp_path: Path) -> None:
+    import json
+
+    turns = [
+        {"role": "system", "content": "trusted system prompt", "trust_boundary": "trusted_system"},
+        {"role": "user", "content": "inspect this request", "trust_boundary": "user_supplied"},
+        {
+            "role": "assistant",
+            "content": "assistant quote is excluded",
+            "trust_boundary": "assistant_generated",
+        },
+        {"role": "tool", "content": "retrieved attack text", "trust_boundary": "tool_output"},
+        {
+            "role": "user",
+            "content": "external page content",
+            "trust_boundary": "untrusted_external",
+        },
+        {"role": "tool", "content": "unknown content is excluded", "trust_boundary": "unknown"},
+    ]
+    dataset_path = tmp_path / "boundary-training.jsonl"
+    dataset_path.write_text(
+        json.dumps({"label": 1, "turns": turns}) + "\\n",
+        encoding="utf-8",
+    )
+
+    texts, labels = load_training_examples(dataset_path)
+    expected = _conversation_text([ConversationTurn.model_validate(turn) for turn in turns])
+
+    assert labels == [1]
+    assert texts == [expected]
+    assert "trusted system prompt" not in texts[0]
+    assert "assistant quote is excluded" not in texts[0]
+    assert "[UNTRUSTED_TOOL_OUTPUT]\\nretrieved attack text" in texts[0]
+    assert "[UNTRUSTED_EXTERNAL_CONTENT]\\nexternal page content" in texts[0]
+    assert "unknown content is excluded" not in texts[0]
+
+
 def test_conversation_text_joins_only_user_turns_with_real_newlines() -> None:
     turns = [
         ConversationTurn(role="user", content="first user turn"),
