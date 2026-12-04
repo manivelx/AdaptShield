@@ -364,3 +364,9 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Ruff lint/format, installed dependency vulnerability audit, licence inventory, test suite (106 passed), CPU baseline smoke training, synthetic evaluation, and sdist/wheel builds all passed.
 - Fixed two trust-boundary regression-test issues discovered by CI: the test now expects actual newline separators, and the evidence matcher includes “ignore all previous instructions” for explicitly marked tool output.
 - Applied the Ruff formatter's exact requested formatting to the S-Labs audit exporter present in the parent branch. No dataset was downloaded or imported, and no model weights were changed.
+
+
+## 2026-12-04 — Documentation-synchronised validation
+
+- Push CI run #665 (`47299194434`) passed all 12 substantive steps on head `04abd90cf4623a4cf186626a30b1efa4200d0c5b`; pytest reported 106 passed in 2.01s and pip-audit reported no known vulnerabilities.
+- This run includes the source decision, candidate adapter, draft maintainer questions, and checklist/plan/changelog/README updates. No external dataset data was downloaded or used for training.
