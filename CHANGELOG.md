@@ -358,3 +358,15 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Added `scripts/audit_s_labs_candidate.py`, a standard-library-only read-only audit/export pinned to S-Labs revision `002a9dd18514abd021869823d6b0429b38606d99`. It computes file hashes, row/class counts, exact/normalized duplicate overlap, and emits a deterministic blank-label human-review CSV. It does not import data or train.
 - CI exposed and fixed formatting and lint defects during this increment. The latest full workflow for the current branch head is still pending; do not mark this increment CI-verified until both push and PR runs pass.
 - No external dataset rows were imported, no model weights were updated, and no benchmark performance claim is made.
+
+
+## 2026-12-04 — S-Labs candidate audit results
+
+- Reviewed the user's local audit report for pinned S-Labs revision `002a9dd18514abd021869823d6b0429b38606d99`.
+- Confirmed split sizes: train 11,089; validation 2,101; test 2,101.
+- Recorded within-train duplicates: 38 exact and 39 normalized duplicate rows.
+- Recorded cross-split overlap: 4 train/validation and 116 validation/test exact/normalized unique-text overlaps; zero train/test overlaps.
+- Reviewed the 300-row stratified sample. A separate AI-assisted exploratory triage suggested 107 attack, 162 benign, and 31 ambiguous. This is not human adjudication or a dataset-wide error estimate and is not committed as training labels.
+- Rejected S-Labs as primary training source; it remains a supplemental candidate only after full D-018 review, row-level deduplication, privacy/licence review, and split repair.
+- Extended the S-Labs audit script to report exact duplicate source-row locations and hashes.
+- No external dataset rows were admitted, no training was run, and no model weights were updated.
