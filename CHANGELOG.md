@@ -327,3 +327,12 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Push CI run #550 and PR CI run #551 both passed all 12 workflow steps: lint, formatting, dependency and licence audits, tests, CPU training smoke test, synthetic evaluation, and source/wheel builds.
 - Evaluation tests passed alongside the existing suite. Training schema and split invariants remain unchanged.
 - No Horizon dataset download, import, annotation, scoring, or training occurred.
+
+
+## 2026-12-04 — Horizon candidate adapter
+
+- Added `adaptshield.evaluation.horizon` with pinned Horizon release metadata, a streaming local-file SHA-256 verifier, and a strict parsed-row candidate adapter.
+- Enforced the exact headline/judge-agreement/no-Horizon-train-overlap predicate and default 1,436-row count assertion.
+- Preserved source metadata and scenario IDs; upstream labels remain untrusted metadata and are not converted to D-018 labels.
+- Added synthetic fixture tests for track mapping, pair context, duplicate IDs, boolean strictness, missing columns, count mismatch, and checksum failure.
+- No dataset download, parsing, import, annotation, scoring, or training occurred.
