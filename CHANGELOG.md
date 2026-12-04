@@ -370,3 +370,14 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Rejected S-Labs as primary training source; it remains a supplemental candidate only after full D-018 review, row-level deduplication, privacy/licence review, and split repair.
 - Extended the S-Labs audit script to report exact duplicate source-row locations and hashes.
 - No external dataset rows were admitted, no training was run, and no model weights were updated.
+
+
+## 2026-12-04 — Agentic candidate adapter
+
+- Added `adaptshield/datasets/agentic.py` for the pinned 3nesdeniz Agentic Prompt-Injection 5K candidate.
+- Pinned immutable revision, split paths/counts, and published SHA-256 values.
+- Added strict source-row validation and local checksum verification.
+- Preserved upstream labels only as source metadata; adapter does not infer D-018 labels, fabricate scenario/group IDs, or create approved training records.
+- Added synthetic adapter tests and exported the adapter from `adaptshield.datasets`.
+- Added primary-source decision and maintainer questions covering rights, generation provenance, trust-boundary representation, and split grouping.
+- No real Agentic Parquet data was downloaded/imported and no model weights were changed. CI validation is pending.
