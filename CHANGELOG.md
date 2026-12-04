@@ -264,3 +264,14 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Research documentation is not a Phase 1 acceptance claim. The phase remains open pending sample-level, licence, privacy, provenance, label, and split-leakage gates.
 
 - Refreshed `PLAN.md` and `docs/NEW_CHAT_PROMPT.md` with the 2026-12-04 research handoff, current documentation commit, known green CI baseline, and next Phase 1 verification tasks.
+
+
+## 2026-12-04 — Pinned dataset preview and taxonomy crosswalk
+
+- Pinned NotInject's three-subset data revision and inspected representative benign trigger-word prompts; retained it as a hard-negative evaluation candidate only.
+- Pinned AI-Mitra's train/test file revisions and inspected raw JSONL examples. Documented repeated template families, isolated-fragment label limitations, the 57-row independent holdout, and the fact that multimodal records are textual descriptions rather than raw media.
+- Verified PromptShield v2 has no public downloadable artifact (metadata-only record); kept it blocked.
+- Inspected LLMail-Inject's public data inventory, mixed API/LLM-judge annotation reasons, objective outcome flags, and participant contest terms. Kept it in a separate agentic evaluation track pending rights/privacy review.
+- Verified PIDS-Bench v3's frozen row/hash manifest and source-specific licence map; recorded non-commercial restrictions and withheld LMSYS text.
+- Added `docs/PIATLAS_CROSSWALK.md`, keeping construction taxonomy codes separate from AdaptShield's accepted four-way conversation labels.
+- No external data was downloaded/imported; no training, real split-manifest creation, or maintainer outreach occurred. Phase 1 remains open.
