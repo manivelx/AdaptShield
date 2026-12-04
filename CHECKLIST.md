@@ -317,3 +317,5 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [x] Validate Agentic adapter branch head `f06c8006601660895dacda7c09ee408dd4797a99` in push CI run #663 (`47299002222`): Ruff lint/format, dependency audit, licence inventory, 106 tests, CPU smoke training, synthetic evaluation, and source/wheel builds all passed.
 - [x] Correct the trust-boundary regression tests to assert actual newline separators and include the explicit “ignore all previous instructions” phrase in evidence matching; run #663 passed.
 - [x] Correct Ruff formatting in the S-Labs audit exporter carried by the evolving parent branch; run #663 passed.
+
+- [x] Revalidate the documentation-synchronised PR #10 head `04abd90cf4623a4cf186626a30b1efa4200d0c5b` in push CI run #665 (`47299194434`): all 12 substantive steps passed, including 106 tests, dependency audit, licence inventory, CPU smoke training, synthetic evaluation, and source/wheel builds.
