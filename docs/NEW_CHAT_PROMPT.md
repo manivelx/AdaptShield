@@ -89,3 +89,6 @@ Start by verifying the repository and reading its canonical documents. Then cont
 - jcanode remains HOLD for mixed Alpaca/Dolly/OpenAssistant terms, viewer schema CastError, and ToxiGen-prefixed/source-tagged rows still visible despite the card's contamination-removal statement.
 - Official ToxiGen card requires a data-access form and does not show a clear dataset licence; upstream research-use wording is not a data redistribution grant.
 - Updated `docs/JCANODE_REVIEW.md` and `docs/DATASET_MAINTAINER_QUESTIONS.md`. Questions are draft-only; no outreach.
+
+
+- PICorpus release clarification questions are now in `docs/DATASET_MAINTAINER_QUESTIONS.md`; draft only, not sent. Obtain explicit approval before outreach.
