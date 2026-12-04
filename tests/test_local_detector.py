@@ -41,16 +41,18 @@ def test_training_loader_uses_inference_trust_boundary_serialization(tmp_path: P
         {"role": "tool", "content": "unknown content is excluded", "trust_boundary": "unknown"},
     ]
     dataset_path = tmp_path / "boundary-training.jsonl"
+    rows = [{"label": index % 2, "turns": turns} for index in range(10)]
     dataset_path.write_text(
-        json.dumps({"label": 1, "turns": turns}) + "\n",
+        "".join(json.dumps(row) + "\n" for row in rows),
         encoding="utf-8",
     )
 
     texts, labels = load_training_examples(dataset_path)
     expected = _conversation_text([ConversationTurn.model_validate(turn) for turn in turns])
 
-    assert labels == [1]
-    assert texts == [expected]
+    assert len(texts) == 10
+    assert set(labels) == {0, 1}
+    assert texts == [expected] * 10
     assert "trusted system prompt" not in texts[0]
     assert "assistant quote is excluded" not in texts[0]
     assert "[UNTRUSTED_TOOL_OUTPUT]\nretrieved attack text" in texts[0]
