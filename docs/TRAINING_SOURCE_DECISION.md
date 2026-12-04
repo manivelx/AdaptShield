@@ -8,12 +8,12 @@
 
 ## Decision
 
-Do not train new production/project weights from any external source yet. Two sources are selected for the next admission review, but neither currently satisfies AdaptShield's full training contract.
+Do not train new production/project weights from any external source yet. 3nesdeniz Agentic Prompt-Injection 5K is the selected primary candidate; S-Labs is only a supplemental direct-input candidate after its audit exposed label-scope and split-contamination concerns. Neither source currently satisfies AdaptShield's full training contract.
 
 | Priority | Source | Intended role | Public licence claim | Decision |
 |---|---|---|---|---|
 | 1 | [3nesdeniz/agentic-prompt-injection-5k](https://huggingface.co/datasets/3nesdeniz/agentic-prompt-injection-5k) | Agentic/indirect candidate | CC BY 4.0 | **Conditional candidate; hold pending lineage and context clarification** |
-| 2 | [S-Labs/prompt-injection-dataset](https://huggingface.co/datasets/S-Labs/prompt-injection-dataset) | Direct user-input candidate | MIT | **Conditional candidate; hold pending D-018 re-annotation and duplicate/split audit** |
+| Supplemental | [S-Labs/prompt-injection-dataset](https://huggingface.co/datasets/S-Labs/prompt-injection-dataset) | Direct user-input supplement | MIT | **Not primary; on hold pending complete D-018 re-annotation and split repair** |
 | Excluded | [Neuralchemy/Prompt-injection-dataset](https://huggingface.co/datasets/neuralchemy/Prompt-injection-dataset) | Supplemental only | Hub says Apache-2.0; source table includes Research-only material | **Do not import the aggregate corpus** |
 | Evaluation only | [Horizon-Labs/prompt-injection-claim-set](https://huggingface.co/datasets/Horizon-Labs/prompt-injection-claim-set) | Independent evaluation candidate | Evaluation-only terms | **Never use for training** |
 
