@@ -217,3 +217,6 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [ ] Resolve Wambosec MIT grant, generator provenance, positive-label semantics, and split lineage.
 - [ ] Resolve jcanode ToxiGen retained-source counts/removal manifest, dataset rights, raw split schema, and all upstream licence obligations.
 - [ ] Keep both sources on HOLD; maintainer questions remain draft-only and no outreach is approved.
+
+
+- [x] Prepare PIAtlas/PICorpus release clarification questions for the missing full-corpus output, merge inputs, third-party notices, and partition counts. Draft only; do not post without explicit approval.
