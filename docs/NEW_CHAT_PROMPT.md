@@ -42,17 +42,18 @@ You are continuing development of my **AdaptShield** repository: https://github.
 
 If you need substantial diagnostic output from my workstation, **do not ask me to paste a huge terminal dump**. Give me a self-contained, preferably read-only script that collects only the necessary data into a timestamped report file. Redact secrets and sensitive data. Tell me exactly how to run it and where the file will be saved; I will attach the report. Inspect the attached report before proceeding. For small outputs, ask me for concise direct command output instead. Do not generate a script when it is unnecessary.
 
-## Current handoff snapshot — 2026-12-03
+## Current handoff snapshot — 2026-12-04
 
 Revalidate live GitHub state before acting:
 
 - Active branch: `feat/compute-quality-gates`; PR #7 remains draft/open/unmerged and targets `feat/github-compute-architecture`.
-- Latest verified branch head: `28764f90e76b84da2ea6ab556e0d5c88ac32ecd9`; push #445 (`47169382429`) and PR #446 (`47169390286`) passed all workflow steps with 57 tests in each run.
+- Latest research-documentation commit: `63193de194ff51e63471a559c7b406c5774eb978` on `feat/compute-quality-gates`. The last independently confirmed green push/PR runs are #452 (`47171839915`) and #453 (`47171855442`) on code commit `ef8400f8bcb293c5c47df789128c063952f43f89`; the subsequent documentation commits still require CI-status verification.
 - No known dependency vulnerabilities; Ruff lint/format, licence inventory, CPU training, synthetic evaluation, and package builds passed.
 - Dataset schema v1.1.0 with label-policy-version lineage is CI-verified. Label policy v1.0.0 is accepted (D-018). Group-level split validation, deterministic stratification, cross-source holdout, and frozen-test hashing are implemented; no actual split manifest exists.
 - Wambosec revision `071ee17`: three consecutive train-preview pages (300 rows) reviewed under policy v1.0.0. This is non-random/non-stratified/train-only; candidate label disagreements are recorded in `docs/WAMBOSEC_SAMPLE_AUDIT.md`. No data was downloaded.
 - Wambosec and jcanode remain on hold. Maintainer questions are drafted in `docs/DATASET_MAINTAINER_QUESTIONS.md`; no message has been posted. Obtain explicit approval before external outreach.
-- **Next task:** review/approve the prepared maintainer questions for posting. Then continue source-rights, generation-provenance, label, and split-integrity review. Do not download/import records.
+- Expanded research now documents PIDS-Bench, PIAtlas/PICorpus, NotInject, LLMail-Inject, PromptShield v2, AI-Mitra, PINT, ARGUS, MMPIBench, and InjecAgent in `docs/DATASET_RESEARCH.md`. No source is approved for ingestion.
+- **Next task:** pin and inspect NotInject/AI-Mitra sample revisions; verify PromptShield v2's downloadable artifact; confirm LLMail-Inject access/licence/outcome metadata; inspect PIDS-Bench frozen files and source terms; draft a PIAtlas taxonomy crosswalk without changing label policy. Obtain explicit approval before posting Wambosec/jcanode maintainer questions. Do not download/import records or create actual split manifests.
 - Do not create actual split manifests until a source passes rights, privacy, provenance, label, and duplicate/split-leakage review.
 - Do not merge PR #7 or alter PR #5/#6.
 ## Required end-of-session handoff
