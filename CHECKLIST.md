@@ -352,3 +352,12 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [ ] Verify latest push and PR CI after the current implementation batch.
 - [ ] Obtain fully reviewed, rights/privacy-cleared training records before creating project production weights.
 - [ ] Run one-time frozen-test evaluation only after model/threshold selection is locked.
+
+
+## Phase 1 candidate update — 2026-12-04
+
+- [x] Pin and inspect Agentic Prompt-Injection Boundary Pairs source, schema, split policy, checksums, annotation guide and review log.
+- [x] Add candidate-only adapter and regression tests; upstream labels are not mapped to D-018.
+- [ ] Produce full 1,200-row D-018 human-review worksheet and trust-boundary crosswalk.
+- [ ] Complete rights/privacy review and preserve CC BY 4.0 attribution.
+- [ ] Build D-019 records only after review; preserve scenario-level train/validation/frozen-test assignments.
