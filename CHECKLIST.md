@@ -220,3 +220,5 @@ This is the live progress ledger. Update it whenever implementation, validation,
 
 
 - [x] Prepare PIAtlas/PICorpus release clarification questions for the missing full-corpus output, merge inputs, third-party notices, and partition counts. Draft only; do not post without explicit approval.
+
+- [x] Inspect ToxiGen upstream `LICENSE.txt`: distinguish MIT code terms from CDLA-Permissive v2.0 data terms; record the CDLA share condition and research-use statement. jcanode's retained-source/access treatment remains unresolved.
