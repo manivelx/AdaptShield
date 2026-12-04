@@ -81,3 +81,11 @@ Start by verifying the repository and reading its canonical documents. Then cont
 - PIAtlas taxonomy is pinned to repository commit `6d78b1d6b9d8ae3b45400d2119b15dcb6f65b7e5`, taxonomy blob `d4ea3cd52534d33ee272841643ee6baa876cb616`. Crosswalk: `docs/PIATLAS_CROSSWALK.md`.
 - PICorpus paper reports 444,498 distinct instructions, 63,529 templates, and 8,663 construction-labelled templates, with MIT-licensed sources. However, the pinned public GitHub tree lacks the merge script's `whole_only_true` output, source inputs, and promised third-party notices. Read `docs/PICORPUS_RELEASE_AUDIT.md`; do not admit the full corpus until reconciled.
 - Quickium Prompt Security v0 is pinned at card revision `8d67314bd5c08497ed1f20a62009bec58e7c5eb0` and is watchlist-only: safe/unsafe labels span PI/JB/PII/SAFE, no eval split, exact-only dedup, and mixed GPL/ODC/CC BY-NC obligations.
+
+
+## Wambosec / jcanode update — 2026-12-04
+
+- Wambosec remains HOLD for missing generator model/prompt/seed lineage, label-scope mismatch in a 300-row convenience preview, and unresolved licence grant.
+- jcanode remains HOLD for mixed Alpaca/Dolly/OpenAssistant terms, viewer schema CastError, and ToxiGen-prefixed/source-tagged rows still visible despite the card's contamination-removal statement.
+- Official ToxiGen card requires a data-access form and does not show a clear dataset licence; upstream research-use wording is not a data redistribution grant.
+- Updated `docs/JCANODE_REVIEW.md` and `docs/DATASET_MAINTAINER_QUESTIONS.md`. Questions are draft-only; no outreach.
