@@ -319,3 +319,11 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Added source revision/checksum/licence provenance and fail-closed licence, label, privacy, and trust-boundary gates.
 - Added regression tests for paired labels, D-018 labels, source/membership integrity, frozen hashes, review gates, and track-specific trust boundaries.
 - Documented the API and limitations in `docs/EVALUATION_MODEL.md`. No external data was downloaded or evaluated; no detector adapter or training integration was added.
+
+
+## 2026-12-04 — Evaluation model CI validation
+
+- Finalized the isolated evaluation package and its regression tests at `e0fc05f0f9823b856a09ae9b40b008b46fc226c1`.
+- Push CI run #550 and PR CI run #551 both passed all 12 workflow steps: lint, formatting, dependency and licence audits, tests, CPU training smoke test, synthetic evaluation, and source/wheel builds.
+- Evaluation tests passed alongside the existing suite. Training schema and split invariants remain unchanged.
+- No Horizon dataset download, import, annotation, scoring, or training occurred.

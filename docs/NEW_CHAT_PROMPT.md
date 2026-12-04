@@ -118,5 +118,5 @@ Start by verifying the repository and reading its canonical documents. Then cont
 - Clean/injected variants can share a scenario ID and have different D-018 labels; the existing training dataset schema and same-label split invariant were not changed.
 - New docs: `docs/EVALUATION_MODEL.md`.
 - Tests cover pairing, labels, exact membership, source revision/checksum/licence binding, review gates, deterministic hashes, and trust boundaries.
-- Latest implementation head when this handoff was written: `fabb441d5967e4a9bd5d8d79bea4c8e1e87d4adf`; wait for push and PR CI results before declaring validation complete.
+- Latest validated implementation head: `e0fc05f0f9823b856a09ae9b40b008b46fc226c1`; push run #550 and PR run #551 both passed all 12 workflow steps.
 - No Horizon data download/import/annotation/scoring; no training/fine-tuning/distillation. The source remains unadmitted. Obtain explicit evaluation-use approval before local retrieval.

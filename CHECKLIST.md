@@ -262,7 +262,7 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [x] Enforce track-specific trust-boundary requirements; reject indirect cases without external/tool content.
 - [x] Add canonical case and evaluation-manifest SHA-256 helpers and regression tests.
 - [x] Keep training schema/split validator unchanged.
-- [ ] Validate latest commit `fabb441d5967e4a9bd5d8d79bea4c8e1e87d4adf` in push and PR CI.
+- [x] Validate implementation commit `e0fc05f0f9823b856a09ae9b40b008b46fc226c1` in push run #550 and PR run #551; all 12 workflow steps passed.
 - [ ] Implement a source-specific Horizon adapter only after formal evaluation-use approval and local checksum verification.
 - [ ] Implement detector scoring only for supported direct-track cases; indirect/document tracks remain blocked pending detector support.
 
