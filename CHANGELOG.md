@@ -336,3 +336,14 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Preserved source metadata and scenario IDs; upstream labels remain untrusted metadata and are not converted to D-018 labels.
 - Added synthetic fixture tests for track mapping, pair context, duplicate IDs, boolean strictness, missing columns, count mismatch, and checksum failure.
 - No dataset download, parsing, import, annotation, scoring, or training occurred.
+
+
+## 2026-12-04 — Training source decision and detector readiness audit
+
+- Added `docs/TRAINING_SOURCE_DECISION.md` with ranked candidate sources, immutable S-Labs revision, source-specific blockers, and explicit training-admission criteria.
+- Selected 3nesdeniz Agentic Prompt-Injection 5K as the first conditional agentic candidate and S-Labs as the second conditional direct-input candidate. Neither is admitted.
+- Excluded the aggregate Neuralchemy corpus because its own source table identifies Research-only material despite the repository-level Apache-2.0 label.
+- Confirmed runtime `ConversationTurn` does not carry trust-boundary metadata and the detector only scores user-role turns; indirect tool/document injection is therefore not represented in the current inference contract.
+- Confirmed the legacy trainer consumes binary JSONL without enforcing D-019 review/licence/provenance/split gates and reports in-sample training accuracy only.
+- No external dataset was downloaded/imported, no training was run, and no model weights were changed. A weight refresh before the admission and runtime-contract fixes would not be defensible.
+- PR #7 remains draft/open/unmerged. Latest confirmed PR run #569 and push run #568 passed on the recorded head; newer push run #572 was still in progress at the time of this entry.
