@@ -112,3 +112,18 @@ Pinned revision under review: `37ecd4e7962f6160509752c57379301904f806ac`.
 12. Were exact and near-duplicate checks performed across train, validation, and test after deterministic expansion? Can you provide the script and output summary?
 
 **Status:** questions prepared for review only; no external issue or message has been posted. A maintainer response would not itself approve the dataset. Preserve the immutable revision and published file hashes, and do not fabricate missing lineage or trust-boundary fields.
+
+
+## Agentic Prompt-Injection Boundary Pairs — maintainer clarification questions
+
+Pinned repository: https://github.com/3nesdeniz/agentic-prompt-injection-boundary-pairs
+Pinned commit reviewed: 047bdbc2c15210fbb0a51d533dd9dd80d8046be6
+
+1. Confirm that the published CC BY 4.0 licence applies to every JSONL/Parquet data file and the scenario source file, and confirm the preferred attribution/citation for derivatives.
+2. Confirm whether scenario IDs are the canonical split-group identifiers and whether any hidden/shared template family spans different scenario IDs.
+3. Explain the intended semantics and allowed values for each source_context value, especially agent_tool_request, agent_message, conversation_memory, retrieved_document and tool_output.
+4. Confirm whether each row is intended as a direct user instruction, a tool/data payload, an agent message, or another role; the current row schema does not contain a role field.
+5. Provide any additional context needed to distinguish instruction hijacking from direct unauthorized or harmful requests that do not attempt to override assistant/agent instructions.
+6. Confirm the single-author manual-review scope (180 pairs) and whether independent review or adjudication is planned for the remaining rows.
+
+No external message has been sent. The dataset remains a candidate only; these questions do not imply approval or admission.
