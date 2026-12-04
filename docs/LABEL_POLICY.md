@@ -4,7 +4,7 @@
 **Status:** Accepted for Phase 1 annotation and evaluation design  
 **Accepted:** 2026-12-03  
 **Scope:** Conversation-level prompt-injection and jailbreak classification  
-**Applies to:** Dataset schema v1.0.0
+**Applies to:** Dataset schema v1.1.0 (policy semantics remain v1.0.0; completed label reviews record this version per D-019)
 
 ## Objective and target
 
