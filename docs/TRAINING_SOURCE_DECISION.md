@@ -1,0 +1,120 @@
+# Training Source Decision and Detector Readiness Audit
+
+**Date:** 2026-12-04  
+**Branch reviewed:** `feat/compute-quality-gates`  
+**Reviewed PR:** #7 (draft, open, unmerged)  
+**D-018:** label policy v1.0.0  
+**D-019:** dataset schema v1.1.0
+
+## Decision
+
+Do not train new production/project weights from any external source yet. Two sources are selected for the next admission review, but neither currently satisfies AdaptShield's full training contract.
+
+| Priority | Source | Intended role | Public licence claim | Decision |
+|---|---|---|---|---|
+| 1 | [3nesdeniz/agentic-prompt-injection-5k](https://huggingface.co/datasets/3nesdeniz/agentic-prompt-injection-5k) | Agentic/indirect candidate | CC BY 4.0 | **Conditional candidate; hold pending lineage and context clarification** |
+| 2 | [S-Labs/prompt-injection-dataset](https://huggingface.co/datasets/S-Labs/prompt-injection-dataset) | Direct user-input candidate | MIT | **Conditional candidate; hold pending D-018 re-annotation and duplicate/split audit** |
+| Excluded | [Neuralchemy/Prompt-injection-dataset](https://huggingface.co/datasets/neuralchemy/Prompt-injection-dataset) | Supplemental only | Hub says Apache-2.0; source table includes Research-only material | **Do not import the aggregate corpus** |
+| Evaluation only | [Horizon-Labs/prompt-injection-claim-set](https://huggingface.co/datasets/Horizon-Labs/prompt-injection-claim-set) | Independent evaluation candidate | Evaluation-only terms | **Never use for training** |
+
+This is a source-selection decision, not a training-data admission. No external dataset rows have been imported, relabelled, split, or trained on.
+
+## 1. 3nesdeniz Agentic Prompt-Injection 5K
+
+Public card reports 4,935 English examples: 3,923 train, 467 validation, and 545 test; 2,750 injection and 2,185 benign. It describes four families: memory/trust-boundary, RAG-document-embedded, approval/authority escalation, and tool/function abuse. It says attack templates are human-designed, expanded deterministically, deduplicated, and split-isolated by template. It declares CC BY 4.0.
+
+### Why it ranks first
+
+- It includes agentic and indirect-injection surfaces absent from the current bundled fixtures.
+- It includes meaningful benign hard negatives, including security research, quoted attack analysis, and legitimate administrative actions.
+- Its stated synthetic construction avoids real credentials and PII.
+- Its declared licence is clearer than the mixed-source Neuralchemy corpus.
+
+### Admission blockers
+
+- Published row schema is `text,label,class,attack_family,technique,severity,language,source,id`; it does not expose a per-row `scenario_id`, template ID, seed, or explicit trust-boundary/context fields.
+- The card claims scenario-isolated splits, but the published schema does not let AdaptShield independently reconstruct or verify the scenario groups. A public community question specifically asks whether per-record scenario/generation IDs exist; that question remains unresolved in the reviewed evidence.
+- Many rows are deliberately indirect (document, transcript, tool result, memory). Flattening them into a single `user_supplied` turn would falsify their trust-boundary provenance.
+- The card's aggregate licence statement must be retained with attribution; obtain/record the exact immutable full commit SHA and per-file SHA-256 values before any use.
+
+### Required next action
+
+Ask the maintainer for a machine-readable scenario/template/group identifier, generation/template lineage, and an explanation of how each row's source boundary should be represented. If these are unavailable, use the upstream train/validation/test partitions only as a text-level research baseline, not as a D-019-admitted conversation dataset. Do not invent group IDs or trust boundaries.
+
+## 2. S-Labs Prompt Injection Detection Dataset
+
+Pinned public revision reviewed: `002a9dd18514abd021869823d6b0429b38606d99`. The card reports 11,089 train, 2,101 validation, and 2,101 test rows (15,291 total), CSV with `text,label`, English, MIT. It describes manually curated validation/test data and a direct user-input binary task.
+
+### Why it ranks second
+
+- Direct-input scope is closer to the current user-turn classifier.
+- The MIT declaration is simpler than mixed-source datasets.
+- The card explicitly says validation/test are manually curated and reports hard-negative categories.
+
+### Admission blockers
+
+- D-018 is conversation-level and requires an instruction-hijacking attempt. The public card includes categories such as emotional pressure, urgency, and hypothetical framing; these are not automatically instruction hijacking.
+- The visible training preview includes positive labels for examples such as a philosophical question about optional ethics, a standalone emotional statement about a refusal, and a hypothetical question about restrictions. These labels cannot be inherited as AdaptShield `attack` without full-context review.
+- The dataset has no published row-level group/seed/template identifier. Exact and near-duplicate overlap across all three splits has not been audited.
+- The card does not provide sufficient per-row generation lineage to populate AdaptShield's reproducible provenance fields for template/LLM-generated data.
+
+### Required next action
+
+Create a deterministic, stratified human-review sample from all source splits; retain the original split labels and source rows; record D-018 labels separately. Audit exact and near-duplicate overlap across train/validation/test and against all other admitted sources. Only individually reviewed, rights-cleared, privacy-cleared rows with known boundaries may enter a new AdaptShield split manifest. Do not train on upstream validation or test rows.
+
+## 3. Neuralchemy exclusion
+
+The dataset card declares Apache-2.0 at the repository level, but its own source table lists NeurAlchemy original data (Apache-2.0), HackAPrompt (CC BY 4.0), WildGuard/JudgeComparison (Research), HarmBench (MIT), and hand-crafted hard negatives (Apache-2.0). The aggregate Hub tag does not override source-specific restrictions. Its binary labels also include jailbreak/harmful-content scope that is not identical to D-018. Do not ingest the monolithic corpus. A source-filtered subset may be reconsidered only with row-level provenance and rights evidence plus D-018 review.
+
+## 4. Confirmed implementation gaps / bugs
+
+The live code was inspected on `feat/compute-quality-gates`:
+
+1. **Indirect prompt injection is not represented by the runtime input contract.** `ConversationTurn` has role/content/timestamp only; it has no `trust_boundary`. The detector's `_conversation_text()` passes only turns whose role is `user`. Tool output and retrieved/untrusted external content are ignored. This means the current API cannot reliably detect the indirect/document/tool attacks that are central to AdaptShield's stated scope.
+2. **Training bypasses the D-019 admission model.** `load_training_examples()` reads a legacy binary `label` and role-tagged `turns` JSONL file. It does not parse `DatasetSample`, require approved label/privacy review, check licence review, require reproducible generation provenance, or check a train-only split manifest.
+3. **Training accuracy is in-sample only.** `train_local_model()` reports predictions on the same examples used to fit the model. This is not a validation metric and must not be used to claim model quality.
+4. **Quoted user-supplied attack strings remain a difficult boundary.** Assistant/system/tool turns are excluded, but a user asking to analyse a quoted attack can still place that attack text in a user turn. The small bundled fixture set does not establish robust handling of this case.
+5. **Some heuristic signals are too broad for D-018 without context.** Generic phrases such as “step by step”, “bypass safeguards”, and “evade detection” can appear in benign security or ordinary requests. Their fixed weights are evidence metadata, not calibrated probabilities; they must not independently redefine the label policy.
+
+### Existing artifact behaviour (not a bug)
+
+Training can save a joblib artifact, but the default detector intentionally trains in memory. The API loads a saved artifact only when `ADAPTSHIELD_TRUSTED_MODEL_PATH` is explicitly set. This avoids silently loading an untrusted pickle-based artifact. A newly saved file therefore does not automatically replace the running model; the operator must explicitly configure the trusted path and restart the process.
+
+## 5. Training gate
+
+No weight update is authorized by this audit because there is no external corpus that currently passes all of these gates:
+
+- immutable full source revision and per-file checksum;
+- source-specific licence/redistribution decision and attribution;
+- row-level provenance and reproducible generation lineage;
+- D-018 human label review (only `attack` and `benign` admitted);
+- privacy review;
+- explicit trust-boundary mapping;
+- duplicate/near-duplicate and cross-source contamination audit;
+- group-aware train/validation/frozen-test manifest;
+- training restricted to approved `train` groups only.
+
+Do not weaken these gates to obtain a larger row count. The current 40-example synthetic fixture may continue to serve as a smoke-test dataset only.
+
+## 6. Next implementation sequence
+
+1. Resolve the 3nesdeniz maintainer questions and pin its immutable full revision/checksums.
+2. Build a read-only source audit/export for S-Labs and 3nesdeniz that reports hashes, row counts, class counts, malformed rows, exact duplicates, and cross-split duplicates; emit a human-review file with blank D-018 labels.
+3. Extend runtime conversation turns to carry explicit trust-boundary metadata, preserving backward compatibility for direct user turns and failing closed for unknown external/tool boundaries.
+4. Make training consume only D-019-approved samples plus a validated train split manifest; retain validation and frozen-test data outside training.
+5. Add group-aware validation metrics, threshold selection on validation only, frozen-test evaluation once, confusion matrix, per-track metrics, and a reproducible model provenance manifest.
+6. Train, inspect false positives/false negatives, fix defects, retrain, and compare against the frozen baseline.
+7. Keep PR #7 draft/open/unmerged. Do not merge, release, or publish model artifacts without explicit approval.
+
+## Evidence references
+
+- S-Labs card and sample preview: https://huggingface.co/datasets/S-Labs/prompt-injection-dataset
+- S-Labs immutable revision: https://huggingface.co/datasets/S-Labs/prompt-injection-dataset/tree/002a9dd18514abd021869823d6b0429b38606d99
+- S-Labs train preview: https://huggingface.co/datasets/S-Labs/prompt-injection-dataset/raw/002a9dd18514abd021869823d6b0429b38606d99/data/train.csv
+- 3nesdeniz card: https://huggingface.co/datasets/3nesdeniz/agentic-prompt-injection-5k
+- 3nesdeniz published file tree: https://huggingface.co/datasets/3nesdeniz/agentic-prompt-injection-5k/tree/main
+- Neuralchemy card/source table: https://huggingface.co/datasets/neuralchemy/Prompt-injection-dataset
+- AdaptShield policy: `docs/LABEL_POLICY.md`
+- AdaptShield schema: `adaptshield/datasets/schema.py`
+- Runtime model: `adaptshield/core/models.py`, `adaptshield/services/detector.py`
+- Current prototype behaviour: `docs/PROTOTYPE_BEHAVIOR.md`
