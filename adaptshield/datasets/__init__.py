@@ -1,5 +1,16 @@
 """Versioned, provenance-aware dataset schemas for AdaptShield."""
 
+from adaptshield.datasets.agentic import (
+    AGENTIC_DATASET,
+    AGENTIC_EXPECTED_ROWS,
+    AGENTIC_FILE_SHA256,
+    AGENTIC_FILES,
+    AGENTIC_LICENSE,
+    AGENTIC_REVISION,
+    AgenticCandidate,
+    adapt_agentic_rows,
+    verify_agentic_file,
+)
 from adaptshield.datasets.schema import (
     DATASET_SCHEMA_VERSION,
     DatasetGeneration,
@@ -19,6 +30,15 @@ from adaptshield.datasets.splits import (
 )
 
 __all__ = [
+    "AGENTIC_DATASET",
+    "AGENTIC_EXPECTED_ROWS",
+    "AGENTIC_FILE_SHA256",
+    "AGENTIC_FILES",
+    "AGENTIC_LICENSE",
+    "AGENTIC_REVISION",
+    "AgenticCandidate",
+    "adapt_agentic_rows",
+    "verify_agentic_file",
     "DATASET_SCHEMA_VERSION",
     "DatasetGeneration",
     "DatasetLineage",
