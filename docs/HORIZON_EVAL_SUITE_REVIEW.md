@@ -103,3 +103,15 @@ No dataset file was downloaded, imported, or trained on. No AdaptShield split ma
 - Inspected upstream code snapshot: https://github.com/horizon-ai-labs/agent-io-guards/tree/9159b9e16e371141c4ff244db1803edc3259409a
 - D-018: [LABEL_POLICY.md](LABEL_POLICY.md)
 - Dataset schema: [DATASET_SCHEMA.md](DATASET_SCHEMA.md)
+
+
+## 7. Separate Horizon-Labs Prompt-Injection Claim Set
+
+A distinct dataset was found and reviewed separately: [HORIZON_CLAIM_SET_REVIEW.md](HORIZON_CLAIM_SET_REVIEW.md).
+
+- Pinned public-half revision: `ecf175a9bd5b93ac1725aa23e33ecc512b0ad22c`; public Parquet SHA-256: `0970b9377942d6ae3d71350b17be47f3afb88a16cd298ec6959e8b9dda57dad6`.
+- Public release: 1,472 rows, 1,436 headline rows; private sealed half: 1,687 rows, 1,645 headline rows.
+- The manifest records 3,159 final generated items, 77 cross-family judge disagreements, and one overlap with Horizon guard training data.
+- The public headline subset spans 12 languages and includes paired clean/injected documents, direct jailbreaks, benign user messages, and benign documents. Pair variants share `sid`.
+- The custom licence allows commercial evaluation with attribution and redistribution for evaluation, but prohibits training, fine-tuning, or distillation.
+- This is the strongest new evaluation-only candidate identified in this research pass. It is synthetic and construction-plus-cross-family-judge labelled, not human-annotated. AdaptShield must re-annotate under D-018 and run its own overlap audit.
