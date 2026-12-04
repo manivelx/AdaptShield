@@ -74,3 +74,10 @@ Start by verifying the repository and reading its canonical documents. Then cont
 - PIDS-Bench v3 manifest and source rights are verified; data is research/non-commercial, and LMSYS text is withheld.
 - PICorpus full record/provenance/licence review remains open.
 - No external dataset downloaded/imported, no training or real split manifest, no maintainer outreach. Keep PR #7 draft/open/unmerged and preserve PR #5/#6.
+
+
+## Additional research findings — 2026-12-04
+
+- PIAtlas taxonomy is pinned to repository commit `6d78b1d6b9d8ae3b45400d2119b15dcb6f65b7e5`, taxonomy blob `d4ea3cd52534d33ee272841643ee6baa876cb616`. Crosswalk: `docs/PIATLAS_CROSSWALK.md`.
+- PICorpus paper reports 444,498 distinct instructions, 63,529 templates, and 8,663 construction-labelled templates, with MIT-licensed sources. However, the pinned public GitHub tree lacks the merge script's `whole_only_true` output, source inputs, and promised third-party notices. Read `docs/PICORPUS_RELEASE_AUDIT.md`; do not admit the full corpus until reconciled.
+- Quickium Prompt Security v0 is pinned at card revision `8d67314bd5c08497ed1f20a62009bec58e7c5eb0` and is watchlist-only: safe/unsafe labels span PI/JB/PII/SAFE, no eval split, exact-only dedup, and mixed GPL/ODC/CC BY-NC obligations.
