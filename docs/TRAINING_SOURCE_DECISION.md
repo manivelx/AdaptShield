@@ -60,7 +60,7 @@ Pinned public revision reviewed: `002a9dd18514abd021869823d6b0429b38606d99`. The
 
 ### Required next action
 
-Create a deterministic, stratified human-review sample from all source splits; retain the original split labels and source rows; record D-018 labels separately. Audit exact and near-duplicate overlap across train/validation/test and against all other admitted sources. Only individually reviewed, rights-cleared, privacy-cleared rows with known boundaries may enter a new AdaptShield split manifest. Do not train on upstream validation or test rows.
+Run `python scripts/audit_s_labs_candidate.py` from the repository root. It downloads the three files at the pinned revision, records SHA-256 values, counts rows/classes, audits exact and normalized duplicate overlap, and exports a deterministic review CSV (50 records per split/source-label cell by default). Complete D-018 labels separately; do not inherit the upstream binary label. This review sample is an initial audit, not full admission. Audit the remaining records and any fuzzy/semantic duplicates before admitting anything. Only individually reviewed, rights-cleared, privacy-cleared rows with known boundaries may enter a new AdaptShield split manifest. Do not train on upstream validation or test rows.
 
 ## 3. Neuralchemy exclusion
 
@@ -70,7 +70,7 @@ The dataset card declares Apache-2.0 at the repository level, but its own source
 
 The live code was inspected on `feat/compute-quality-gates`:
 
-1. **Indirect prompt injection is not represented by the runtime input contract.** `ConversationTurn` has role/content/timestamp only; it has no `trust_boundary`. The detector's `_conversation_text()` passes only turns whose role is `user`. Tool output and retrieved/untrusted external content are ignored. This means the current API cannot reliably detect the indirect/document/tool attacks that are central to AdaptShield's stated scope.
+1. **Runtime trust-boundary support is now partially implemented.** `ConversationTurn` accepts optional `trust_boundary` metadata. The detector includes explicitly marked `untrusted_external` and `tool_output` content with boundary markers, excludes unknown/trusted/assistant-generated content, and preserves legacy user-turn behaviour. The firewall can assess a tool-only conversation. Regression tests were added, but the latest full CI run is still pending. Crucially, the model weights remain trained on the 40-example direct-input synthetic fixture; this input-path fix does not establish indirect-injection detection quality.
 2. **Training bypasses the D-019 admission model.** `load_training_examples()` reads a legacy binary `label` and role-tagged `turns` JSONL file. It does not parse `DatasetSample`, require approved label/privacy review, check licence review, require reproducible generation provenance, or check a train-only split manifest.
 3. **Training accuracy is in-sample only.** `train_local_model()` reports predictions on the same examples used to fit the model. This is not a validation metric and must not be used to claim model quality.
 4. **Quoted user-supplied attack strings remain a difficult boundary.** Assistant/system/tool turns are excluded, but a user asking to analyse a quoted attack can still place that attack text in a user turn. The small bundled fixture set does not establish robust handling of this case.
@@ -99,8 +99,8 @@ Do not weaken these gates to obtain a larger row count. The current 40-example s
 ## 6. Next implementation sequence
 
 1. Resolve the 3nesdeniz maintainer questions and pin its immutable full revision/checksums.
-2. Build a read-only source audit/export for S-Labs and 3nesdeniz that reports hashes, row counts, class counts, malformed rows, exact duplicates, and cross-split duplicates; emit a human-review file with blank D-018 labels.
-3. Extend runtime conversation turns to carry explicit trust-boundary metadata, preserving backward compatibility for direct user turns and failing closed for unknown external/tool boundaries.
+2. Run the new read-only S-Labs source audit/export (`scripts/audit_s_labs_candidate.py`) and review its report/CSV. Build a separate audit for 3nesdeniz only after its missing scenario/template lineage and trust-boundary questions are resolved.
+3. Complete validation and hard-negative coverage for the new runtime trust-boundary input path; then implement per-turn/conversation aggregation and trust-boundary-aware training examples.
 4. Make training consume only D-019-approved samples plus a validated train split manifest; retain validation and frozen-test data outside training.
 5. Add group-aware validation metrics, threshold selection on validation only, frozen-test evaluation once, confusion matrix, per-track metrics, and a reproducible model provenance manifest.
 6. Train, inspect false positives/false negatives, fix defects, retrain, and compare against the frozen baseline.
