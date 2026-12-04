@@ -327,3 +327,18 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [ ] Complete D-018 human review of any proposed training rows and freeze a validated manifest before training.
 
 **Current training decision:** 3nesdeniz Agentic Prompt-Injection 5K is the primary candidate, but still not admitted. S-Labs is supplemental only. No external rows or weights have been changed.
+
+
+## 2026-12-04 — Agentic candidate adapter ported to active branch
+
+- [x] Port candidate-only 3nesdeniz Agentic Prompt-Injection 5K adapter from the parallel agentic-corpus branch to `feat/compute-quality-gates`.
+- [x] Pin immutable revision `37ecd4e7962f6160509752c57379301904f806ac`, split paths, expected counts, and published file SHA-256 values.
+- [x] Add strict row validation and checksum verification without assigning D-018 labels or fabricating group IDs.
+- [x] Add synthetic adapter tests.
+- [x] Add `docs/PRIMARY_TRAINING_DATASET.md` and maintainer clarification questions for rights, generation lineage, trust-boundary semantics, and split grouping.
+- [ ] Run CI on the integrated active branch and fix any failures.
+- [ ] Obtain maintainer responses and independently verify the generation/group manifest.
+- [ ] Retrieve pinned Parquet files only after source rights review; verify hashes before parsing.
+- [ ] Complete full D-018, privacy, duplicate, and split audit before training admission.
+
+**Disposition:** agentic adapter is candidate-only infrastructure. No real Parquet files were downloaded or imported, no training samples were created, and no weights changed.
