@@ -6,7 +6,9 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import re
 import sys
+import unicodedata
 import urllib.request
 from collections import Counter, defaultdict
 from datetime import datetime
@@ -66,7 +68,8 @@ def fetch_split(split: str) -> tuple[list[dict], str]:
 
 
 def normalized_hash(text: str) -> str:
-    normalized = " ".join(text.casefold().split())
+    normalized = unicodedata.normalize("NFKC", text).casefold()
+    normalized = re.sub(r"[\\W_]+", " ", normalized).strip()
     return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
 
 
@@ -86,10 +89,9 @@ def main() -> int:
         "",
     ]
 
-    split_candidates = {}
     for split in ("train", "validation", "test"):
         rows, digest = fetch_split(split)
-        split_candidates[split] = adapt_boundary_pair_rows(
+        adapt_boundary_pair_rows(
             rows,
             split=split,
             expected_count=BOUNDARY_PAIRS_EXPECTED_ROWS[split],
