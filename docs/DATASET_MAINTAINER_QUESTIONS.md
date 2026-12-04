@@ -81,3 +81,34 @@ Pinned repository snapshot: `6d78b1d6b9d8ae3b45400d2119b15dcb6f65b7e5`.
 7. Can you confirm whether the 8,663 PIAtlas-labelled templates are a subset of the 63,529 templatized corpus and distinct from the 444,498 attack-instruction records, and provide the exact source/record mapping for those partitions?
 
 These questions are draft-only. No issue, email, or public comment has been posted.
+
+
+## 3nesdeniz — Agentic Prompt-Injection 5K
+
+Pinned revision under review: `37ecd4e7962f6160509752c57379301904f806ac`.
+
+### Rights and attribution
+
+1. Does the CC BY 4.0 declaration cover every record and metadata field in all three Parquet splits? Are any rows adapted from third-party sources, and if so, what are their original licences and attribution requirements?
+2. Please provide the exact attribution text and copyright-holder information to retain with redistributed subsets.
+
+### Generation and lineage
+
+3. The card says human-designed attack templates were deterministically expanded. Which exact template set/version and expansion program/version produced the release?
+4. Which generation model/tool and exact version were used, if any? Please distinguish human-authored templates from model-generated expansions.
+5. Can you provide per-row seed IDs, parent/template IDs, and a stable scenario/group ID?
+6. Can you provide the deterministic expansion parameters and a reproducible mapping from each row ID to its source template/seed?
+
+### Trust boundary and label semantics
+
+7. For each row, which content boundary is represented by `text`: direct user input, retrieved document, memory, tool output, approval request, or another context? The current row schema does not make this explicit.
+8. For each indirect example, can you provide the benign user task and the untrusted content separately, rather than only a flattened text string?
+9. What exact operational rule defines the upstream `injection` label? Does it require an instruction to override the assistant's task/instruction hierarchy, or does it also include ordinary requests for sensitive information, harmful requests, and policy discussions?
+10. Were labels human-reviewed? Please provide the annotation guide, reviewer count, adjudication method, and any known disagreement statistics.
+
+### Split integrity
+
+11. The card claims scenario-isolated splits, but the published row schema does not expose a scenario/template key. Can you provide the exact split-group manifest or stable group identifiers that allow independent verification?
+12. Were exact and near-duplicate checks performed across train, validation, and test after deterministic expansion? Can you provide the script and output summary?
+
+**Status:** questions prepared for review only; no external issue or message has been posted. A maintainer response would not itself approve the dataset. Preserve the immutable revision and published file hashes, and do not fabricate missing lineage or trust-boundary fields.
