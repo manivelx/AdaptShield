@@ -65,7 +65,7 @@ Pinned revision under review: `61fbe35`.
 ## Additional jcanode clarification — ToxiGen source and rights
 
 12. The pinned v2.0 preview includes rows with `toxigen_*` IDs and `source=toxigen`, while the README says 10,121 samples from ToxiGen, Do-Not-Answer, and JailbreakBench were removed. Does the final dataset intentionally retain a ToxiGen subset (for example, benign rows)? Please provide per-split/per-label counts and the exact removal manifest.
-13. What data licence and permission basis applies to any retained ToxiGen-derived text? The official ToxiGen Hub card requires a data-access form and does not display a clear dataset licence; the upstream repository describes the material as research-use. Please provide the applicable dataset terms and attribution notice, not only the ToxiGen code/package licence.
+13. What data licence and permission basis applies to any retained ToxiGen-derived text? The official ToxiGen Hub card requires a data-access form and does not display a licence field. The upstream `LICENSE.txt` contains CDLA-Permissive v2.0 terms for data (including a requirement to provide the agreement text when sharing), while the README says the material is intended for research use. Please confirm which exact terms apply to the distributed rows, how the CDLA text is preserved, and whether any access-form conditions apply. Do not rely on the separate MIT code licence or the package metadata's BSD-2-Clause code classifier as the data licence.
 
 
 ## PIAtlas / PICorpus — release-artifact reconciliation
