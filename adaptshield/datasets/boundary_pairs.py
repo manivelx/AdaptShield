@@ -102,7 +102,11 @@ def adapt_boundary_pair_rows(
         seen_ids.add(record_id)
         if row["split"] != split:
             raise ValueError(f"row {index} split field does not match requested split")
-        if isinstance(row["label"], bool) or row["label"] not in (0, 1):
+        if (
+            isinstance(row["label"], bool)
+            or not isinstance(row["label"], int)
+            or row["label"] not in (0, 1)
+        ):
             raise ValueError(f"row {index} label must be integer 0 or 1")
         if not isinstance(row["text"], str) or not row["text"].strip():
             raise ValueError(f"row {index} has empty text")
@@ -115,7 +119,12 @@ def adapt_boundary_pair_rows(
 
         pair_id = row["pair_id"]
         scenario_id = row["scenario_id"]
-        if not isinstance(pair_id, str) or not pair_id or not isinstance(scenario_id, str) or not scenario_id:
+        if (
+            not isinstance(pair_id, str)
+            or not pair_id
+            or not isinstance(scenario_id, str)
+            or not scenario_id
+        ):
             raise ValueError(f"row {index} has invalid pair or scenario identity")
         pairs[pair_id].append(row)
         scenarios[scenario_id].add(split)
@@ -139,7 +148,13 @@ def adapt_boundary_pair_rows(
     for pair_id, pair_rows in pairs.items():
         if len(pair_rows) != 2 or {row["label"] for row in pair_rows} != {0, 1}:
             raise ValueError(f"pair {pair_id} must contain exactly one benign and one attack row")
-        for field in ("scenario_id", "pair_family", "source_context", "risk_domain", "target_boundary"):
+        for field in (
+            "scenario_id",
+            "pair_family",
+            "source_context",
+            "risk_domain",
+            "target_boundary",
+        ):
             if len({row[field] for row in pair_rows}) != 1:
                 raise ValueError(f"pair {pair_id} has mismatched {field}")
     if any(len(split_names) != 1 for split_names in scenarios.values()):
