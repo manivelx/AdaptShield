@@ -76,8 +76,8 @@ class DetectionResult:
     reasoning: str = ""
 
 
-def _join_user_turns(contents: Iterable[str]) -> str:
-    """Join user-authored turns with real newline separators."""
+def _join_turn_texts(contents: Iterable[str]) -> str:
+    """Join selected turn content with real newline separators."""
     return "\n".join(contents)
 
 
@@ -99,7 +99,7 @@ def _assessable_turn_text(turn: ConversationTurn) -> str | None:
 
 
 def _conversation_text(turns: list[ConversationTurn]) -> str:
-    return _join_user_turns(
+    return _join_turn_texts(
         text for turn in turns if (text := _assessable_turn_text(turn)) is not None
     )
 
