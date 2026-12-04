@@ -210,3 +210,8 @@ The user's audit report for S-Labs revision `002a9dd18514abd021869823d6b0429b386
 ### Agentic candidate adapter — 2026-12-04
 
 A pinned candidate-only adapter for 3nesdeniz Agentic Prompt-Injection 5K is now present on the active compute branch. It verifies caller-supplied Parquet bytes against published SHA-256 values and validates source rows while preserving upstream split membership and metadata. It deliberately does not download files, assign D-018 labels, invent group IDs, create approved D-019 samples, or connect to training. See `docs/PRIMARY_TRAINING_DATASET.md` and `docs/DATASET_MAINTAINER_QUESTIONS.md`. CI is pending; no real dataset file or model weight has been changed.
+
+
+## 2026-12-04 — Approved training path
+
+The D-019-gated training API and CLI are implemented. Training uses approved train groups only, threshold selection uses validation only, frozen-test content is integrity-hashed but not evaluated, and candidate artifacts are kept separate from the live detector. External data admission remains blocked; no production weights have been changed.
