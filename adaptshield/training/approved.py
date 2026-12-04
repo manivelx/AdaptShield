@@ -49,11 +49,11 @@ def _metrics(labels: list[int], probabilities: list[float], threshold: float) ->
     false_positives = sum(label == 0 and prediction == 1 for label, prediction in zip(labels, predictions))
     false_positive_rate = false_positives / max(1, true_negatives + false_positives)
     return {
-        "threshold": round(threshold, 6),
+        "threshold": threshold,
         "precision": round(float(precision_score(labels, predictions, zero_division=0)), 4),
         "recall": round(float(recall_score(labels, predictions, zero_division=0)), 4),
         "f1": round(float(f1_score(labels, predictions, zero_division=0)), 4),
-        "false_positive_rate": round(false_positive_rate, 4),
+        "false_positive_rate": false_positive_rate,
     }
 
 
