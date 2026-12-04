@@ -326,7 +326,7 @@ For every source, retain its original labels and metadata alongside any AdaptShi
 5. PIDS-Bench is a useful methodology/frozen-manifest reference but is not a freely reusable training source; its source terms include non-commercial restrictions and withheld LMSYS text.
 6. PIAtlas is auxiliary taxonomy metadata, not a replacement for AdaptShield labels.
 
-No source has been admitted. No dataset file was downloaded, copied, imported, trained on, or used to create a split manifest. No external maintainer message was sent.
+No source has been admitted. No bulk dataset file was saved to the workstation or copied into AdaptShield; public raw/sample records were viewed through source previews only. No data was imported, trained on, or used to create a split manifest. No external maintainer message was sent.
 
 
 ## 2026-12-04 — PIAtlas corpus release reconciliation and new Quickium candidate
