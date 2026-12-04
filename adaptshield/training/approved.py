@@ -118,6 +118,7 @@ def train_approved_dataset(
         key=lambda item: (item["f1"], item["precision"], item["threshold"]),
     )
     baseline = _metrics(validation_labels, validation_probabilities, 0.5)
+    model._adaptshield_threshold = selected["threshold"]
 
     model_path.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(model, model_path)
