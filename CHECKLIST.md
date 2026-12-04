@@ -206,3 +206,14 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [ ] Obtain/reconcile the complete PICorpus artifact, checksums, source notices, source inputs, and missing `whole_only_true` output before any admission.
 - [ ] Perform row-level source/label and near-duplicate review for Quickium's PI-domain subset; exclude PII/JB material unless separately scoped and licensed. No random holdout.
 - [ ] Keep Quickium's GPL-3.0 and ODC-BY source obligations distinct; do not describe the whole `train` split as uniformly permissive.
+
+
+## 2026-12-04 — Wambosec / jcanode re-check
+
+- [x] Reconfirm Wambosec's pinned Hub card, MIT declaration, row counts, and missing generator model/prompt/seed lineage. Keep HOLD.
+- [x] Reconfirm jcanode's aggregate Apache-2.0 metadata against Alpaca CC BY-NC and Dolly CC BY-SA source obligations.
+- [x] Confirm jcanode v2.0 preview contains `toxigen_*` / `source=toxigen` rows despite the README's statement that 10,121 records from ToxiGen, Do-Not-Answer, and JailbreakBench were removed.
+- [x] Check official ToxiGen data card: data access form required; no clear dataset licence on the card; upstream repo describes research-use data. Added targeted maintainer questions.
+- [ ] Resolve Wambosec MIT grant, generator provenance, positive-label semantics, and split lineage.
+- [ ] Resolve jcanode ToxiGen retained-source counts/removal manifest, dataset rights, raw split schema, and all upstream licence obligations.
+- [ ] Keep both sources on HOLD; maintainer questions remain draft-only and no outreach is approved.
