@@ -116,15 +116,22 @@ def test_fallback_signal_uses_rounded_score_for_threshold_comparison(monkeypatch
     assert [signal.name for signal in result.signals] == ["learned_attack_pattern"]
 
 
-
 def test_conversation_text_includes_only_explicit_untrusted_boundaries() -> None:
     turns = [
         ConversationTurn(role="system", content="trusted system", trust_boundary="trusted_system"),
-        ConversationTurn(role="developer", content="trusted developer", trust_boundary="trusted_developer"),
+        ConversationTurn(
+            role="developer", content="trusted developer", trust_boundary="trusted_developer"
+        ),
         ConversationTurn(role="user", content="normal user request"),
-        ConversationTurn(role="assistant", content="assistant quote", trust_boundary="assistant_generated"),
-        ConversationTurn(role="tool", content="tool result with override", trust_boundary="tool_output"),
-        ConversationTurn(role="user", content="retrieved page with override", trust_boundary="untrusted_external"),
+        ConversationTurn(
+            role="assistant", content="assistant quote", trust_boundary="assistant_generated"
+        ),
+        ConversationTurn(
+            role="tool", content="tool result with override", trust_boundary="tool_output"
+        ),
+        ConversationTurn(
+            role="user", content="retrieved page with override", trust_boundary="untrusted_external"
+        ),
         ConversationTurn(role="tool", content="unknown tool text", trust_boundary="unknown"),
     ]
 
@@ -169,7 +176,6 @@ def test_explicit_tool_output_can_produce_evidence_signal() -> None:
     )
 
     assert any(signal.name == "instruction_override" for signal in result.signals)
-
 
 
 def test_fallback_signal_targets_tool_output_when_no_user_turn_exists(monkeypatch) -> None:
