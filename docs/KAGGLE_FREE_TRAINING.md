@@ -33,7 +33,7 @@ Every sample must pass `eligible_for_training`; every group must be assigned exa
 
 ## Evaluation policy
 
-The current approved trainer fits on train groups and selects the threshold on validation groups. It deliberately does not evaluate frozen-test records. Do not tune against frozen test. After architecture and threshold are locked, run one separate frozen-test evaluation and record precision, recall, F1, confusion matrix, false-positive rate, false-negative rate, per-family results and cross-source results where supported.
+The current approved trainer fits on train groups and selects the threshold on validation groups. It deliberately does not evaluate frozen-test records. Do not tune against frozen test. After architecture and threshold are locked, run one separate frozen-test evaluation and record precision, recall, F1, confusion matrix, false-positive rate, false-negative rate, per-family results and cross-source results where supported. The default validation threshold policy enforces a 5% false-positive-rate ceiling and maximizes recall within that constraint.
 
 ## Transformer/GPU stage
 
