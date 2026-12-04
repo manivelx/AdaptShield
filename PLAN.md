@@ -182,3 +182,14 @@ Next steps:
 The candidate-only source adapter is now implemented in `adaptshield.evaluation.horizon`. It verifies a caller-supplied local file against the pinned SHA-256, applies the exact three-boolean headline predicate to caller-parsed rows, preserves the original row and `sid`, and defaults to a hard 1,436 selected-row assertion. It does not download or parse Parquet, infer D-018 labels, construct `EvaluationCase`, or connect to training.
 
 Next: obtain explicit evaluation-use approval before retrieval; then verify the source file, perform the AdaptShield-specific duplicate/privacy/D-018 review, and only then consider a frozen external evaluation artifact. No Horizon data has been downloaded or processed.
+
+
+## Training-source decision handoff — 2026-12-04
+
+The first admission candidates are now ranked in `docs/TRAINING_SOURCE_DECISION.md`:
+
+1. 3nesdeniz Agentic Prompt-Injection 5K — first agentic candidate, conditional on maintainer-provided scenario/template lineage and trustworthy trust-boundary mapping.
+2. S-Labs Prompt Injection Detection Dataset — direct-input candidate, conditional on D-018 re-annotation, duplicate/split audit, and reproducible provenance review.
+3. Neuralchemy's aggregate corpus is excluded because its source table includes Research-only material under an aggregate Apache-2.0 label.
+
+No external rows have been imported or admitted. Do not train on upstream binary labels. The current runtime contract has no trust-boundary field and the detector scores user-role turns only; the legacy trainer bypasses D-019 admission and reports only in-sample training accuracy. Implement these dependencies before external training. The next increment is source audit + runtime trust-boundary support, not a speculative weight refresh. PR #7 remains draft/open/unmerged.
