@@ -138,3 +138,10 @@ Do not admit any source, create actual split manifests, or train until all gates
 - PICorpus is a high-value attack-only candidate on paper (444,498 distinct instructions, MIT source claims), but the pinned public GitHub tree does not expose the complete release artifacts or the merge script's `whole_only_true` output/source inputs/third-party notices. Resolve this before considering corpus admission.
 - Quickium Prompt Security v0 is a watchlist candidate only. Its labels are inherited safe/unsafe labels across PI/JB/PII domains, it has no eval split, and near-duplicates remain after exact-hash dedup. Its `train` split contains GPL-3.0 and ODC-BY material; `train_nc` is CC BY-NC.
 - Continue to keep taxonomy codes, prompt-injection target labels, attack outcomes, and licence/provenance metadata separate.
+
+
+### Wambosec / jcanode follow-up blockers — 2026-12-04
+
+- Wambosec: resolve generator lineage, exact MIT grant, positive-label scope, and grouped train/test integrity.
+- jcanode: reconcile ToxiGen-prefixed/source-tagged preview rows with the contamination-removal statement; obtain ToxiGen dataset rights/access terms, per-split counts, and removal manifest. Also resolve Alpaca/Dolly source obligations and viewer schema error.
+- The maintainer clarification document is still a draft. No outreach without explicit approval.
