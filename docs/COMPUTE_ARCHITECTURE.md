@@ -1,9 +1,10 @@
 # GitHub Compute Architecture
 
-**Status:** Initial architecture approved for implementation  
+**Status:** Implemented in reviewable increments  
 **Compute strategy:** GitHub-hosted compute first  
 **Baseline branch:** `phase-0/baseline-hardening`  
-**Implementation branch:** `feat/github-compute-architecture`
+**Architecture implementation:** `feat/github-compute-architecture`  
+**Quality-gates implementation:** `feat/compute-quality-gates`
 
 ## 1. Decision
 
@@ -18,21 +19,25 @@ This is a compute-placement decision, not a reduction in the project's research 
 | Workload | Initial execution location | Policy |
 |---|---|---|
 | Unit, integration, schema and regression tests | GitHub-hosted Ubuntu runner | Required on every pull request |
-| Packaging and editable installation | GitHub-hosted Ubuntu runner | Required on every pull request |
+| Lint and import-order checks | GitHub-hosted Ubuntu runner | Required on every pull request |
+| Formatting verification | GitHub-hosted Ubuntu runner | Required on every pull request |
+| Dependency vulnerability audit | GitHub-hosted Ubuntu runner | Required on every pull request |
+| Dependency licence inventory | GitHub-hosted Ubuntu runner | Report-only pending project licence policy |
+| Package build | GitHub-hosted Ubuntu runner | Required on every pull request |
 | Classical TF-IDF + logistic-regression training | GitHub-hosted CPU runner | Deterministic smoke run; no GPU |
 | Small synthetic evaluation | GitHub-hosted CPU runner | Required; report fixture scope honestly |
 | Dataset schema, hashes and split-leakage checks | GitHub-hosted CPU runner | Required as the data pipeline is implemented |
-| Lint, formatting and static type checks | GitHub-hosted CPU runner | Add when project configuration and rules are agreed |
+| Static type checks | GitHub-hosted CPU runner | Defer until public interfaces stabilize |
 | Interactive API development and debugging | Developer workstation | Optional local workflow |
 | Large-scale dataset preparation | Workstation or explicitly provisioned cloud job | Never assume hosted-runner capacity |
 | Transformer fine-tuning or GPU evaluation | Separate, explicitly approved GPU environment | Not part of initial CI; never silently fall back to a paid runner |
 | Release validation and provenance manifest | GitHub Actions | Required before a tagged release |
 
-The current classifier is scikit-learn based. It does not need the GT 740 or CUDA. The initial workflow should remain compatible with ordinary hosted CPU runners.
+The current classifier is scikit-learn based. It does not need a local GPU or CUDA. The initial workflow should remain compatible with ordinary hosted CPU runners.
 
 ## 3. CI workflow contract
 
-Every pull request must run a clean installation, test suite, model-training smoke test, and synthetic evaluator. Push validation must include `main`, `phase-0/**`, `feat/**`, and `refine/**`.
+Every pull request must run a clean installation, quality checks, test suite, model-training smoke test, synthetic evaluator, and package build. Push validation must include `main`, `phase-0/**`, `feat/**`, and `refine/**`.
 
 Workflow requirements:
 
@@ -44,7 +49,8 @@ Workflow requirements:
 - Do not use repository secrets in test jobs.
 - Do not upload conversation contents, credentials, or private datasets as artifacts.
 - Keep training output in a temporary runner directory.
-- Fail the job when tests, training, or evaluation commands fail.
+- Fail the job when tests, lint, formatting, dependency audit, training, evaluation, or package build commands fail.
+- Generate a dependency licence inventory for review. Do not invent an allowlist until the repository's own licence and distribution policy are decided.
 - Do not treat a green CI run on synthetic fixtures as evidence of real-world detection accuracy.
 
 The workflow must not publish releases, deploy services, write repository contents, or change branch protection.
@@ -52,6 +58,8 @@ The workflow must not publish releases, deploy services, write repository conten
 ## 4. Artifact and reproducibility policy
 
 Initial CI produces no long-lived model artifact. The training smoke test writes to a temporary path and verifies that the training command completes.
+
+The training pipeline uses a fixed classifier random state. A regression test trains two independent model artifacts and compares predictions over the same fixed probes. This checks deterministic model behavior without relying on byte-for-byte equality of serialized joblib files.
 
 When benchmark artifacts are introduced, each report must identify:
 
@@ -115,17 +123,19 @@ Do not add a self-hosted runner merely to avoid hosted-runner limits. A self-hos
 
 ### Compute Phase A — CI foundation
 - [x] Select GitHub-hosted CPU runners as the primary automated compute.
-- [ ] Add this architecture document.
-- [ ] Trigger push validation on the Phase 0 branch family.
-- [ ] Apply least-privilege permissions and concurrency cancellation.
-- [ ] Validate the workflow on a pull request.
+- [x] Add this architecture document.
+- [x] Trigger push validation on the Phase 0 branch family.
+- [x] Apply least-privilege permissions and concurrency cancellation.
+- [x] Validate the workflow on a pull request.
 
 ### Compute Phase B — Quality gates
-- [ ] Add lint and formatting checks.
-- [ ] Add type checking after public interfaces stabilize.
-- [ ] Add dependency vulnerability and licence review.
-- [ ] Add package build/install verification.
-- [ ] Add deterministic seed and output-integrity tests.
+- [x] Add lint and import-order checks with Ruff.
+- [x] Add formatting verification with Ruff.
+- [ ] Add type checking after public interfaces stabilize (deferred).
+- [x] Add installed third-party dependency vulnerability scanning with pip-audit using a pinned `pip list --exclude-editable` inventory and `pip-audit --no-deps`; Phase B runs #121/#122 and Phase 0 runs #160/#161 passed with no known vulnerabilities found.
+- [x] Add dependency licence inventory; policy enforcement remains pending a repository licence decision.
+- [x] Add source and wheel package build verification.
+- [x] Add deterministic training behavior and artifact-loadability regression coverage.
 
 ### Compute Phase C — Evaluation integrity
 - [ ] Add dataset schema and provenance validation.
@@ -142,14 +152,8 @@ Do not add a self-hosted runner merely to avoid hosted-runner limits. A self-hos
 
 ## 9. Completion criteria for this increment
 
-This increment is complete only when:
+The Phase A compute foundation is complete when CI triggers for pull requests and Phase 0 pushes, workflow permissions are read-only, superseded runs are cancelled, and tests, training smoke test and synthetic evaluation complete successfully without secrets or write permissions.
 
-- the architecture document is merged;
-- CI triggers for pull requests and Phase 0 pushes;
-- workflow permissions are read-only;
-- superseded runs are cancelled;
-- the workflow completes tests, training smoke test and synthetic evaluation successfully;
-- no repository secrets or write permissions are needed;
-- the pull request remains reviewable and unmerged until approved.
+Phase B quality gates are complete only when the new workflow passes. Type checking and licence-policy enforcement remain explicitly deferred for the reasons above.
 
 A successful workflow proves that the checked-in pipeline ran in the specified environment. It does not prove production readiness, prevention capability, or real-world detection performance.

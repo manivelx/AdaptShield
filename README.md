@@ -22,9 +22,9 @@ The repository currently contains an offline classical-ML prototype:
 - **User-turn analysis:** the current classifier uses user-authored turns and excludes system, developer, assistant, and tool turns from classifier text.
 - **Signals:** a small set of explicit phrase patterns can attach turn-level evidence; otherwise a learned-pattern signal may be emitted when the model score crosses the configured threshold.
 - **API:** POST /analyze and GET /health.
-- **Rule drafting:** a flagged assessment can produce a text rule draft. This is not an executable policy engine and is not enforced against an upstream model.
+- **Rule drafting:** a flagged assessment can produce an explicitly non-executable text draft requiring human review. It does not block traffic, log events, or retrain a model.
 - **Synthetic evaluation:** a separate small synthetic fixture runner reports confusion counts, precision, recall, and F1; independence from the training distribution has not been established.
-- **Tests and CI:** pytest tests and a GitHub Actions workflow are present. Their latest execution result is not asserted here.
+- **Tests and CI:** the current GitHub Actions quality workflow passed on PR #7 head `184844b18a90d8f9cb65b0869e3c47848b4a84cb` (push run #359 and PR run #360): 55 tests passed, dependency audit reported no known vulnerabilities, and training, synthetic evaluation, and package builds completed. Synthetic fixture metrics are not real-world performance.
 
 ### Current data and evaluation limits
 
@@ -85,7 +85,7 @@ The next major research milestone is to evolve the current detector into a measu
 7. Retrain Blue and re-evaluate on the untouched frozen set, cross-source set, and a fresh Red run.
 8. Publish per-round evasion rate, benign false-positive rate, recall, and latency.
 
-See ROADMAP.md for the staged plan and acceptance gates.
+See ROADMAP.md for the staged plan and acceptance gates. The current API and detector semantics are documented in [Prototype Behaviour](docs/PROTOTYPE_BEHAVIOR.md).
 
 ## Security and privacy
 
@@ -95,7 +95,7 @@ See ROADMAP.md for the staged plan and acceptance gates.
 - Do not train on unreviewed Red output.
 - Preserve original text when adding normalisation in future versions.
 - Keep frozen evaluation data isolated from training and tuning.
-- The current model is loaded with joblib. Only load model artifacts from trusted local sources; joblib/pickle-based formats are unsafe for untrusted artifacts.
+- Serialized models use joblib/pickle and can execute code during loading. The application trains in memory by default and loads an artifact only when `ADAPTSHIELD_TRUSTED_MODEL_PATH` explicitly points to a trusted local artifact. Never configure this with an untrusted file.
 - Use AdaptShield only for defensive evaluation and systems you own or are authorised to assess.
 
 ## Known limitations
@@ -111,6 +111,27 @@ See ROADMAP.md for the staged plan and acceptance gates.
 ## Repository status
 
 This README separates what exists today from planned research. A feature is complete only after its implementation, relevant tests, documentation, and user-run evidence are available. See ROADMAP.md.
+
+## Development continuity and project documentation
+
+The repository is the durable source of truth for ongoing work. Before continuing in a new session, read these files and follow their recorded state:
+
+- [PROJECT_RULES.md](PROJECT_RULES.md) — mandatory development, safety, branch-protection, and large-output collection rules.
+- [PLAN.md](PLAN.md) — canonical execution workflow and phase sequencing.
+- [ROADMAP.md](ROADMAP.md) — research phases and acceptance gates.
+- [CHECKLIST.md](CHECKLIST.md) — evidence-based task and CI progress ledger.
+- [DECISIONS.md](DECISIONS.md) — architecture and workflow decisions.
+- [CHANGELOG.md](CHANGELOG.md) — meaningful implementation and validation history.
+- [New-chat continuation prompt](docs/NEW_CHAT_PROMPT.md) — reusable prompt for resuming this project.
+- [Compute architecture](docs/COMPUTE_ARCHITECTURE.md) — CI and compute placement contract.
+- [Dataset schema](docs/DATASET_SCHEMA.md) — versioned conversation sample, provenance, review, and mutation-lineage contract.
+- [Dataset candidate research](docs/DATASET_RESEARCH.md) — preliminary source, licence, provenance, and label-quality review; no dataset is approved yet.
+- [Wambosec sample audit](docs/WAMBOSEC_SAMPLE_AUDIT.md) — preview-level label/provenance findings for the first candidate; not approved for training.
+- [jcanode review](docs/JCANODE_REVIEW.md) — mixed upstream licence, viewer schema, and provenance blockers; not approved for training.
+- [Label policy v1.0.0](docs/LABEL_POLICY.md) — accepted conversation-level target separating instruction hijacking, benign analysis, out-of-scope harmful requests, and ambiguous cases.
+- [Dataset splits](docs/DATASET_SPLITS.md) — group-level manifests, mutation lineage validation, and frozen-test integrity hashes.
+
+When substantial workstation diagnostics are needed, provide a safe, preferably read-only script that writes a report file and ask for the report attachment instead of requesting a large terminal paste. For small outputs, request concise direct output.
 
 ## License
 

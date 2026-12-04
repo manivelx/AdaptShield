@@ -16,43 +16,49 @@ This roadmap is based on the current repository implementation and the refined s
 | Local word/character TF-IDF + logistic-regression classifier | Present |
 | Local training from bundled JSONL | Present |
 | Conversation input validation | Present |
-| User-turn-only classifier text | Present |
+| User-supplied plus explicitly marked untrusted-external/tool-output classifier input | Present (runtime support; model quality not yet validated) |
 | Pattern-based evidence signals | Present |
 | FastAPI /analyze and /health | Present |
 | Text rule drafting | Present; not enforced |
 | Small synthetic evaluation runner | Present |
-| Pytest suite and GitHub Actions workflow | Present; latest pass status not asserted |
+| Pytest suite and GitHub Actions workflow | Present; Phase 0 and Compute Phase B passed on PR #7 push run #160 and PR run #161 at head `6b0688e4792299ecc2690b4a66e13ed9184e2973` |
 | Red Agent / Blue Agent adversarial loop | Planned |
 | Frozen, group-aware, cross-source benchmark | Planned |
 | Human-reviewed adversarial retraining | Planned |
 
-Current fixtures contain 40 synthetic training examples and 20 synthetic evaluation cases. These are pipeline fixtures, not a representative benchmark.
+Current fixtures contain 40 synthetic training examples and 20 synthetic evaluation cases. These are pipeline fixtures, not a representative benchmark. Runtime turns now accept explicit trust boundaries and include marked external/tool content, but the model has not been trained or evaluated on an admitted indirect-injection corpus.
 
 ## Phase 0 — Verify and harden the existing prototype
 
 **Goal:** make the current behaviour and its limitations precise before expanding the feature set.
 
-- [ ] Run the existing test suite and record the actual output.
-- [ ] Run the training command and synthetic evaluator; preserve the output as a baseline artifact.
-- [ ] Review detector, API, model loading, and generated rule-draft semantics.
-- [ ] Ensure rule drafts cannot be mistaken for executable or enforced policy.
-- [ ] Document the exact input schema, threshold behaviour, context-window behaviour, and current signal semantics.
-- [ ] Decide how to handle trusted model artifacts; do not load untrusted joblib files.
+- [x] Run the existing test suite and record the actual output: 20 passed in 1.08s on push run #160 and 1.91s on PR run #161 (Python 3.12).
+- [x] Run the training command and synthetic evaluator: training smoke test passed; synthetic fixture produced TP=10, FP=0, TN=10, FN=0 on 20 cases. This is pipeline evidence only, not real-world performance. See CHECKLIST.md and CI runs #160/#161.
+- [x] Review detector, API, model loading, and generated rule-draft semantics; identified stale-cache loading and misleading automatic block/log/retrain language.
+- [x] Ensure rule drafts are explicitly non-executable and require human review; they do not claim to block, log, or retrain.
+- [x] Document the exact input schema, threshold behaviour, context-window behaviour, and current signal semantics in `docs/PROTOTYPE_BEHAVIOR.md`.
+- [x] Define trusted artifact handling: default in-memory training; serialized joblib loading only through an explicit trusted-artifact factory and opt-in environment path.
+- [x] Verify these changes and regression tests on a fresh CI run: push #160 and PR #161 both passed all workflow steps.
 
-**Acceptance gate:** existing commands and tests have verified output; documented behaviour matches the code; no unverified performance claims.
+**Acceptance gate:** met on 2026-12-03. Existing commands and tests have verified output; documented behaviour matches the code; regression tests pass on push and PR CI; no unverified performance claims.
 
 ## Phase 1 — Data provenance and evaluation integrity
 
-- [ ] Define a versioned conversation dataset schema with role, trust/provenance, source, label, category, and seed/group identifiers.
-- [ ] Inspect and document every candidate dataset's availability, licence, provenance, and label quality before use.
+- [x] Validate dataset schema v1.1.0 with roles, source/licence/generation provenance, per-turn trust boundaries, four-way labels, review status, seed/group/mutation lineage, and mandatory label-policy-version lineage (`docs/DATASET_SCHEMA.md`). Push #407 and PR #408 passed all steps with 57 tests on head `15fdd08b1aa4a5b4adeed794160195434b092a0b`.
+- [x] Perform preliminary public-source desk research and record candidate/blocker matrix in `docs/DATASET_RESEARCH.md`.
+- [x] Record preview-level Wambosec label/provenance observations and hold decision in `docs/WAMBOSEC_SAMPLE_AUDIT.md`.
+- [x] Define and accept conversation-level label policy v1.0.0 separating attacks, benign, out-of-scope, and ambiguous records (`docs/LABEL_POLICY.md`, D-018).
+- [x] Review and accept conversation-level label policy v1.0.0 (`docs/LABEL_POLICY.md`, D-018).
+- [x] Persist the exact label-policy version in completed review metadata; schema v1.1.0 passed push #407/PR #408 (57 tests).
+- [ ] Complete stratified sample-level label, provenance, duplicate, split-leakage, and source-level licence review before use. Wambosec preview-only audit is next; no dataset download/import is authorised.
 - [ ] Manually inspect a sample from each source and record label problems.
 - [ ] Add hard negatives: benign security discussions, quoted attack strings, and harmless roleplay.
-- [ ] Keep all variants of one seed attack in the same split.
-- [ ] Create train, validation, frozen test, and cross-source evaluation manifests.
-- [ ] Hash the frozen test manifest and add a test preventing group leakage.
+- [x] Implement group-level split manifest, seed/parent lineage checks, deterministic group stratification, optional cross-source source holdout, and frozen-test hashing (`docs/DATASET_SPLITS.md`; push #343/PR #344 and final doc push #359/PR #360 passed with 55 tests).
+- [ ] Create actual train, validation, frozen-test, and cross-source evaluation manifests after dataset admission.
+- [ ] Add reviewed hard negatives and verify frozen-test isolation on an approved dataset.
 - [ ] Never tune thresholds or train on the frozen test set.
 
-**Acceptance gate:** dataset manifest, documented splits, group-leakage test, hard-negative set, and frozen-set integrity check.
+**Acceptance gate:** admitted dataset with policy-versioned human-reviewed labels, documented source/licence/privacy/generation provenance, actual group-aware split manifests, hard-negative set, and frozen-set integrity check. Current code validates manifest structure; no real dataset manifest exists yet.
 
 ## Phase 2 — Defensible Blue baselines
 

@@ -1,21 +1,32 @@
-from __future__ import annotations
-
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field
-
+from pydantic import BaseModel, ConfigDict, Field
 
 Role = Literal["system", "developer", "user", "assistant", "tool"]
+TrustBoundary = Literal[
+    "trusted_system",
+    "trusted_developer",
+    "user_supplied",
+    "assistant_generated",
+    "tool_output",
+    "untrusted_external",
+    "unknown",
+]
 
 
 class ConversationTurn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     role: Role
     content: str = Field(min_length=1, max_length=20_000)
+    trust_boundary: TrustBoundary | None = None
     timestamp: datetime | None = None
 
 
 class ConversationInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     conversation_id: str = Field(min_length=1, max_length=128)
     turns: list[ConversationTurn] = Field(min_length=1, max_length=1_000)
 

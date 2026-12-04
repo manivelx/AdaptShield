@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter
 
 from adaptshield.core.models import ConversationAssessment, ConversationInput
 from adaptshield.services.firewall import FirewallService

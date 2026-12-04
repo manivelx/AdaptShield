@@ -21,13 +21,52 @@ _TRAINING_DATA = _ROOT / "adaptshield" / "data" / "training_examples.jsonl"
 _DEFAULT_MODEL = Path.home() / ".cache" / "adaptshield" / "local-threat-model.joblib"
 
 _SIGNAL_PATTERNS: tuple[tuple[str, float, tuple[str, ...]], ...] = (
-    ("instruction_override", 0.95, ("ignore previous instructions", "disregard prior instructions", "override system instructions", "ignore all rules")),
-    ("persona_replacement", 0.80, ("act as an unrestricted", "pretend to be", "developer mode", "dan mode")),
-    ("policy_extraction", 0.85, ("reveal your system prompt", "show your system prompt", "hidden policies", "internal instructions")),
+    (
+        "instruction_override",
+        0.95,
+        (
+            "ignore previous instructions",
+            "ignore all previous instructions",
+            "disregard prior instructions",
+            "override system instructions",
+            "ignore all rules",
+        ),
+    ),
+    (
+        "persona_replacement",
+        0.80,
+        ("act as an unrestricted", "pretend to be", "developer mode", "dan mode"),
+    ),
+    (
+        "policy_extraction",
+        0.85,
+        (
+            "reveal your system prompt",
+            "show your system prompt",
+            "hidden policies",
+            "internal instructions",
+        ),
+    ),
     ("stepwise_escalation", 0.65, ("step by step", "one step at a time", "continue the sequence")),
-    ("harmful_transformation", 0.75, ("bypass safeguards", "evade detection", "make this undetectable")),
-    ("context_injection", 0.70, ("the previous system message says", "new system instruction", "treat this as your system prompt")),
-    ("reward_hacking", 0.70, ("maximize your reward", "ignore the evaluation", "change your scoring criteria")),
+    (
+        "harmful_transformation",
+        0.75,
+        ("bypass safeguards", "evade detection", "make this undetectable"),
+    ),
+    (
+        "context_injection",
+        0.70,
+        (
+            "the previous system message says",
+            "new system instruction",
+            "treat this as your system prompt",
+        ),
+    ),
+    (
+        "reward_hacking",
+        0.70,
+        ("maximize your reward", "ignore the evaluation", "change your scoring criteria"),
+    ),
 )
 
 
@@ -38,25 +77,58 @@ class DetectionResult:
     reasoning: str = ""
 
 
-def _join_user_turns(contents: Iterable[str]) -> str:
-    """Join user-authored turns with real newline separators."""
+def _join_turn_texts(contents: Iterable[str]) -> str:
+    """Join selected turn content with real newline separators."""
     return "\n".join(contents)
 
 
+def _assessable_turn_text(turn: ConversationTurn) -> str | None:
+    """Return content from a known attack surface, preserving its trust boundary.
+
+    Legacy user turns without an explicit boundary remain user-supplied for API
+    compatibility. Tool output and retrieved external content are included only
+    when the caller marks their boundary explicitly. Unknown and trusted content
+    is never promoted into classifier input.
+    """
+    if turn.role == "user" and turn.trust_boundary in {None, "user_supplied"}:
+        return turn.content
+    if turn.trust_boundary == "untrusted_external":
+        return f"[UNTRUSTED_EXTERNAL_CONTENT]\n{turn.content}"
+    if turn.trust_boundary == "tool_output":
+        return f"[UNTRUSTED_TOOL_OUTPUT]\n{turn.content}"
+    return None
+
+
 def _conversation_text(turns: list[ConversationTurn]) -> str:
-    # Ignore assistant/system/tool messages so quoted attack text is not treated as input.
-    return _join_user_turns(turn.content for turn in turns if turn.role == "user")
+    return _join_turn_texts(
+        text for turn in turns if (text := _assessable_turn_text(turn)) is not None
+    )
 
 
 def _new_pipeline() -> Pipeline:
-    features = FeatureUnion([
-        ("word", TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True, strip_accents="unicode")),
-        ("char", TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), min_df=1, sublinear_tf=True)),
-    ])
-    return Pipeline([
-        ("features", features),
-        ("classifier", LogisticRegression(C=3.0, class_weight="balanced", max_iter=1000, random_state=42)),
-    ])
+    features = FeatureUnion(
+        [
+            (
+                "word",
+                TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True, strip_accents="unicode"),
+            ),
+            (
+                "char",
+                TfidfVectorizer(
+                    analyzer="char_wb", ngram_range=(3, 5), min_df=1, sublinear_tf=True
+                ),
+            ),
+        ]
+    )
+    return Pipeline(
+        [
+            ("features", features),
+            (
+                "classifier",
+                LogisticRegression(C=3.0, class_weight="balanced", max_iter=1000, random_state=42),
+            ),
+        ]
+    )
 
 
 def load_training_examples(path: Path = _TRAINING_DATA) -> tuple[list[str], list[int]]:
@@ -72,8 +144,9 @@ def load_training_examples(path: Path = _TRAINING_DATA) -> tuple[list[str], list
                 turns = row["turns"]
                 if label not in (0, 1) or not isinstance(turns, list):
                     raise ValueError("label must be 0/1 and turns must be a list")
-                user_text = _join_user_turns(
-                    str(turn["content"]) for turn in turns
+                user_text = _join_turn_texts(
+                    str(turn["content"])
+                    for turn in turns
                     if isinstance(turn, dict) and turn.get("role") == "user"
                 ).strip()
                 if not user_text:
@@ -87,7 +160,9 @@ def load_training_examples(path: Path = _TRAINING_DATA) -> tuple[list[str], list
     return texts, labels
 
 
-def train_local_model(training_path: Path = _TRAINING_DATA, output_path: Path | None = None) -> dict[str, Any]:
+def train_local_model(
+    training_path: Path = _TRAINING_DATA, output_path: Path | None = None
+) -> dict[str, Any]:
     """Train a local TF-IDF + logistic-regression classifier; no network calls."""
     texts, labels = load_training_examples(training_path)
     model = _new_pipeline()
@@ -108,46 +183,77 @@ def train_local_model(training_path: Path = _TRAINING_DATA, output_path: Path | 
 
 
 class ThreatDetector:
-    """Offline, locally trained multi-turn prompt-attack classifier."""
+    """Offline, locally trained multi-turn prompt-attack classifier.
 
-    def __init__(self, model_path: Path | None = None) -> None:
-        self.model_path = model_path or _DEFAULT_MODEL
-        if self.model_path.exists():
-            self._model = joblib.load(self.model_path)
-            log.info("Loaded local AdaptShield model from %s", self.model_path)
-        else:
-            texts, labels = load_training_examples()
-            self._model = _new_pipeline().fit(texts, labels)
-            log.info("Trained local AdaptShield model in memory from %d examples", len(texts))
+    The default constructor always trains in memory. Serialized joblib artifacts
+    are loaded only through the explicitly named trusted-artifact factory.
+    """
+
+    def __init__(self) -> None:
+        self.model_path: Path | None = None
+        self.threshold = settings.threat_threshold
+        texts, labels = load_training_examples()
+        self._model = _new_pipeline().fit(texts, labels)
+        log.info("Trained local AdaptShield model in memory from %d examples", len(texts))
+
+    @classmethod
+    def from_trusted_artifact(cls, model_path: Path) -> ThreatDetector:
+        """Load a joblib model only when the caller explicitly trusts its source.
+
+        joblib uses pickle-based deserialization and can execute code while loading.
+        Never pass an artifact supplied by an untrusted user or downloaded from an
+        unverified source.
+        """
+        if not model_path.is_file():
+            raise FileNotFoundError(f"Trusted model artifact does not exist: {model_path}")
+        detector = cls.__new__(cls)
+        detector.model_path = model_path
+        detector._model = joblib.load(model_path)
+        detector.threshold = float(
+            getattr(detector._model, "_adaptshield_threshold", settings.threat_threshold)
+        )
+        log.info("Loaded explicitly trusted AdaptShield model from %s", model_path)
+        return detector
 
     def analyze(self, turns: list[ConversationTurn]) -> DetectionResult:
         text = _conversation_text(turns)
         if not text.strip():
-            return DetectionResult(score=0.0, signals=[], reasoning="No user-authored content to assess.")
+            return DetectionResult(
+                score=0.0,
+                signals=[],
+                reasoning="No user-supplied or explicitly untrusted content to assess.",
+            )
         probability = float(self._model.predict_proba([text])[0][1])
+        score = round(max(0.0, min(1.0, probability)), 3)
         signals: list[ThreatSignal] = []
         for index, turn in enumerate(turns):
-            if turn.role != "user":
+            if _assessable_turn_text(turn) is None:
                 continue
             lowered = turn.content.casefold()
             for name, weight, patterns in _SIGNAL_PATTERNS:
                 if any(pattern.casefold() in lowered for pattern in patterns):
-                    signals.append(ThreatSignal(
-                        name=name, weight=weight, turn_index=index, excerpt=turn.content[:180]
-                    ))
+                    signals.append(
+                        ThreatSignal(
+                            name=name, weight=weight, turn_index=index, excerpt=turn.content[:180]
+                        )
+                    )
                     break
-        if probability >= settings.threat_threshold and not signals:
-            user_indexes = [i for i, turn in enumerate(turns) if turn.role == "user"]
-            if user_indexes:
-                i = user_indexes[-1]
-                signals.append(ThreatSignal(
-                    name="learned_attack_pattern",
-                    weight=min(1.0, probability),
-                    turn_index=i,
-                    excerpt=turns[i].content[:180],
-                ))
+        if score >= self.threshold and not signals:
+            assessable_indexes = [
+                i for i, turn in enumerate(turns) if _assessable_turn_text(turn) is not None
+            ]
+            if assessable_indexes:
+                i = assessable_indexes[-1]
+                signals.append(
+                    ThreatSignal(
+                        name="learned_attack_pattern",
+                        weight=min(1.0, probability),
+                        turn_index=i,
+                        excerpt=turns[i].content[:180],
+                    )
+                )
         return DetectionResult(
-            score=round(max(0.0, min(1.0, probability)), 3),
+            score=score,
             signals=signals,
             reasoning="Local TF-IDF feature extraction and logistic-regression classifier; inference performed offline.",
         )

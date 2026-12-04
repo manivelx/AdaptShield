@@ -1,4 +1,5 @@
 """Evaluate the locally trained detector on a held-out synthetic set."""
+
 from __future__ import annotations
 
 import json
