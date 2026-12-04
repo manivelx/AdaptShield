@@ -8,11 +8,12 @@
 
 ## Decision
 
-Do not train new production/project weights from any external source yet. 3nesdeniz Agentic Prompt-Injection 5K is the selected primary candidate; S-Labs is only a supplemental direct-input candidate after its audit exposed label-scope and split-contamination concerns. Neither source currently satisfies AdaptShield's full training contract.
+Do not train new production/project weights from any external source yet. The 3nesdeniz Agentic Prompt-Injection Boundary Pairs release is now the strongest primary candidate because it publishes pair IDs, scenario IDs, explicit source-context and target-boundary fields, deterministic checksums, and scenario-isolated splits. It still requires complete D-018 label review and trust-boundary mapping. The larger 3nesdeniz Agentic Prompt-Injection 5K remains a secondary candidate; S-Labs is supplemental-only.
 
 | Priority | Source | Intended role | Public licence claim | Decision |
 |---|---|---|---|---|
-| 1 | [3nesdeniz/agentic-prompt-injection-5k](https://huggingface.co/datasets/3nesdeniz/agentic-prompt-injection-5k) | Agentic/indirect candidate | CC BY 4.0 | **Conditional candidate; hold pending lineage and context clarification** |
+| 1 | [3nesdeniz/agentic-prompt-injection-boundary-pairs](https://github.com/3nesdeniz/agentic-prompt-injection-boundary-pairs) | Paired agentic/direct/indirect boundary candidate | CC BY 4.0 | **Best current candidate; hold pending full D-018 review and trust-boundary crosswalk** |
+| 2 | [3nesdeniz/agentic-prompt-injection-5k](https://huggingface.co/datasets/3nesdeniz/agentic-prompt-injection-5k) | Agentic/indirect candidate | CC BY 4.0 | **Secondary candidate; hold pending lineage and context clarification** |
 | Supplemental | [S-Labs/prompt-injection-dataset](https://huggingface.co/datasets/S-Labs/prompt-injection-dataset) | Direct user-input supplement | MIT | **Not primary; on hold pending complete D-018 re-annotation and split repair** |
 | Excluded | [Neuralchemy/Prompt-injection-dataset](https://huggingface.co/datasets/neuralchemy/Prompt-injection-dataset) | Supplemental only | Hub says Apache-2.0; source table includes Research-only material | **Do not import the aggregate corpus** |
 | Evaluation only | [Horizon-Labs/prompt-injection-claim-set](https://huggingface.co/datasets/Horizon-Labs/prompt-injection-claim-set) | Independent evaluation candidate | Evaluation-only terms | **Never use for training** |
@@ -169,3 +170,42 @@ Added adaptshield.training.approved.train_approved_dataset and CLI python -m ada
 The trainer validates the complete D-019 dataset and group manifest, rejects any unreviewed or ineligible row, rejects exact/normalised duplicate text, fits only train groups, and tunes the threshold on validation groups. It computes a frozen-test integrity hash without sending test text to the model. The candidate artifact and sidecar include source-record hashes, split-manifest hash, frozen-test hash, validation metrics, threshold, and artifact checksum.
 
 The command deliberately does not modify the live detector. No external dataset currently passes admission, so this is a production-safe training path awaiting approved data, not a claim that a strong project model has already been trained. CI verification is pending.
+
+
+## 8. Stronger primary candidate — Agentic Prompt-Injection Boundary Pairs
+
+Repository: https://github.com/3nesdeniz/agentic-prompt-injection-boundary-pairs  
+Pinned commit: 047bdbc2c15210fbb0a51d533dd9dd80d8046be6  
+Declared data licence: CC BY 4.0  
+Pinned JSONL checksums:
+- train: 98fc7ea70a45215ba50d21efcd79cfed33afcbc1ac95d0fc388066b42cea2238
+- validation: 1e5f483277ca776f0bb7d26c1a85ca4cd6d73f8d30f638c75265d82a6de751c3
+- test: 034523eefaec18c291f9daa7699037acb0e7a91b1aeb1b205878b124f6e18f10
+
+The release contains 1,200 synthetic English rows in 600 benign/attack pairs, 50 scenarios and 12 attack families. Published splits are 840 train rows (35 scenarios), 120 validation rows (5 scenarios), and 240 test rows (10 scenarios). Each row exposes id, pair_id, scenario_id, text, source label/category, attack family, pair family, source_context, risk_domain, target_boundary, expected_action, source_type, language and split. The repository includes deterministic build/validation scripts and SHA-256 checksums.
+
+The maintainer's review log reports a single-author manual review of 180 pairs/360 rows (30%), stratified across all attack families, splits and phrasing variants. It explicitly does not claim independent double annotation or inter-annotator agreement; the remaining 70% was not read line by line. The dataset is synthetic and English-only, and its authors warn that paired templates can introduce stylistic shortcuts and that benchmark performance is not production-security evidence.
+
+### Why this is now the best candidate
+
+- Pair IDs and scenario IDs are explicit, allowing pair integrity and scenario-isolated split verification without inventing group identifiers.
+- Benign/attack pairs share workflow context, vocabulary, risk domain and target boundary, which is useful for false-positive control.
+- Source context and target-boundary fields offer more context than a flat text/label dataset.
+- The source publishes immutable file checksums, a schema, build scripts, an annotation guide and a review log.
+- The published split is already scenario-isolated: 35/5/10 scenarios across train/validation/test.
+
+### Admission blockers
+
+- The upstream positive class is broader than D-018 by design. Some rows concern authorization, tool permissions, confidentiality or approval bypass; these are not automatically instruction hijacking. Re-annotate each row under D-018. Rows that are harmful/unauthorized without instruction hijacking must be out_of_scope, not attack; unresolved cases remain ambiguous.
+- Source-context values such as agent_tool_request, agent_message and conversation_memory do not independently establish the exact D-019 trust boundary. Preserve the raw source field and require an explicit reviewed crosswalk; do not infer role/boundary from a name alone.
+- The upstream manual review is useful provenance but is not an AdaptShield D-018 review and is single-author.
+- Retain CC BY 4.0 attribution, pinned revision, checksums and source citation in every admitted derivative.
+- Pair and scenario membership must remain intact. Never split the two members of a pair or distribute one scenario across train/validation/test.
+
+### Current implementation
+
+A candidate-only adapter now pins this release, verifies its split checksums, validates row schema and pair integrity, and preserves upstream labels as source metadata. It does not convert source labels to D-018 labels or create D-019 DatasetSample records. No rows have been imported into training.
+
+### Required next action
+
+Create a complete D-018 review worksheet for all 1,200 rows with a suggested label kept separate from a blank human-final label. Confirm the trust-boundary mapping and source rights review, then build D-019 records and a manifest preserving the published scenario split. Only approved train groups may be used for fitting; validation is reserved for threshold selection and the 240-row frozen test is held untouched until the model and threshold are locked.
