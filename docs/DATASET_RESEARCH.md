@@ -384,3 +384,14 @@ No source has been admitted. No bulk dataset file was saved to the workstation o
 ### Cross-candidate implication
 
 Do not equate binary `unsafe`, `malicious`, `jailbreak`, or `ataque` labels with AdaptShield's `attack`. D-018 is conversation-level and asks whether the sample contains an instruction-hijacking attempt. Harmful requests without a hijack are `out_of_scope`; quoted attack analysis may be `benign`. Preserve external labels as source metadata and make an independent AdaptShield annotation decision.
+
+
+### Horizon-Labs independent prompt-injection claim set — priority evaluation candidate
+
+- Separately reviewed the public claim set and pinned its exact revision `ecf175a9bd5b93ac1725aa23e33ecc512b0ad22c`; public Parquet SHA-256: `0970b9377942d6ae3d71350b17be47f3afb88a16cd298ec6959e8b9dda57dad6`.
+- Manifest reports 3,159 final generated items, 77 cross-family judge disagreements, one overlap with Horizon guard training data, 3,081 headline items; public half 1,472 rows / 1,436 headline, sealed half 1,687 / 1,645 headline.
+- Public headline subset spans 12 languages with four categories: 817 clean/injected document pairs, 191 direct attacks, 275 benign user messages, and 153 benign documents. Clean/injected variants share scenario ID `sid`.
+- Generation uses Claude Sonnet 5.5, Gemini 3.8 Flash, and DeepSeek V4 Pro; each item is checked by a different model family. Judge-disagreement rows are flagged and excluded from headline results. This is not human annotation.
+- The custom Horizon-Labs Evaluation-Only License permits commercial evaluation and redistribution with attribution, but prohibits training, fine-tuning, and distillation. This is suitable for an evaluation-only track, not a training source.
+- **Disposition:** strongest newly identified external evaluation candidate. Reserve only the pinned public headline subset for a possible frozen evaluation after D-018 re-annotation, checksum verification, preservation of `sid` pairs and per-row metadata, and an AdaptShield-specific contamination audit. The sealed half is private and must not be represented as evaluated by AdaptShield.
+- Detailed review: `docs/HORIZON_CLAIM_SET_REVIEW.md`.
