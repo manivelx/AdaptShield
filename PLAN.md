@@ -198,3 +198,10 @@ No external rows have been imported or admitted. Do not train on upstream binary
 ### Runtime trust-boundary implementation update — 2026-12-04
 
 The runtime input path now accepts explicit trust boundaries and can assess marked external-document/tool-output content without treating arbitrary tool or assistant text as instructions. The firewall also permits tool-only assessment when the boundary is explicit. This is an input-contract correction, not a quality claim: the model has not been trained on approved indirect-injection data, and its weights have not changed. Current push/PR CI validation is pending for the latest code and audit script.
+
+
+### S-Labs audit decision update — 2026-12-04
+
+The user's audit report for S-Labs revision `002a9dd18514abd021869823d6b0429b38606d99` found 38 exact/39 normalized duplicate rows in train, 4 train-validation overlaps, and 116 validation-test overlaps (no train-test overlap). A 300-row AI-assisted triage was explicitly non-human and non-gold; it suggested 107 attack, 162 benign, 31 ambiguous, including 12 upstream-positive rows suggested benign and 31 ambiguous. This is not a dataset-wide error estimate.
+
+**Decision:** S-Labs is no longer the primary candidate. Keep it as a supplemental candidate only, pending full human D-018 review, row-level duplicate exclusions, privacy/licence review, and split repair. 3nesdeniz Agentic Prompt-Injection 5K remains the primary candidate but is not admitted because generation/group provenance and D-018 review are unresolved. No external data was trained and no weights changed.
