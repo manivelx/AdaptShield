@@ -159,3 +159,21 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - If evidence becomes stale after code changes, change the item to `[?]` until rerun.
 - Do not erase completed history; record reversals/regressions with dates.
 - Keep this file, ROADMAP.md, PLAN.md, and CI architecture status consistent.
+
+
+## 2026-12-04 — Extended Phase 1 dataset and benchmark research
+
+- [x] Independently review the supplied candidate set against primary papers, dataset cards, and upstream repositories: PIDS-Bench, PIAtlas/PICorpus, NotInject, LLMail-Inject, PromptShield v2, AI-Mitra, and PINT.
+- [x] Add multimodal and agentic research tracks with ARGUS, MMPIBench, and InjecAgent.
+- [x] Document dataset roles, reported sizes, label semantics, source limitations, licensing caveats, and candidate dispositions in `docs/DATASET_RESEARCH.md`.
+- [x] Record Bordair as an unverified watchlist item rather than an approved dataset because its public descriptions contain count discrepancies and its modality representation and source rights remain unverified.
+- [x] Preserve the existing Wambosec/jcanode findings and all existing no-download/no-import admission boundaries.
+- [ ] Pin exact revisions and inspect sample-level records for NotInject, AI-Mitra, and PICorpus before any pilot proposal.
+- [ ] Verify PromptShield v2's actual downloadable artifact and reviewer/privacy fields.
+- [ ] Verify LLMail-Inject data access, licence, revision, and record-level outcome semantics.
+- [ ] Verify PIDS-Bench frozen manifest and source-specific rights before any authorized benchmark execution.
+- [ ] Draft a PIAtlas-to-AdaptShield taxonomy crosswalk without changing accepted label policy v1.0.0.
+- [ ] Obtain explicit approval before posting the already-prepared Wambosec/jcanode maintainer questions.
+- [ ] Do not create dataset split manifests or admit training data until source, rights, privacy, provenance, label, duplicate, and leakage gates pass.
+
+**Research disposition:** documentation/research task complete; Phase 1 acceptance gate remains open. No external dataset was downloaded, imported, approved, or used for training. No external outreach was performed.
