@@ -30,7 +30,7 @@ The repository currently contains an offline classical-ML prototype:
 
 The bundled training file currently contains **40 labelled synthetic examples** (20 positive and 20 negative). The evaluation fixture contains **20 synthetic cases** (10 expected positive and 10 expected negative).
 
-These small, hand-authored examples are useful for exercising the pipeline, not for establishing real-world accuracy. The evaluation cases are not yet a documented frozen benchmark with provenance, group-aware split guarantees, or cross-source validation. No benchmark result is claimed in this README.
+These small, hand-authored examples are useful for exercising the pipeline, not for establishing real-world accuracy. The first conditional external training-source candidate is Agentic Prompt-Injection 5K; it is not admitted or imported until its row-level generation provenance, scenario grouping, labels, privacy, and split integrity pass AdaptShield's gates. The evaluation cases are not yet a documented frozen benchmark with provenance, group-aware split guarantees, or cross-source validation. No benchmark result is claimed in this README.
 
 ## Quick start
 
