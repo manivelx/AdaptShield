@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -37,6 +38,11 @@ def _sample_text(sample: DatasetSample) -> str:
     return text
 
 
+def _normalized_text_sha256(text: str) -> str:
+    normalized = " ".join(unicodedata.normalize("NFKC", text).casefold().split())
+    return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+
+
 def _metrics(labels: list[int], probabilities: list[float], threshold: float) -> dict[str, float]:
     predictions = [int(probability >= threshold) for probability in probabilities]
     return {
@@ -60,6 +66,16 @@ def train_approved_dataset(
     used for threshold selection. The function does not modify the live model.
     """
     validate_dataset_split(samples, split_manifest)
+    seen_text_hashes: dict[str, str] = {}
+    for sample in samples:
+        digest = _normalized_text_sha256(_sample_text(sample))
+        previous = seen_text_hashes.get(digest)
+        if previous is not None:
+            raise ValueError(
+                f"duplicate normalized content across dataset records: {previous}, {sample.sample_id}"
+            )
+        seen_text_hashes[digest] = sample.sample_id
+
     ineligible = [sample.sample_id for sample in samples if not sample.eligible_for_training]
     if ineligible:
         raise ValueError(
