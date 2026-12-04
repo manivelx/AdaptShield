@@ -275,3 +275,11 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Verified PIDS-Bench v3's frozen row/hash manifest and source-specific licence map; recorded non-commercial restrictions and withheld LMSYS text.
 - Added `docs/PIATLAS_CROSSWALK.md`, keeping construction taxonomy codes separate from AdaptShield's accepted four-way conversation labels.
 - No external data was downloaded/imported; no training, real split-manifest creation, or maintainer outreach occurred. Phase 1 remains open.
+
+
+## 2026-12-04 — PICorpus release audit and Quickium watchlist
+
+- Pinned PIAtlas taxonomy and compared the paper's full PICorpus release claims with the public repository tree. Recorded missing full-corpus companion output, source inputs, and third-party notices as a release/reproducibility blocker in `docs/PICORPUS_RELEASE_AUDIT.md`.
+- Confirmed the paper reports MIT-licensed source datasets and an MIT compilation, but did not treat that claim as proof that the complete corpus artifact is available in the inspected repository snapshot.
+- Added Quickium Prompt Security v0 as a watchlist candidate, documenting its safe/unsafe target, PI/JB/PII/SAFE domains, mixed source licences, exact-only deduplication, and lack of an evaluation split.
+- No data imported, no training, no real split manifest, and no external maintainer contact.
