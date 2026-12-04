@@ -60,3 +60,9 @@ Pinned revision under review: `61fbe35`.
 - External outreach requires explicit approval before posting.
 - A maintainer response does not itself approve a dataset. Rights, privacy, generation provenance, label review, stable record identity, duplicate checks, and split isolation must still be independently verified.
 - Do not fetch full Parquet files or import rows until the source-specific rights and provenance gates are satisfied.
+
+
+## Additional jcanode clarification — ToxiGen source and rights
+
+12. The pinned v2.0 preview includes rows with `toxigen_*` IDs and `source=toxigen`, while the README says 10,121 samples from ToxiGen, Do-Not-Answer, and JailbreakBench were removed. Does the final dataset intentionally retain a ToxiGen subset (for example, benign rows)? Please provide per-split/per-label counts and the exact removal manifest.
+13. What data licence and permission basis applies to any retained ToxiGen-derived text? The official ToxiGen Hub card requires a data-access form and does not display a clear dataset licence; the upstream repository describes the material as research-use. Please provide the applicable dataset terms and attribution notice, not only the ToxiGen code/package licence.
