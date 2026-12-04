@@ -28,9 +28,7 @@ def main() -> None:
         for line in args.data.read_text(encoding="utf-8").splitlines()
         if line.strip()
     ]
-    manifest = DatasetSplitManifest.model_validate_json(
-        args.manifest.read_text(encoding="utf-8")
-    )
+    manifest = DatasetSplitManifest.model_validate_json(args.manifest.read_text(encoding="utf-8"))
     result = train_approved_dataset(
         samples,
         manifest,
