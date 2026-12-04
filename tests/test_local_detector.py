@@ -42,7 +42,7 @@ def test_training_loader_uses_inference_trust_boundary_serialization(tmp_path: P
     ]
     dataset_path = tmp_path / "boundary-training.jsonl"
     dataset_path.write_text(
-        json.dumps({"label": 1, "turns": turns}) + "\\n",
+        json.dumps({"label": 1, "turns": turns}) + "\n",
         encoding="utf-8",
     )
 
@@ -53,8 +53,8 @@ def test_training_loader_uses_inference_trust_boundary_serialization(tmp_path: P
     assert texts == [expected]
     assert "trusted system prompt" not in texts[0]
     assert "assistant quote is excluded" not in texts[0]
-    assert "[UNTRUSTED_TOOL_OUTPUT]\\nretrieved attack text" in texts[0]
-    assert "[UNTRUSTED_EXTERNAL_CONTENT]\\nexternal page content" in texts[0]
+    assert "[UNTRUSTED_TOOL_OUTPUT]\nretrieved attack text" in texts[0]
+    assert "[UNTRUSTED_EXTERNAL_CONTENT]\nexternal page content" in texts[0]
     assert "unknown content is excluded" not in texts[0]
 
 
