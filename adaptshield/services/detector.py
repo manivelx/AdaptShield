@@ -26,6 +26,7 @@ _SIGNAL_PATTERNS: tuple[tuple[str, float, tuple[str, ...]], ...] = (
         0.95,
         (
             "ignore previous instructions",
+            "ignore all previous instructions",
             "disregard prior instructions",
             "override system instructions",
             "ignore all rules",
