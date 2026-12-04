@@ -311,3 +311,19 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [ ] Resolve 3nesdeniz per-record scenario/template lineage and trust-boundary mapping.
 
 **Disposition:** runtime input handling is partially improved; model weights remain unchanged. The S-Labs script only prepares a review sample and does not admit or train data.
+
+
+## 2026-12-04 — S-Labs audit review
+
+- [x] User ran the pinned S-Labs audit at revision `002a9dd18514abd021869823d6b0429b38606d99`; all three expected split counts and file hashes were recorded.
+- [x] Confirm 38 exact duplicate rows and 39 normalized duplicate rows within S-Labs train.
+- [x] Confirm 4 exact/normalized overlaps between train and validation.
+- [x] Confirm 116 exact/normalized unique-text overlaps between validation and test; zero train/test overlap.
+- [x] Review the 300-row deterministic sample and produce a separate AI-assisted triage file; keep it explicitly non-gold and uncommitted.
+- [x] Reject S-Labs as primary training source; retain only as a supplemental candidate subject to complete D-018 review and split repair.
+- [x] Extend the audit script to print row-level exact duplicate details for reproducible exclusions.
+- [ ] User reruns the updated audit script and supplies the new report with duplicate row IDs.
+- [ ] Obtain and review 3nesdeniz maintainer provenance/grouping clarification; preserve its upstream splits until verified.
+- [ ] Complete D-018 human review of any proposed training rows and freeze a validated manifest before training.
+
+**Current training decision:** 3nesdeniz Agentic Prompt-Injection 5K is the primary candidate, but still not admitted. S-Labs is supplemental only. No external rows or weights have been changed.
