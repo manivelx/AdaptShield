@@ -131,3 +131,10 @@ The next work increment is sample-level admission review, not model training. Th
 - Wambosec/jcanode outreach still requires explicit approval.
 
 Do not admit any source, create actual split manifests, or train until all gates pass. PR #7 remains draft/open/unmerged; do not merge or change protected branches.
+
+
+### Additional blockers from 2026-12-04 research
+
+- PICorpus is a high-value attack-only candidate on paper (444,498 distinct instructions, MIT source claims), but the pinned public GitHub tree does not expose the complete release artifacts or the merge script's `whole_only_true` output/source inputs/third-party notices. Resolve this before considering corpus admission.
+- Quickium Prompt Security v0 is a watchlist candidate only. Its labels are inherited safe/unsafe labels across PI/JB/PII domains, it has no eval split, and near-duplicates remain after exact-hash dedup. Its `train` split contains GPL-3.0 and ODC-BY material; `train_nc` is CC BY-NC.
+- Continue to keep taxonomy codes, prompt-injection target labels, attack outcomes, and licence/provenance metadata separate.
