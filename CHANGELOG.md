@@ -250,3 +250,15 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Push #445 (`47169382429`) and PR #446 (`47169390286`) passed every workflow step on exact head `28764f90e76b84da2ea6ab556e0d5c88ac32ecd9`.
 - Pytest: 57 passed (push 1.37s; PR 1.41s); dependency audit found no known vulnerabilities; Ruff, licence inventory, CPU training, synthetic evaluation, and sdist/wheel builds passed.
 - PR #7 remains draft/open/unmerged and targets `feat/github-compute-architecture`.
+
+
+## 2026-12-04 — Extended dataset and benchmark research
+
+- Expanded `docs/DATASET_RESEARCH.md` with primary-source research on PIDS-Bench, PIAtlas/PICorpus, NotInject, LLMail-Inject, PromptShield v2, AI-Mitra, and Lakera PINT.
+- Added distinct multimodal and agentic evaluation tracks covering ARGUS, MMPIBench, and InjecAgent.
+- Recorded candidate-specific counts, label semantics, intended evaluation roles, limitations, and source-level licence/access caveats.
+- Documented PIDS-Bench's non-commercial data restrictions and withheld LMSYS text, PICorpus's attack-only nature and provenance model, NotInject's benign-only role, PINT's public/proprietary composition and archived status, and the need to distinguish attack attempts from successful agent compromise.
+- Added Bordair as an unverified watchlist item; its surfaced descriptions contain conflicting totals and acknowledge textual representations of multimodal payloads. No use is approved.
+- Updated `CHECKLIST.md` with completed research evidence and remaining Phase 1 admission tasks.
+- No external datasets were downloaded or imported; no training, split-manifest creation, maintainer outreach, PR merge, or protected-branch change was performed.
+- Research documentation is not a Phase 1 acceptance claim. The phase remains open pending sample-level, licence, privacy, provenance, label, and split-leakage gates.
