@@ -195,3 +195,14 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [ ] Obtain explicit approval before posting the prepared Wambosec/jcanode maintainer questions.
 
 **Disposition:** this follow-up advances source verification only. Phase 1 acceptance gate remains open. No external dataset was downloaded/imported, no training was run, no actual split manifest was created, and no external outreach was performed.
+
+
+## 2026-12-04 — PICorpus release reconciliation and Quickium watchlist
+
+- [x] Pin PIAtlas repository snapshot `6d78b1d6b9d8ae3b45400d2119b15dcb6f65b7e5` and taxonomy JSON blob SHA; verify the six-class taxonomy and repository README.
+- [x] Compare PICorpus paper claims against the tracked GitHub tree and merge script. Document missing `whole_only_true` output, source inputs, and third-party notices in `docs/PICORPUS_RELEASE_AUDIT.md`.
+- [x] Add the pinned taxonomy reference and corpus-release blocker to `docs/PIATLAS_CROSSWALK.md`.
+- [x] Add Quickium Prompt Security v0 card revision `8d67314bd5c08497ed1f20a62009bec58e7c5eb0` to the watchlist; record schema, source composition, mixed licensing, and no-eval/near-duplicate limitations.
+- [ ] Obtain/reconcile the complete PICorpus artifact, checksums, source notices, source inputs, and missing `whole_only_true` output before any admission.
+- [ ] Perform row-level source/label and near-duplicate review for Quickium's PI-domain subset; exclude PII/JB material unless separately scoped and licensed. No random holdout.
+- [ ] Keep Quickium's GPL-3.0 and ODC-BY source obligations distinct; do not describe the whole `train` split as uniformly permissive.
