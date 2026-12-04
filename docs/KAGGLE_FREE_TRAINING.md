@@ -26,7 +26,7 @@ Every sample must pass `eligible_for_training`; every group must be assigned exa
 
 1. Open `notebooks/kaggle_free_training.ipynb` on the `feat/kaggle-free-training` branch.
 2. In Kaggle, select **Accelerator: None** for this first baseline and enable Internet only if required to clone the public GitHub repository.
-3. Attach the private approved-data Kaggle Dataset. Update `DATA_DIR` in the notebook if its generated input slug differs.
+3. Attach the private approved-data Kaggle Dataset. The notebook discovers a single attached dataset containing both required files; if multiple approved datasets are attached, set `DATA_DIR` explicitly.
 4. Run all cells.
 5. Download the candidate joblib, model manifest and Kaggle run manifest from notebook outputs.
 6. Keep the artifact as a candidate. Do not replace the runtime model until the frozen-test evaluation and review gates pass.
