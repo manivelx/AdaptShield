@@ -143,13 +143,13 @@ This is the live progress ledger. Update it whenever implementation, validation,
 
 ## Current blocker and next action
 
-**Current blocker:** none in Phase 0 or Compute Phase B. Push run #160 (`47156663279`) and PR run #161 (`47156676452`) both passed every workflow step on head `6b0688e4792299ecc2690b4a66e13ed9184e2973`. This includes dependency installation, Ruff lint/format, installed third-party dependency audit (no known vulnerabilities found), licence inventory, pytest (20 passed), CPU training, synthetic evaluation (TP=10, FP=0, TN=10, FN=0 on the 20-case synthetic fixture), and source/wheel builds.
+**Current blocker:** no external training source has passed the D-018/D-019 admission gates. The strongest candidates are 3nesdeniz Agentic Prompt-Injection 5K (conditional agentic candidate) and S-Labs Prompt Injection Detection Dataset (conditional direct-input candidate). See `docs/TRAINING_SOURCE_DECISION.md`. Neither has been imported or used for training.
 
-**Audit note:** pip-audit emitted a recommendation to hash-pin the fully pinned inventory. Dependency hash locking remains a supply-chain hardening follow-up; it is not represented as complete.
+**Confirmed implementation gaps:** runtime `ConversationTurn` has no trust-boundary field and the detector scores only user-role turns, so tool/retrieved-document injection is not represented. The legacy trainer accepts binary JSONL directly and bypasses D-019 review/licence/provenance/split checks. Its reported training accuracy is in-sample only. These are Phase 1/2/3 dependencies, not solved by a larger corpus.
 
-**Phase status:** Phase 0 acceptance gate is complete: detector/API/model-loading/rule-draft behaviour has been reviewed, documented, hardened, and validated on both push and PR CI. Compute Phase B is complete; type checking and licence-policy enforcement remain deferred as documented.
+**Latest PR state:** PR #7 remains draft/open/unmerged at head `6ddefd41a663dbd35970fc39ab29e7199cd56120`. PR CI #569 and push CI #568 passed at that head; a newer push run #572 was observed in progress during this review. Recheck its final result before claiming the newest head is green.
 
-**Next task:** review the prepared maintainer questions and obtain approval before posting them. Keep both candidates on hold; no data download/import is authorised. After responses, resume rights/provenance and split-integrity review. Do not download/import records or create real split manifests until the full rights, privacy, provenance, and sample-review gates pass. Wambosec (revision `071ee17`) and jcanode (revision `61fbe35`) remain on hold pending generation provenance, label, privacy, and source-level rights review. No external data may be imported or used for training until all rights, privacy, label, generation, and lineage gates pass. Wambosec remains on hold because its card does not disclose the generator/model/prompt/seed details required by the training-admission gate. jcanode includes upstream Alpaca CC BY-NC 4.0 and Dolly CC BY-SA 3.0 material alongside OpenAssistant Apache-2.0 material; the aggregate Apache-2.0 tag does not resolve those component obligations. No external data may be imported or used for training until all rights, privacy, label, generation, and lineage gates pass.
+**Next task:** resolve the 3nesdeniz maintainer question about per-record scenario/template IDs and trust-boundary representation; build source-audit exports for S-Labs and 3nesdeniz; then implement explicit runtime trust-boundary handling and a D-019-only training entry point. Do not train new weights until a reviewed train manifest exists. Keep PR #7 draft/open/unmerged and do not merge, release, or publish artifacts without explicit approval.
 
 ## Checklist maintenance rules
 
@@ -280,3 +280,20 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [ ] Obtain explicit project approval before retrieving the pinned public Parquet file.
 - [ ] After approval, independently verify source/licence evidence, parse the verified file, and audit all selected records for D-018 labels, privacy, duplicates, and trust-boundary reconstruction.
 - [ ] Add detector scoring only after the trust-boundary input contract and threshold freeze are approved.
+
+
+## 2026-12-04 — Training source selection and detector readiness audit
+
+- [x] Review S-Labs Prompt Injection Detection Dataset at immutable revision `002a9dd18514abd021869823d6b0429b38606d99`; inspect its card and visible raw training rows.
+- [x] Review 3nesdeniz Agentic Prompt-Injection 5K card, split claims, schema, file inventory, and representative preview rows.
+- [x] Compare Neuralchemy source-level licence table with aggregate Apache-2.0 metadata; exclude the monolithic mixed-source corpus.
+- [x] Select 3nesdeniz as the first agentic admission candidate and S-Labs as the second direct-input candidate; both remain conditional and unadmitted.
+- [x] Add `docs/TRAINING_SOURCE_DECISION.md` with source decisions, exact blockers, and the training gate.
+- [x] Audit runtime/training code and record trust-boundary omission, D-019 bypass, in-sample-only metric, and broad heuristic risks.
+- [ ] Obtain 3nesdeniz scenario/template lineage and trust-boundary clarification; pin full revision and file hashes.
+- [ ] Build full-source duplicate, split-overlap, and D-018 human-review exports for both selected candidates.
+- [ ] Implement runtime trust-boundary-aware input and tests.
+- [ ] Implement D-019-approved-sample-only training, validation threshold selection, frozen-test evaluation, and model provenance manifest.
+- [ ] Train new weights only after admission and split gates pass; inspect errors and retrain only with reviewed corrections.
+
+**Disposition:** no external data imported; no model weights updated. Training is blocked by missing D-018 review, source lineage/context metadata, and validated split membership.
