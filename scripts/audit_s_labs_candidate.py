@@ -218,9 +218,7 @@ def build_report(
     exact_details = overlap_details(by_split, "exact_hash")
     if exact_details:
         for left, right, left_row, digest, right_row in exact_details:
-            lines.append(
-                f"{left}:{left_row} == {right}:{right_row} sha256={digest}"
-            )
+            lines.append(f"{left}:{left_row} == {right}:{right_row} sha256={digest}")
     else:
         lines.append("none")
 
