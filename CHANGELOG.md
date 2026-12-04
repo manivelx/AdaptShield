@@ -356,3 +356,11 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Added `docs/PRIMARY_TRAINING_DATASET.md` with the primary candidate, why S-Labs is not the first source, immutable upstream metadata, and admission blockers.
 - Added maintainer clarification questions for generator/template/seed provenance and scenario-group lineage. Questions remain draft-only; no outreach occurred.
 - Updated the checklist, plan, and README. The source remains conditional and unadmitted; no real dataset files were downloaded, locally verified, imported, annotated, or used for training.
+
+
+## 2026-12-04 — Agentic adapter and parent-branch regression validation
+
+- Push CI run #663 (`47299002222`) passed all 12 substantive workflow steps on head `f06c8006601660895dacda7c09ee408dd4797a99`.
+- Ruff lint/format, installed dependency vulnerability audit, licence inventory, test suite (106 passed), CPU baseline smoke training, synthetic evaluation, and sdist/wheel builds all passed.
+- Fixed two trust-boundary regression-test issues discovered by CI: the test now expects actual newline separators, and the evidence matcher includes “ignore all previous instructions” for explicitly marked tool output.
+- Applied the Ruff formatter's exact requested formatting to the S-Labs audit exporter present in the parent branch. No dataset was downloaded or imported, and no model weights were changed.
