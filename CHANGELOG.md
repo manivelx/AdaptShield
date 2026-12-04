@@ -283,3 +283,11 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Confirmed the paper reports MIT-licensed source datasets and an MIT compilation, but did not treat that claim as proof that the complete corpus artifact is available in the inspected repository snapshot.
 - Added Quickium Prompt Security v0 as a watchlist candidate, documenting its safe/unsafe target, PI/JB/PII/SAFE domains, mixed source licences, exact-only deduplication, and lack of an evaluation split.
 - No data imported, no training, no real split manifest, and no external maintainer contact.
+
+
+## 2026-12-04 — Wambosec and jcanode source re-check
+
+- Rechecked both candidate cards and pinned revisions.
+- Confirmed the jcanode preview still exposes ToxiGen-prefixed/source-tagged rows despite its contamination-removal statement; official ToxiGen access and research-use terms add a rights/provenance blocker.
+- Added targeted questions to the draft maintainer clarification document. No external outreach was sent.
+- Both candidates remain on HOLD; no data imported or training performed.
