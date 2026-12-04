@@ -298,3 +298,8 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Added a configuration-level review of the Horizon-Labs 24,773-row evaluation suite, including mixed licences, near-duplicate counts, model-specific overlap flags, synthetic multilingual limitations, and D-018 label differences.
 - Added a ZN v15 review documenting its group-aware split/provenance strengths and a critical label mismatch: Aegis unsafe-content rows appear as prompt-injection positives.
 - Neither candidate was admitted or imported. No training or actual split manifest was created.
+
+
+## 2026-12-04 — Policy/schema reference consistency
+
+- Corrected the label-policy header to state that policy semantics remain v1.0.0 while the applicable dataset record schema is v1.1.0 and completed label reviews persist the policy version per D-019. No label semantics or accepted decision changed.
