@@ -215,3 +215,8 @@ A pinned candidate-only adapter for 3nesdeniz Agentic Prompt-Injection 5K is now
 ## 2026-12-04 — Approved training path
 
 The D-019-gated training API and CLI are implemented. Training uses approved train groups only, threshold selection uses validation only, frozen-test content is integrity-hashed but not evaluated, and candidate artifacts are kept separate from the live detector. External data admission remains blocked; no production weights have been changed.
+
+
+## Current primary data candidate — 2026-12-04
+
+Agentic Prompt-Injection Boundary Pairs (CC BY 4.0, pinned commit 047bdbc2c15210fbb0a51d533dd9dd80d8046be6) is the strongest current candidate due to explicit pair/scenario IDs, source-context and target-boundary fields, checksums, and scenario-isolated splits. It is not admitted: all rows still require D-018 review and an explicit trust-boundary crosswalk. The approved training API is implemented but no project weights have been updated.
