@@ -115,3 +115,19 @@ At the end of each substantial session:
 - Leave a concise handoff containing branch, head SHA, PR, latest CI status, completed evidence, next command/action, and protected boundaries.
 
 The new-chat prompt is maintained in [docs/NEW_CHAT_PROMPT.md](docs/NEW_CHAT_PROMPT.md).
+
+
+## Phase 1 research handoff — 2026-12-04
+
+The next work increment is sample-level admission review, not model training. The pinned preview work and PIAtlas crosswalk are documented in `docs/DATASET_RESEARCH.md` and `docs/PIATLAS_CROSSWALK.md`.
+
+- NotInject: candidate for benign hard-negative evaluation only; complete all-row duplicate/group review.
+- AI-Mitra: synthetic/template-generated pilot candidate; complete template-family leakage, provenance, and label review; preserve the 57-row holdout.
+- PromptShield v2: blocked because the public Mendeley record is metadata-only and exposes no data files.
+- LLMail-Inject: separate agentic evaluation candidate; close participant privacy, rights, LLM-judge, and grouping checks.
+- PIDS-Bench: methodology reference only pending any separately licensed evaluation; do not rebuild restricted LMSYS data.
+- PIAtlas: use only as construction metadata, never as a replacement for D-018 labels.
+- PICorpus: inspect immutable release and source-by-source rights before any decision.
+- Wambosec/jcanode outreach still requires explicit approval.
+
+Do not admit any source, create actual split manifests, or train until all gates pass. PR #7 remains draft/open/unmerged; do not merge or change protected branches.
