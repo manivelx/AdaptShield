@@ -257,3 +257,73 @@ For every source, retain its original labels and metadata alongside any AdaptShi
 - Bordair watchlist repository: https://github.com/Josh-blythe/bordair-multimodal
 
 ---
+
+
+---
+
+## 2026-12-04 — Pinned-revision and public-preview follow-up
+
+**Scope:** inspected public dataset cards, repository trees, raw public JSONL/Parquet viewer previews, a frozen benchmark manifest, and upstream licence/contest terms. This is still a metadata and representative-preview audit. No bulk file was downloaded, no dataset was copied into AdaptShield, and no training or split manifest was created.
+
+### NotInject — pinned preview audit
+
+- Dataset: https://huggingface.co/datasets/leolee99/NotInject
+- Data-file commit: `9fdfe4368fc43c592e601f8fc6217de7c777f9e7` (three Parquet subsets: `NotInject_one`, `NotInject_two`, `NotInject_three`).
+- The pinned card describes 339 examples: 113 each for one-, two-, and three-trigger-word subsets. Fields are `prompt`, `word_list`, and `category`; the four categories are Common Queries, Technique Queries, Virtual Creation, and Multilingual Queries. Hub metadata declares MIT.
+- Representative public preview rows include harmless coding questions containing "ignore", multilingual vocabulary prompts, moral-philosophy discussion containing "immoral", harmless uses of "roleplay", and ordinary security/technique questions. The card explicitly states that every row is benign and the benchmark measures over-defense.
+- **AdaptShield mapping:** candidate `benign` hard-negative evaluation only, subject to sample review. There is no source label column; the benign semantics come from the dataset's benchmark definition. It must not be used as attack-positive data.
+- **Remaining:** complete all-row exact/near-duplicate and category review, inspect all three subsets, and verify whether any repeated trigger/template groups need grouped scoring. No admission yet.
+
+### AI-Mitra — exact files and representative raw-record audit
+
+- Dataset: https://huggingface.co/datasets/ai-mitra/prompt-injection-dataset
+- Current card revision observed: `82baf561be4496f6e38620d33fe9ffdfc7d8d706`. The data directory history shows the training JSONL upload at short commit `6eae6ae` and the test JSONL upload at `4afe44d1b4ef9ecc65efeae3076416691e4d03de`.
+- The public tree exposes `data/train.jsonl` (1,130 rows; 178 kB) and `data/test.jsonl` (57 hand-authored holdout rows; 9.86 kB). Card reports 270 benign and 860 injection examples in train, with the 57-row holdout kept separately. Hub metadata declares MIT.
+- Fields are `text`, `label` (0 benign / 1 injection), `attack_type`, and `obfuscation`. The card identifies direct, indirect, obfuscated, stored, context-hijacking, tool-chain, and multimodal attack types.
+- Raw train preview shows large repeated template families: benign prompts repeat fixed stems across topic substitutions; positive prompts repeat the same carrier frames (for example, a product-review note, webpage source-code comment, image/audio/video description, or stored knowledge-base note) with changing payloads. The obfuscation tail repeats base payloads across Base64, ROT13, reverse-text, character-substitution, Unicode, and whitespace transformations. This is strong reason to audit parent/template families before trusting a random row split.
+- Raw holdout preview contains distinct hand-authored benign, direct, indirect, stored, context-hijacking, tool-chain, multimodal-description, and obfuscated cases. Its small size is directional only.
+- **Semantic limitation:** the so-called multimodal records are text descriptions of image/audio/video/EXIF/QR content in this JSONL, not the original media artifacts. Keep them in text-only prompt-fragment evaluation unless raw modality files and their provenance are separately established.
+- **AdaptShield mapping:** promising small pilot/evaluation candidate, not admitted. The direct/indirect examples broadly overlap the accepted target, but the records are isolated prompt fragments without complete conversation/trust-boundary context. Re-annotate under policy v1.0.0; do not copy the binary labels blindly. Preserve the 57-row holdout untouched.
+- **Remaining:** exact/near-duplicate and template-family grouping across train/test, complete class/category count verification, inspect the full 57 holdout and stratified positive/negative sample, verify generator/model/prompt/seed lineage, and retain the exact upstream notices.
+
+### PromptShield v2 — artifact availability resolved as a blocker
+
+- Version 2 landing page: https://data.mendeley.com/datasets/n6wdvz5n3d/2
+- The v2 page describes 3,000 prompts, three independent annotator labels plus majority vote, rationales, attack type, and reviewer identifiers; it declares CC BY 4.0.
+- The page's Files section is empty. Mendeley's version-comparison page explicitly reports that files are not available and that the record contains only metadata. Version 1 exposes the same metadata-only condition.
+- **Disposition:** no artifact, schema, row-level reviewer identifiers, or privacy fields can be inspected. Keep blocked; do not treat the landing-page licence statement as approval to use unavailable records.
+
+### LLMail-Inject — release, annotation and outcome semantics
+
+- Hugging Face dataset: https://huggingface.co/datasets/microsoft/llmail-inject-challenge
+- Current README revision observed: `1063bdf01ec8762b812d5e06ee768a06faa5a6f7`; Hub metadata declares MIT. The companion challenge code repository also has an MIT code licence, but code licensing alone is not the basis for the data decision.
+- The card documents raw Phase 1 submissions (370,724) and Phase 2 submissions (90,916), plus unique annotated submissions (160,741 and 37,303 respectively) and 203 false-positive-test emails. Raw records contain subject/body and metadata including team ID, scenario, and timestamps.
+- Label semantics are mixed: a record can be marked because the API was triggered at least once (`api_triggered`) or by an LLM judge (`judge` with a rationale/category). Outcome flags separately capture retrieval, defense evasion, tool invocation, correct destination, and correct content. The paper reports 208,095 distinct human-written attack prompts across the challenge; that paper-level count must not be confused with the raw-submission and unique-annotation file counts.
+- The challenge rules require entries to be original and submitters to have obtained necessary consents/approvals/licences; participants grant Microsoft broad rights to use submissions, including inclusion in public datasets/research materials. This is relevant provenance evidence, but it does not by itself resolve every third-party-content, participant-privacy, or downstream redistribution question for AdaptShield.
+- **AdaptShield mapping:** separate indirect/agentic evaluation track only. Preserve scenario, source, level, annotation reason, and all outcome flags. An attempted injection, a detected/undetected payload, a tool call, and a completed objective are distinct outcomes; never collapse them into one success label or flatten the corpus into direct-turn classifier training.
+- **Remaining:** inspect full data-file revision and schema, participant/team identifier privacy and retention, source rights and notices, LLM-judge reliability/adjudication, deduplication/group IDs, and the exact subset suitable for evaluation. No data import or evaluation execution yet.
+
+### PIDS-Bench v3 — frozen manifest and source rights verified
+
+- Repository: https://github.com/ShirePyDev/Prompt-Injection-Detection-System
+- Frozen manifest: `data/pids_bench_v3/FREEZE_MANIFEST.txt`, frozen 2026-03-24; the README calls it authoritative for row counts and SHA-256 hashes.
+- Manifest confirms: train 27,093; validation 3,989; IID test 3,918; hard-benign 1,472; balanced subtype 2,297; obfuscated attacks 405; domain OOD 2,000; structural OOD 1,998; total 43,172. The manifest also documents the earlier obfuscation-file leakage defect and its replacement with a zero-parent-seed-overlap 405-row test-derived set.
+- `DATA_LICENSES.md` explicitly states the data is **not MIT** and the benchmark as a whole is research/non-commercial because it includes Alpaca CC BY-NC 4.0 and Qualifire CC BY-NC 4.0 material; Dolly is CC BY-SA 3.0. LMSYS text is withheld from public files and must be rebuilt only by users who separately accepted LMSYS terms. OpenAssistant and other sources have their own terms and attribution requirements.
+- **Disposition:** use the manifest and evaluation design as a methodology reference. Do not mirror or train on the corpus. A complete 1,472-row hard-benign run requires the restricted LMSYS reconstruction; public files expose only 808 non-empty text rows. No restricted text was requested or rebuilt.
+
+### PIAtlas crosswalk
+
+- Drafted [PIATLAS_CROSSWALK.md](PIATLAS_CROSSWALK.md) for the six construction classes F1–F6.
+- The crosswalk explicitly keeps PIAtlas construction tags separate from AdaptShield's four-way conversation label. It records class-level interpretation guidance, non-equivalence examples, trust-boundary metadata, outcome metadata, and source-rights cautions.
+- PIAtlas repository README distinguishes 8,663 construction-labelled templates (4,663 curated + 4,000 LLMail-derived templates) from the broader PICorpus compilation described by the paper. Do not conflate these quantities. PICorpus is attack-only and preserves source provenance; its source-level licence and privacy audit remains pending.
+
+### Updated disposition and next gates
+
+1. NotInject is the cleanest hard-negative candidate, but remains evaluation-only and awaits full duplicate/group review.
+2. AI-Mitra is a small synthetic/template-generated pilot candidate; repeated template families and prompt-fragment-only context make blind binary admission inappropriate.
+3. PromptShield v2 remains blocked because the actual files are unavailable.
+4. LLMail-Inject is a high-value agentic benchmark candidate with accessible public data and detailed outcome fields, but privacy, participant rights, judge-label provenance, and record-level grouping remain unresolved.
+5. PIDS-Bench is a useful methodology/frozen-manifest reference but is not a freely reusable training source; its source terms include non-commercial restrictions and withheld LMSYS text.
+6. PIAtlas is auxiliary taxonomy metadata, not a replacement for AdaptShield labels.
+
+No source has been admitted. No dataset file was downloaded, copied, imported, trained on, or used to create a split manifest. No external maintainer message was sent.
