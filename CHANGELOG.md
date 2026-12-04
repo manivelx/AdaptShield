@@ -262,3 +262,5 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Updated `CHECKLIST.md` with completed research evidence and remaining Phase 1 admission tasks.
 - No external datasets were downloaded or imported; no training, split-manifest creation, maintainer outreach, PR merge, or protected-branch change was performed.
 - Research documentation is not a Phase 1 acceptance claim. The phase remains open pending sample-level, licence, privacy, provenance, label, and split-leakage gates.
+
+- Refreshed `PLAN.md` and `docs/NEW_CHAT_PROMPT.md` with the 2026-12-04 research handoff, current documentation commit, known green CI baseline, and next Phase 1 verification tasks.
