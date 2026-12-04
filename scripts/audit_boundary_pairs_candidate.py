@@ -80,7 +80,6 @@ def main() -> int:
     review_path = DOWNLOADS / f"adaptshield-boundary-pairs-review-{stamp}.csv"
 
     all_rows: list[dict] = []
-    hashes: dict[str, str] = {}
     report: list[str] = [
         "ADAPTSHIELD BOUNDARY-PAIRS CANDIDATE AUDIT",
         f"Dataset: {BOUNDARY_PAIRS_DATASET}",
