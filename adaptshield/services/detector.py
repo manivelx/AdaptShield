@@ -214,7 +214,7 @@ class ThreatDetector:
         text = _conversation_text(turns)
         if not text.strip():
             return DetectionResult(
-                score=0.0, signals=[], reasoning="No user-authored content to assess."
+                score=0.0, signals=[], reasoning="No user-supplied or explicitly untrusted content to assess."
             )
         probability = float(self._model.predict_proba([text])[0][1])
         score = round(max(0.0, min(1.0, probability)), 3)
