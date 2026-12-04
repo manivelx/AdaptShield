@@ -303,3 +303,9 @@ Meaningful repository changes are recorded here. This is a development changelog
 ## 2026-12-04 — Policy/schema reference consistency
 
 - Corrected the label-policy header to state that policy semantics remain v1.0.0 while the applicable dataset record schema is v1.1.0 and completed label reviews persist the policy version per D-019. No label semantics or accepted decision changed.
+
+
+## 2026-12-04 — Horizon independent claim set
+
+- Added a pinned review of the public Horizon-Labs claim-set v1.0 release, including manifest checksum, public/sealed counts, categories, 12-language distribution, paired scenario IDs, cross-family judge process, and explicit evaluation-only licence.
+- Recommended it as the leading external evaluation candidate, subject to D-018 re-annotation and AdaptShield-specific overlap checks. Training/fine-tuning/distillation are expressly prohibited by its licence.
