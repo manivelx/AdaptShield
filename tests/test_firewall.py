@@ -86,7 +86,6 @@ def test_pattern_signal_below_threshold_does_not_create_rule(monkeypatch) -> Non
     assert result.rule is None
 
 
-
 def test_explicit_tool_output_can_be_flagged_without_user_turn(monkeypatch) -> None:
     signal = ThreatSignal(
         name="instruction_override", weight=0.95, turn_index=0, excerpt="tool output injection"
