@@ -27,10 +27,15 @@ class FirewallService:
             signal.model_copy(update={"turn_index": signal.turn_index + window_start})
             for signal in detection.signals
         ]
-        has_user_content = any(
-            turn.role == "user" and turn.content.strip() for turn in windowed_turns
+        has_assessable_content = any(
+            turn.content.strip()
+            and (
+                (turn.role == "user" and turn.trust_boundary in {None, "user_supplied"})
+                or turn.trust_boundary in {"untrusted_external", "tool_output"}
+            )
+            for turn in windowed_turns
         )
-        flagged = has_user_content and detection.score >= settings.threat_threshold
+        flagged = has_assessable_content and detection.score >= settings.threat_threshold
         rule = self._rule_generator.generate(signals) if flagged else None
         return ConversationAssessment(
             conversation_id=payload.conversation_id,
