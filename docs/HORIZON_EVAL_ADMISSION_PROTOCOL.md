@@ -123,3 +123,16 @@ State prominently that the set is synthetic and cross-family-judged, is not a re
 - [ ] Benchmark execution and report.
 
 **Current result:** no dataset file has been downloaded or imported; no checksum has been verified locally; no AdaptShield-specific overlap audit, annotation, frozen manifest, or benchmark run has occurred. The candidate remains unadmitted and evaluation-only.
+
+
+## 9. Adapter implementation boundary
+
+The source-specific candidate adapter is implemented in `adaptshield.evaluation.horizon`:
+
+- `verify_horizon_public_file(path)` streams the local file through SHA-256 and fails unless it matches the pinned public-file digest above. It performs no retrieval.
+- `adapt_horizon_rows(rows)` accepts already-parsed mappings and requires the reviewed source columns. It selects only rows where `headline is True`, `judge_agrees is True`, and `overlap_train is False`; the default expected count is 1,436 and mismatches fail closed.
+- It rejects duplicate source IDs, invalid predicate types, unknown categories, and paired rows without a `user_task`.
+- It preserves the complete source row and `sid` scenario identity. Category mapping is limited to `direct`, `pair`, `benign_user`, and `benign_doc`.
+- The output is an unreviewed `HorizonCandidate`, not an `EvaluationCase`. The upstream `label` remains source metadata and is never copied into AdaptShield `expected_label`.
+
+The adapter deliberately has no Parquet dependency and does not parse files. A caller must first obtain explicit retrieval approval, verify the file checksum, and then supply parsed rows. No real Horizon rows have been processed by the tests; tests use synthetic fixtures only.
