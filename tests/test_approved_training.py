@@ -121,6 +121,7 @@ def test_trainer_rejects_normalized_duplicate_content_across_splits(tmp_path: Pa
     with pytest.raises(ValueError, match="duplicate normalized content"):
         train_approved_dataset(samples, manifest, model_path=tmp_path / "candidate.joblib")
 
+
 def test_trainer_rejects_invalid_false_positive_budget(tmp_path: Path) -> None:
     samples, manifest = _fixture()
     with pytest.raises(ValueError, match="must be between 0 and 1"):
