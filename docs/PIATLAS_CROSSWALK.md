@@ -54,7 +54,8 @@ PICorpus is described in the paper as a large attack-instruction compilation wit
 
 - **Approved now:** use the taxonomy as a research vocabulary and optional annotation-metadata proposal.
 - **Not approved:** using PIAtlas codes as AdaptShield class labels, training labels, or proof of successful attack.
-- **Pending:** inspect PICorpus's exact release files and source-level rights; pin the taxonomy artifact revision before implementing any machine-readable crosswalk.
+- **Pinned:** taxonomy JSON blob SHA `d4ea3cd52534d33ee272841643ee6baa876cb616` at PIAtlas repository commit `6d78b1d6b9d8ae3b45400d2119b15dcb6f65b7e5`.
+- **Pending:** reconcile the full PICorpus release: the paper reports 444,498 records and MIT source licences, but the pinned GitHub tree exposes the 8,663 labelled-template artifacts and only a `whole_only_false` merged output; the merge script's `whole_only_true` output, source inputs, and claimed third-party notices are not present in the tracked tree. See [PICORPUS_RELEASE_AUDIT.md](PICORPUS_RELEASE_AUDIT.md).
 - **No dataset import, split creation, or training is authorised by this document.**
 
 ## Primary references
