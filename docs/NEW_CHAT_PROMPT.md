@@ -102,3 +102,11 @@ Start by verifying the repository and reading its canonical documents. Then cont
 - Next: pin exact Hub revisions and checksums; review selected Horizon configurations; re-annotate under D-018; perform AdaptShield-specific overlap checks. No import, training, or actual split manifest.
 
 - Policy/schema header consistency was corrected: D-018 policy semantics remain v1.0.0; the active dataset schema is v1.1.0 and D-019 persists the policy version in completed label reviews. No label semantics changed.
+
+
+## Highest-priority external evaluation candidate — 2026-12-04
+
+- `docs/HORIZON_CLAIM_SET_REVIEW.md`: Horizon-Labs Prompt-Injection Claim Set v1.0 public half pinned at `ecf175a9bd5b93ac1725aa23e33ecc512b0ad22c`, SHA-256 `0970b9377942d6ae3d71350b17be47f3afb88a16cd298ec6959e8b9dda57dad6`.
+- 1,472 public rows / 1,436 headline rows across 12 languages; 817 paired document scenarios, 191 direct attacks, 275 benign user messages, 153 benign docs. Private sealed half is not available.
+- Evaluation-only licence permits commercial evaluation/redistribution with attribution; strictly prohibits training, fine-tuning, and distillation.
+- Strongest current external evaluation candidate, not admitted yet. Verify hash, filter headline/judge/overlap flags, re-annotate under D-018, preserve `sid` pairs, and run AdaptShield-specific contamination checks before any scoring.
