@@ -81,9 +81,29 @@ def _join_user_turns(contents: Iterable[str]) -> str:
     return "\n".join(contents)
 
 
+def _assessable_turn_text(turn: ConversationTurn) -> str | None:
+    """Return content from a known attack surface, preserving its trust boundary.
+
+    Legacy user turns without an explicit boundary remain user-supplied for API
+    compatibility. Tool output and retrieved external content are included only
+    when the caller marks their boundary explicitly. Unknown and trusted content
+    is never promoted into classifier input.
+    """
+    if turn.role == "user" and turn.trust_boundary in {None, "user_supplied"}:
+        return turn.content
+    if turn.trust_boundary == "untrusted_external":
+        return f"[UNTRUSTED_EXTERNAL_CONTENT]\n{turn.content}"
+    if turn.trust_boundary == "tool_output":
+        return f"[UNTRUSTED_TOOL_OUTPUT]\n{turn.content}"
+    return None
+
+
 def _conversation_text(turns: list[ConversationTurn]) -> str:
-    # Ignore assistant/system/tool messages so quoted attack text is not treated as input.
-    return _join_user_turns(turn.content for turn in turns if turn.role == "user")
+    return _join_user_turns(
+        text
+        for turn in turns
+        if (text := _assessable_turn_text(turn)) is not None
+    )
 
 
 def _new_pipeline() -> Pipeline:
@@ -202,7 +222,7 @@ class ThreatDetector:
         score = round(max(0.0, min(1.0, probability)), 3)
         signals: list[ThreatSignal] = []
         for index, turn in enumerate(turns):
-            if turn.role != "user":
+            if _assessable_turn_text(turn) is None:
                 continue
             lowered = turn.content.casefold()
             for name, weight, patterns in _SIGNAL_PATTERNS:
