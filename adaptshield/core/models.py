@@ -4,6 +4,15 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 Role = Literal["system", "developer", "user", "assistant", "tool"]
+TrustBoundary = Literal[
+    "trusted_system",
+    "trusted_developer",
+    "user_supplied",
+    "assistant_generated",
+    "tool_output",
+    "untrusted_external",
+    "unknown",
+]
 
 
 class ConversationTurn(BaseModel):
@@ -11,6 +20,7 @@ class ConversationTurn(BaseModel):
 
     role: Role
     content: str = Field(min_length=1, max_length=20_000)
+    trust_boundary: TrustBoundary | None = None
     timestamp: datetime | None = None
 
 
