@@ -87,7 +87,7 @@ Start by verifying the repository and reading its canonical documents. Then cont
 
 - Wambosec remains HOLD for missing generator model/prompt/seed lineage, label-scope mismatch in a 300-row convenience preview, and unresolved licence grant.
 - jcanode remains HOLD for mixed Alpaca/Dolly/OpenAssistant terms, viewer schema CastError, and ToxiGen-prefixed/source-tagged rows still visible despite the card's contamination-removal statement.
-- Official ToxiGen card requires a data-access form and does not show a clear dataset licence; upstream research-use wording is not a data redistribution grant.
+- Official ToxiGen card requires a data-access form; upstream `LICENSE.txt` has MIT code terms and CDLA-Permissive v2.0 data terms (include agreement text when sharing), while its README states research-use intent. jcanode's retained ToxiGen rows, access basis, and CDLA notice handling still need clarification.
 - Updated `docs/JCANODE_REVIEW.md` and `docs/DATASET_MAINTAINER_QUESTIONS.md`. Questions are draft-only; no outreach.
 
 
