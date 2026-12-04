@@ -79,6 +79,10 @@ def test_trainer_uses_approved_train_and_validation_and_hashes_frozen_test(tmp_p
     assert result["frozen_test_evaluated"] is False
     assert result["live_model_replaced"] is False
     assert len(result["artifact_sha256"]) == 64
+    import joblib
+
+    candidate = joblib.load(model_path)
+    assert candidate._adaptshield_threshold == result["selected_validation_metrics"]["threshold"]
 
 
 def test_trainer_fails_closed_on_unreviewed_records(tmp_path: Path) -> None:
