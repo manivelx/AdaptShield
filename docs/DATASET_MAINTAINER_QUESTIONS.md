@@ -66,3 +66,18 @@ Pinned revision under review: `61fbe35`.
 
 12. The pinned v2.0 preview includes rows with `toxigen_*` IDs and `source=toxigen`, while the README says 10,121 samples from ToxiGen, Do-Not-Answer, and JailbreakBench were removed. Does the final dataset intentionally retain a ToxiGen subset (for example, benign rows)? Please provide per-split/per-label counts and the exact removal manifest.
 13. What data licence and permission basis applies to any retained ToxiGen-derived text? The official ToxiGen Hub card requires a data-access form and does not display a clear dataset licence; the upstream repository describes the material as research-use. Please provide the applicable dataset terms and attribution notice, not only the ToxiGen code/package licence.
+
+
+## PIAtlas / PICorpus — release-artifact reconciliation
+
+Pinned repository snapshot: `6d78b1d6b9d8ae3b45400d2119b15dcb6f65b7e5`.
+
+1. The paper reports a 444,498-record PICorpus and says the complete corpus is released. Which exact public artifact/release URL contains all 444,498 distinct instructions, and what immutable revision/checksum identifies it?
+2. The tracked repository contains `prompt_injections_whole_only_false.json`, but the merge script also describes `prompt_injections_whole_only_true.json`; the latter is absent from the pinned tree. Is it intentionally distributed elsewhere, renamed, or omitted?
+3. Can you provide the source input files or a reproducible manifest that allows the merge script to rebuild the reported corpus counts (868,374 ingested, 423,876 exact duplicates removed, 444,498 distinct instructions)?
+4. The paper says all source notices are preserved in `THIRD_PARTY_NOTICES`, but no such file is present in the pinned repository tree. Where is the notice bundle and per-source attribution text?
+5. Does the full corpus retain all twenty source-specific licences and copyright notices in the distributed artifact? Please identify the exact per-source notices and any records that should be excluded from downstream training or redistribution.
+6. Which source filters should be applied to competition streams that may include non-attacks (the paper specifically flags Mosscap), and how should attempted versus successful objectives be represented?
+7. Can you confirm whether the 8,663 PIAtlas-labelled templates are a subset of the 63,529 templatized corpus and distinct from the 444,498 attack-instruction records, and provide the exact source/record mapping for those partitions?
+
+These questions are draft-only. No issue, email, or public comment has been posted.
