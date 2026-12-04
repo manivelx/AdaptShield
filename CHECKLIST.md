@@ -342,3 +342,13 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [ ] Complete full D-018, privacy, duplicate, and split audit before training admission.
 
 **Disposition:** agentic adapter is candidate-only infrastructure. No real Parquet files were downloaded or imported, no training samples were created, and no weights changed.
+
+
+## 2026-12-04 — D-019-approved training implementation
+
+- [x] Add fail-closed D-019 trainer: train-only fitting, validation-only threshold selection, frozen-test integrity hash, candidate artifact provenance.
+- [x] Reject normalized duplicate content and unreviewed/ineligible samples before fitting.
+- [x] Add CLI and training workflow documentation.
+- [ ] Verify latest push and PR CI after the current implementation batch.
+- [ ] Obtain fully reviewed, rights/privacy-cleared training records before creating project production weights.
+- [ ] Run one-time frozen-test evaluation only after model/threshold selection is locked.
