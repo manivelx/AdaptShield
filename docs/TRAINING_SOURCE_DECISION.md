@@ -160,3 +160,12 @@ Of the 150 upstream-positive records, the preliminary suggestions were 107 attac
 **S-Labs is rejected as AdaptShield's primary training source.** Its MIT declaration and row count do not compensate for the observed D-018 label-scope concerns and validation/test contamination. It remains a possible supplemental direct-input source only if a complete training-split D-018 review, source/rights/privacy review, deduplication, and reproducible group/split plan succeed. The original upstream validation/test splits must not be used together as independent evaluation sets.
 
 No S-Labs records were admitted or trained on. No model weights were changed.
+
+
+## 8. D-019-approved training implementation — 2026-12-04
+
+Added adaptshield.training.approved.train_approved_dataset and CLI python -m adaptshield.training.train_approved.
+
+The trainer validates the complete D-019 dataset and group manifest, rejects any unreviewed or ineligible row, rejects exact/normalised duplicate text, fits only train groups, and tunes the threshold on validation groups. It computes a frozen-test integrity hash without sending test text to the model. The candidate artifact and sidecar include source-record hashes, split-manifest hash, frozen-test hash, validation metrics, threshold, and artifact checksum.
+
+The command deliberately does not modify the live detector. No external dataset currently passes admission, so this is a production-safe training path awaiting approved data, not a claim that a strong project model has already been trained. CI verification is pending.
