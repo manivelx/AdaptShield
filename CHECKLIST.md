@@ -361,3 +361,14 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [ ] Produce full 1,200-row D-018 human-review worksheet and trust-boundary crosswalk.
 - [ ] Complete rights/privacy review and preserve CC BY 4.0 attribution.
 - [ ] Build D-019 records only after review; preserve scenario-level train/validation/frozen-test assignments.
+
+
+## 2026-12-04 — Candidate training and source-audit implementation verified
+
+- [x] Add pinned Boundary Pairs candidate adapter and read-only full-corpus audit/review exporter.
+- [x] Export all 1,200 rows with blank AdaptShield label, role, trust-boundary and human-review fields; upstream labels remain source metadata only.
+- [x] Verify push CI run #752 and PR CI run #753 passed every workflow step on exact head 081900c1fde236fdaf851c998a527bff10b9cf71.
+- [x] Verify D-019 candidate trainer, CLI, tests, Ruff lint/format, dependency audit, tests, smoke training, synthetic evaluation and package builds.
+- [ ] Complete full D-018 human review and reviewed trust-boundary mapping for the 1,200 candidate rows.
+- [ ] Convert only approved rows to D-019, preserving scenario split membership, then train and validate a candidate model.
+- [ ] Lock model/threshold before one-time frozen-test evaluation.
