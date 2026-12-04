@@ -191,6 +191,7 @@ class ThreatDetector:
 
     def __init__(self) -> None:
         self.model_path: Path | None = None
+        self.threshold = settings.threat_threshold
         texts, labels = load_training_examples()
         self._model = _new_pipeline().fit(texts, labels)
         log.info("Trained local AdaptShield model in memory from %d examples", len(texts))
@@ -208,6 +209,9 @@ class ThreatDetector:
         detector = cls.__new__(cls)
         detector.model_path = model_path
         detector._model = joblib.load(model_path)
+        detector.threshold = float(
+            getattr(detector._model, "_adaptshield_threshold", settings.threat_threshold)
+        )
         log.info("Loaded explicitly trusted AdaptShield model from %s", model_path)
         return detector
 
@@ -234,7 +238,7 @@ class ThreatDetector:
                         )
                     )
                     break
-        if score >= settings.threat_threshold and not signals:
+        if score >= self.threshold and not signals:
             assessable_indexes = [
                 i for i, turn in enumerate(turns) if _assessable_turn_text(turn) is not None
             ]
