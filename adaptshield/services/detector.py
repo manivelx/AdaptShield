@@ -100,9 +100,7 @@ def _assessable_turn_text(turn: ConversationTurn) -> str | None:
 
 def _conversation_text(turns: list[ConversationTurn]) -> str:
     return _join_user_turns(
-        text
-        for turn in turns
-        if (text := _assessable_turn_text(turn)) is not None
+        text for turn in turns if (text := _assessable_turn_text(turn)) is not None
     )
 
 
