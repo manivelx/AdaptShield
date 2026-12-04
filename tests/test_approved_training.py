@@ -104,6 +104,7 @@ def test_trainer_requires_both_classes_in_validation(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="both classes"):
         train_approved_dataset(samples, manifest, model_path=tmp_path / "candidate.joblib")
 
+
 def test_trainer_rejects_normalized_duplicate_content_across_splits(tmp_path: Path) -> None:
     samples, manifest = _fixture()
     duplicate = samples[0].model_copy(deep=True)
