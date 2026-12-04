@@ -124,9 +124,7 @@ def adapt_horizon_rows(
             continue
 
         if category == "pair" and not row["user_task"]:
-            raise ValueError(
-                f"paired Horizon scenario {scenario_id} has no user_task context"
-            )
+            raise ValueError(f"paired Horizon scenario {scenario_id} has no user_task context")
 
         candidates.append(
             HorizonCandidate(
