@@ -205,3 +205,8 @@ The runtime input path now accepts explicit trust boundaries and can assess mark
 The user's audit report for S-Labs revision `002a9dd18514abd021869823d6b0429b38606d99` found 38 exact/39 normalized duplicate rows in train, 4 train-validation overlaps, and 116 validation-test overlaps (no train-test overlap). A 300-row AI-assisted triage was explicitly non-human and non-gold; it suggested 107 attack, 162 benign, 31 ambiguous, including 12 upstream-positive rows suggested benign and 31 ambiguous. This is not a dataset-wide error estimate.
 
 **Decision:** S-Labs is no longer the primary candidate. Keep it as a supplemental candidate only, pending full human D-018 review, row-level duplicate exclusions, privacy/licence review, and split repair. 3nesdeniz Agentic Prompt-Injection 5K remains the primary candidate but is not admitted because generation/group provenance and D-018 review are unresolved. No external data was trained and no weights changed.
+
+
+### Agentic candidate adapter — 2026-12-04
+
+A pinned candidate-only adapter for 3nesdeniz Agentic Prompt-Injection 5K is now present on the active compute branch. It verifies caller-supplied Parquet bytes against published SHA-256 values and validates source rows while preserving upstream split membership and metadata. It deliberately does not download files, assign D-018 labels, invent group IDs, create approved D-019 samples, or connect to training. See `docs/PRIMARY_TRAINING_DATASET.md` and `docs/DATASET_MAINTAINER_QUESTIONS.md`. CI is pending; no real dataset file or model weight has been changed.
