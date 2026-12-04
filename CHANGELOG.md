@@ -381,3 +381,13 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Added synthetic adapter tests and exported the adapter from `adaptshield.datasets`.
 - Added primary-source decision and maintainer questions covering rights, generation provenance, trust-boundary representation, and split grouping.
 - No real Agentic Parquet data was downloaded/imported and no model weights were changed. CI validation is pending.
+
+
+## 2026-12-04 — D-019-approved candidate training path
+
+- Added a fail-closed trainer that accepts validated D-019 samples and a group split manifest.
+- Fits only train groups; selects the decision threshold using validation F1 with precision and threshold tie-breaks.
+- Rejects unreviewed/ineligible rows and normalized duplicate content; validates group and lineage integrity.
+- Hashes frozen-test membership/content but does not pass frozen-test text to the model or compute test metrics.
+- Writes a candidate joblib artifact and provenance sidecar; never replaces the live detector.
+- Added CLI entry point and focused regression tests. No external records were admitted and no production weights were changed.
