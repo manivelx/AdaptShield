@@ -143,7 +143,7 @@ def load_training_examples(path: Path = _TRAINING_DATA) -> tuple[list[str], list
                 turns = row["turns"]
                 if label not in (0, 1) or not isinstance(turns, list):
                     raise ValueError("label must be 0/1 and turns must be a list")
-                user_text = _join_user_turns(
+                user_text = _join_turn_texts(
                     str(turn["content"])
                     for turn in turns
                     if isinstance(turn, dict) and turn.get("role") == "user"
