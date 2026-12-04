@@ -267,3 +267,16 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [ ] Implement detector scoring only for supported direct-track cases; indirect/document tracks remain blocked pending detector support.
 
 **Disposition:** generic evaluation data model implemented; no Horizon data was downloaded, imported, annotated, or scored.
+
+
+### Horizon external evaluation adapter — 2026-12-04
+
+- [x] Add pinned Horizon source identity and a streaming local-file SHA-256 verifier; no download capability.
+- [x] Add a strict parsed-row adapter for the exact `headline=true AND judge_agrees=true AND overlap_train=false` predicate.
+- [x] Preserve all source fields and `sid`; map only the four documented categories to evaluation tracks.
+- [x] Reject duplicate IDs, malformed boolean flags, unknown categories, missing paired task context, and selected-count mismatches.
+- [x] Keep upstream labels as source metadata; adapter emits candidate-only records and cannot create approved `EvaluationCase` objects.
+- [x] Add synthetic-only tests for predicate, mapping, metadata preservation, checksum verification, and fail-closed conditions.
+- [ ] Obtain explicit project approval before retrieving the pinned public Parquet file.
+- [ ] After approval, independently verify source/licence evidence, parse the verified file, and audit all selected records for D-018 labels, privacy, duplicates, and trust-boundary reconstruction.
+- [ ] Add detector scoring only after the trust-boundary input contract and threshold freeze are approved.
