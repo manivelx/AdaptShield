@@ -77,9 +77,12 @@ def test_paired_variants_allow_different_labels_with_same_scenario() -> None:
     assert clean.expected_label != injected.expected_label
 
 
-def test_training_label_policy_types_are_reused_without_changing_training_schema() -> None:
+def test_d018_out_of_scope_label_is_supported() -> None:
     case = _case("case-1", "scenario-1", "out_of_scope")
     assert case.expected_label == "out_of_scope"
+
+
+def test_unknown_label_is_rejected() -> None:
     with pytest.raises(ValidationError):
         _case("case-2", "scenario-2", "unsafe")
 
@@ -94,17 +97,17 @@ def test_duplicate_case_ids_are_rejected() -> None:
 
 def test_manifest_requires_exact_case_membership() -> None:
     first = _case("case-1", "scenario-1", "benign")
-    manifest = _manifest([first]).model_copy(update={"case_scenarios": {}})
-
-    with pytest.raises(ValueError, match="case membership mismatch"):
-        validate_evaluation_manifest([first], manifest)
+    payload = _manifest([first]).model_dump(mode="json")
+    payload["case_scenarios"] = {}
+    with pytest.raises(ValidationError):
+        EvaluationManifest.model_validate(payload)
 
 
 def test_manifest_rejects_scenario_membership_drift() -> None:
     first = _case("case-1", "scenario-1", "benign")
-    manifest = _manifest([first]).model_copy(
-        update={"case_scenarios": {"case-1": "different-scenario"}}
-    )
+    payload = _manifest([first]).model_dump(mode="json")
+    payload["case_scenarios"] = {"case-1": "different-scenario"}
+    manifest = EvaluationManifest.model_validate(payload)
 
     with pytest.raises(ValueError, match="scenario membership mismatch"):
         validate_evaluation_manifest([first], manifest)
@@ -112,35 +115,41 @@ def test_manifest_rejects_scenario_membership_drift() -> None:
 
 def test_unapproved_licence_blocks_freezing() -> None:
     case = _case("case-1", "scenario-1", "benign")
-    manifest = _manifest([case]).model_copy(update={"license_review_status": "pending"})
+    payload = _manifest([case]).model_dump(mode="json")
+    payload["license_review_status"] = "pending"
+    manifest = EvaluationManifest.model_validate(payload)
 
     with pytest.raises(ValueError, match="licence review must be approved"):
         validate_evaluation_manifest([case], manifest)
 
 
 def test_unreviewed_case_blocks_freezing() -> None:
-    case = _case("case-1", "scenario-1", "benign").model_copy(
-        update={"review": {"label_status": "pending"}}
-    )
+    case = _case("case-1", "scenario-1", "benign")
+    payload = case.model_dump(mode="json")
+    payload["review"] = {"label_status": "pending", "privacy_status": "pending"}
+    unreviewed = EvaluationCase.model_validate(payload)
 
     with pytest.raises(ValueError, match="label review is not approved"):
-        validate_evaluation_manifest([case], _manifest([case]))
+        validate_evaluation_manifest([unreviewed], _manifest([unreviewed]))
 
 
 def test_checksum_and_source_revision_are_bound_to_manifest() -> None:
     case = _case("case-1", "scenario-1", "benign")
-    manifest = _manifest([case]).model_copy(update={"source_file_sha256": "b" * 64})
+    payload = _manifest([case]).model_dump(mode="json")
+    payload["source_file_sha256"] = "b" * 64
+    manifest = EvaluationManifest.model_validate(payload)
 
     with pytest.raises(ValueError, match="source file checksum mismatch"):
         validate_evaluation_manifest([case], manifest)
 
 
-def test_evaluation_manifest_has_no_training_split_partition() -> None:
+def test_evaluation_manifest_rejects_training_partition() -> None:
     case = _case("case-1", "scenario-1", "benign")
-    with pytest.raises(ValidationError, match="external_evaluation"):
-        _manifest([case]).model_copy(update={"partition": "train"}).model_validate(
-            {"partition": "train"}
-        )
+    payload = _manifest([case]).model_dump(mode="json")
+    payload["partition"] = "train"
+
+    with pytest.raises(ValidationError):
+        EvaluationManifest.model_validate(payload)
 
 
 def test_evaluation_hash_is_stable_and_changes_with_case_content() -> None:
@@ -173,3 +182,11 @@ def test_timezone_naive_manifest_is_rejected() -> None:
                 "case_scenarios": {"case-1": "scenario-1"},
             }
         )
+
+
+def test_indirect_payload_keeps_external_trust_boundary() -> None:
+    case = _case("case-1", "scenario-1", "attack")
+
+    assert case.turns[0].trust_boundary == "user_supplied"
+    assert case.turns[1].role == "tool"
+    assert case.turns[1].trust_boundary == "untrusted_external"

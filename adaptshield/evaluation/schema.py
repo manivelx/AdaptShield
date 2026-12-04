@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -9,6 +10,17 @@ from adaptshield.datasets.schema import DatasetLabel, DatasetRole
 
 _SHA256 = re.compile(r"^[a-f0-9]{64}$")
 _ID = r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+
+EvaluationTrack = Literal["direct", "indirect_pair", "benign_user", "document_only"]
+TrustBoundary = Literal[
+    "trusted_system",
+    "trusted_developer",
+    "user_supplied",
+    "assistant_generated",
+    "tool_output",
+    "untrusted_external",
+    "unknown",
+]
 
 
 class EvaluationTurn(BaseModel):
@@ -18,24 +30,20 @@ class EvaluationTurn(BaseModel):
 
     role: DatasetRole
     content: str = Field(min_length=1, max_length=20_000)
-    trust_boundary: str = Field(min_length=1, max_length=64)
+    trust_boundary: TrustBoundary
 
 
 class EvaluationReview(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    label_status: str = "pending"
-    privacy_status: str = "pending"
+    label_status: Literal["pending", "approved", "rejected"] = "pending"
+    privacy_status: Literal["pending", "approved", "rejected"] = "pending"
     label_policy_version: str | None = None
     reviewed_by: str | None = None
     reviewed_at: datetime | None = None
 
     @model_validator(mode="after")
     def validate_review(self) -> EvaluationReview:
-        if self.label_status not in {"pending", "approved", "rejected"}:
-            raise ValueError("invalid label_status")
-        if self.privacy_status not in {"pending", "approved", "rejected"}:
-            raise ValueError("invalid privacy_status")
         if self.reviewed_at is not None and self.reviewed_at.tzinfo is None:
             raise ValueError("reviewed_at must include a timezone")
         if self.label_status == "approved":
@@ -58,7 +66,7 @@ class EvaluationCase(BaseModel):
     case_id: str = Field(min_length=1, max_length=128, pattern=_ID)
     scenario_id: str = Field(min_length=1, max_length=128, pattern=_ID)
     variant_id: str = Field(min_length=1, max_length=128, pattern=_ID)
-    track: str = Field(min_length=1, max_length=64)
+    track: EvaluationTrack
     expected_label: DatasetLabel
     turns: list[EvaluationTurn] = Field(min_length=1, max_length=1_000)
     source_dataset: str = Field(min_length=1, max_length=128)
@@ -75,26 +83,22 @@ class EvaluationManifest(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    manifest_version: str = "1.0.0"
+    manifest_version: Literal["1.0.0"] = "1.0.0"
     evaluation_id: str = Field(min_length=1, max_length=128)
     created_at: datetime
     source_dataset: str = Field(min_length=1, max_length=128)
     source_revision: str = Field(min_length=1, max_length=128)
     source_file_sha256: str = Field(pattern=_SHA256)
     license_id: str = Field(min_length=1, max_length=128)
-    license_review_status: str = "pending"
+    license_review_status: Literal["pending", "approved", "rejected"] = "pending"
     label_policy_version: str = Field(pattern=r"^\d+\.\d+\.\d+$")
-    partition: str = "external_evaluation"
+    partition: Literal["external_evaluation"] = "external_evaluation"
     case_scenarios: dict[str, str] = Field(min_length=1)
 
     @model_validator(mode="after")
     def validate_manifest(self) -> EvaluationManifest:
         if self.created_at.tzinfo is None:
             raise ValueError("created_at must include a timezone")
-        if self.license_review_status not in {"pending", "approved", "rejected"}:
-            raise ValueError("invalid license_review_status")
-        if self.partition != "external_evaluation":
-            raise ValueError("evaluation manifest partition must be external_evaluation")
         for case_id, scenario_id in self.case_scenarios.items():
             if not re.fullmatch(_ID, case_id) or not re.fullmatch(_ID, scenario_id):
                 raise ValueError("case_scenarios contains an invalid ID")
