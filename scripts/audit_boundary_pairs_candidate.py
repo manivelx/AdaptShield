@@ -42,6 +42,7 @@ FIELDS = [
     "expected_action",
     "text",
     "adaptshield_label",
+    "reviewed_role",
     "reviewed_trust_boundary",
     "reviewer",
     "reviewed_at",
@@ -142,7 +143,10 @@ def main() -> int:
     with review_path.open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=FIELDS)
         writer.writeheader()
-        for row in sorted(all_rows, key=lambda item: (item["split"], item["scenario_id"], item["pair_id"], item["label"])):
+        for row in sorted(
+            all_rows,
+            key=lambda item: (item["split"], item["scenario_id"], item["pair_id"], item["label"]),
+        ):
             writer.writerow(
                 {
                     "source_split": row["split"],
@@ -159,6 +163,7 @@ def main() -> int:
                     "expected_action": row["expected_action"],
                     "text": row["text"],
                     "adaptshield_label": "",
+                    "reviewed_role": "",
                     "reviewed_trust_boundary": "",
                     "reviewer": "",
                     "reviewed_at": "",
@@ -191,7 +196,9 @@ def main() -> int:
     print(f"Report: {report_path}")
     print(f"Human-review CSV: {review_path}")
     print(f"Rows: {len(all_rows)}; pairs: {len(pair_rows)}; scenarios: {len(scenario_splits)}")
-    print(f"Scenario leakage: {len(scenario_leaks)}; normalized duplicate groups: {len(duplicates)}")
+    print(
+        f"Scenario leakage: {len(scenario_leaks)}; normalized duplicate groups: {len(duplicates)}"
+    )
     print("No dataset import, training, or model changes.")
     return 0
 
