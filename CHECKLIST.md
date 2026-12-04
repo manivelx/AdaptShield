@@ -145,7 +145,7 @@ This is the live progress ledger. Update it whenever implementation, validation,
 
 **Current blocker:** no external training source has passed the D-018/D-019 admission gates. The strongest candidates are 3nesdeniz Agentic Prompt-Injection 5K (conditional agentic candidate) and S-Labs Prompt Injection Detection Dataset (conditional direct-input candidate). See `docs/TRAINING_SOURCE_DECISION.md`. Neither has been imported or used for training.
 
-**Confirmed implementation gaps:** runtime `ConversationTurn` has no trust-boundary field and the detector scores only user-role turns, so tool/retrieved-document injection is not represented. The legacy trainer accepts binary JSONL directly and bypasses D-019 review/licence/provenance/split checks. Its reported training accuracy is in-sample only. These are Phase 1/2/3 dependencies, not solved by a larger corpus.
+**Confirmed implementation gaps:** runtime trust-boundary support has now been added for explicitly marked `tool_output` and `untrusted_external` turns, with unknown/trusted content excluded and legacy user input preserved. The change is awaiting full CI validation and does not make the current 40-example model reliable on indirect attacks. The legacy trainer still accepts binary JSONL directly and bypasses D-019 review/licence/provenance/split checks; its reported training accuracy is in-sample only.
 
 **Latest PR state:** PR #7 remains draft/open/unmerged at head `6ddefd41a663dbd35970fc39ab29e7199cd56120`. PR CI #569 and push CI #568 passed at that head; a newer push run #572 was observed in progress during this review. Recheck its final result before claiming the newest head is green.
 
@@ -297,3 +297,17 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [ ] Train new weights only after admission and split gates pass; inspect errors and retrain only with reviewed corrections.
 
 **Disposition:** no external data imported; no model weights updated. Training is blocked by missing D-018 review, source lineage/context metadata, and validated split membership.
+
+
+## 2026-12-04 — Runtime trust-boundary input and S-Labs audit tool
+
+- [x] Add optional explicit `trust_boundary` to runtime `ConversationTurn` while preserving old direct-user requests.
+- [x] Include explicitly marked `untrusted_external` and `tool_output` content with source markers; exclude unknown, trusted, and assistant-generated content.
+- [x] Update firewall gating and fallback evidence indexes so tool-only input can be assessed.
+- [x] Add regression tests for explicit external/tool content, unknown-boundary exclusion, and tool-only firewall assessment.
+- [x] Add `scripts/audit_s_labs_candidate.py`: pinned-revision read-only download, SHA-256, row/class counts, exact/normalized duplicate overlap, and deterministic blank-label human-review export.
+- [ ] Complete push/PR CI for the current head, including lint, formatting, full tests, training smoke, synthetic evaluation, and package builds.
+- [ ] Run the S-Labs audit locally and review the generated report and CSV; no source rows have yet been imported.
+- [ ] Resolve 3nesdeniz per-record scenario/template lineage and trust-boundary mapping.
+
+**Disposition:** runtime input handling is partially improved; model weights remain unchanged. The S-Labs script only prepares a review sample and does not admit or train data.
