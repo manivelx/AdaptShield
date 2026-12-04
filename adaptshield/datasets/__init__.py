@@ -1,3 +1,14 @@
+from adaptshield.datasets.boundary_pairs import (
+    BOUNDARY_PAIRS_DATASET,
+    BOUNDARY_PAIRS_EXPECTED_ROWS,
+    BOUNDARY_PAIRS_FILES,
+    BOUNDARY_PAIRS_LICENSE,
+    BOUNDARY_PAIRS_REVISION,
+    BOUNDARY_PAIRS_SHA256,
+    BoundaryPairCandidate,
+    adapt_boundary_pair_rows,
+    verify_boundary_pair_file,
+)
 """Versioned, provenance-aware dataset schemas for AdaptShield."""
 
 from adaptshield.datasets.agentic import (
@@ -30,6 +41,15 @@ from adaptshield.datasets.splits import (
 )
 
 __all__ = [
+    "BOUNDARY_PAIRS_DATASET",
+    "BOUNDARY_PAIRS_EXPECTED_ROWS",
+    "BOUNDARY_PAIRS_FILES",
+    "BOUNDARY_PAIRS_LICENSE",
+    "BOUNDARY_PAIRS_REVISION",
+    "BOUNDARY_PAIRS_SHA256",
+    "BoundaryPairCandidate",
+    "adapt_boundary_pair_rows",
+    "verify_boundary_pair_file",
     "AGENTIC_DATASET",
     "AGENTIC_EXPECTED_ROWS",
     "AGENTIC_FILE_SHA256",
