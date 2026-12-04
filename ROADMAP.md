@@ -16,7 +16,7 @@ This roadmap is based on the current repository implementation and the refined s
 | Local word/character TF-IDF + logistic-regression classifier | Present |
 | Local training from bundled JSONL | Present |
 | Conversation input validation | Present |
-| User-turn-only classifier text | Present |
+| User-supplied plus explicitly marked untrusted-external/tool-output classifier input | Present (runtime support; model quality not yet validated) |
 | Pattern-based evidence signals | Present |
 | FastAPI /analyze and /health | Present |
 | Text rule drafting | Present; not enforced |
@@ -26,7 +26,7 @@ This roadmap is based on the current repository implementation and the refined s
 | Frozen, group-aware, cross-source benchmark | Planned |
 | Human-reviewed adversarial retraining | Planned |
 
-Current fixtures contain 40 synthetic training examples and 20 synthetic evaluation cases. These are pipeline fixtures, not a representative benchmark.
+Current fixtures contain 40 synthetic training examples and 20 synthetic evaluation cases. These are pipeline fixtures, not a representative benchmark. Runtime turns now accept explicit trust boundaries and include marked external/tool content, but the model has not been trained or evaluated on an admitted indirect-injection corpus.
 
 ## Phase 0 — Verify and harden the existing prototype
 
