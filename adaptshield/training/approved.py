@@ -45,8 +45,12 @@ def _normalized_text_sha256(text: str) -> str:
 
 def _metrics(labels: list[int], probabilities: list[float], threshold: float) -> dict[str, float]:
     predictions = [int(probability >= threshold) for probability in probabilities]
-    true_negatives = sum(label == 0 and prediction == 0 for label, prediction in zip(labels, predictions))
-    false_positives = sum(label == 0 and prediction == 1 for label, prediction in zip(labels, predictions))
+    true_negatives = sum(
+        label == 0 and prediction == 0 for label, prediction in zip(labels, predictions)
+    )
+    false_positives = sum(
+        label == 0 and prediction == 1 for label, prediction in zip(labels, predictions)
+    )
     false_positive_rate = false_positives / max(1, true_negatives + false_positives)
     return {
         "threshold": threshold,
