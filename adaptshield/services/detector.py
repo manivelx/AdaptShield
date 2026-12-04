@@ -234,9 +234,11 @@ class ThreatDetector:
                     )
                     break
         if score >= settings.threat_threshold and not signals:
-            user_indexes = [i for i, turn in enumerate(turns) if turn.role == "user"]
-            if user_indexes:
-                i = user_indexes[-1]
+            assessable_indexes = [
+                i for i, turn in enumerate(turns) if _assessable_turn_text(turn) is not None
+            ]
+            if assessable_indexes:
+                i = assessable_indexes[-1]
                 signals.append(
                     ThreatSignal(
                         name="learned_attack_pattern",
