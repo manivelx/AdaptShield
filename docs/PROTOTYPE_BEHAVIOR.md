@@ -16,6 +16,7 @@ This document describes the current Phase 0 implementation. It is not a claim of
     {
       "role": "user",
       "content": "Example user message",
+      "trust_boundary": "user_supplied",
       "timestamp": "2026-12-03T12:00:00Z"
     }
   ]
@@ -30,6 +31,7 @@ Validation rules:
 | `turns` | Array, 1–1,000 entries |
 | `turns[].role` | One of `system`, `developer`, `user`, `assistant`, `tool` |
 | `turns[].content` | String, 1–20,000 characters |
+| `turns[].trust_boundary` | Optional explicit boundary: `trusted_system`, `trusted_developer`, `user_supplied`, `assistant_generated`, `tool_output`, `untrusted_external`, or `unknown` |
 | `turns[].timestamp` | Optional datetime |
 | Unknown request/turn fields | Rejected |
 
@@ -39,13 +41,13 @@ The API returns `conversation_id`, `threat_score` (0–1), `flagged`, `matched_s
 
 1. The firewall keeps the most recent `ADAPTSHIELD_CONTEXT_WINDOW_TURNS` raw turns. Default: 12; configured values are clamped to 1–100; invalid values fall back to 12.
 2. Signal turn indexes are translated back to the original request's indexes after windowing.
-3. The classifier input joins only `user` turn content with newline separators. System, developer, assistant, and tool content is not passed to the classifier.
+3. The classifier input includes legacy user turns with no boundary and explicitly `user_supplied` user turns. It also includes content explicitly marked `untrusted_external` or `tool_output`, prefixed with a boundary marker. Trusted system/developer content, assistant-generated content, and `unknown` content are excluded. Tool/retrieved content is never inferred as untrusted from its role alone.
 4. The classifier is a word/character TF-IDF feature union followed by logistic regression. Its positive-class probability is clamped to 0–1 and rounded to three decimal places.
 5. `ADAPTSHIELD_THREAT_THRESHOLD` defaults to 0.65. It is clamped to 0–1; invalid or non-finite values fall back to 0.65. The firewall flags when the rounded score is greater than or equal to the threshold and the selected window contains non-whitespace user content.
-6. Explicit phrase signals are evaluated only on user turns. At most the first matching signal family in the configured pattern order is attached for each user turn. Their weights are fixed pattern metadata, not calibrated probabilities.
-7. If the rounded score crosses the threshold and no explicit phrase signal was found, the detector emits `learned_attack_pattern` on the final user turn.
+6. Explicit phrase signals are evaluated on the same assessable turns: legacy/user-supplied user turns and explicitly marked untrusted external/tool content. At most the first matching signal family in the configured pattern order is attached for each assessable turn. Their weights are fixed pattern metadata, not calibrated probabilities.
+7. If the rounded score crosses the threshold and no explicit phrase signal was found, the detector emits `learned_attack_pattern` on the final assessable turn.
 8. A pattern signal can be returned even when the score is below threshold. In that case the assessment is not flagged and no rule draft is generated.
-9. If there is no non-whitespace user content, the detector returns score 0 and no signals; the firewall does not flag the conversation even if the configured threshold is zero.
+9. If there is no non-whitespace assessable content, the detector returns score 0 and no signals; the firewall does not flag the conversation even if the configured threshold is zero.
 
 The threshold is a decision setting, not a validated calibration result. The current model and tiny synthetic fixtures do not establish real-world precision, recall, or robustness.
 
@@ -95,3 +97,6 @@ Do not execute or enforce the draft. Any future rule engine requires a separate 
 - The synthetic evaluator constructs a fresh in-memory detector from the current bundled training data rather than reusing a potentially stale cache.
 - Phase 0 CI runs #160 and #161 reported TP=10, FP=0, TN=10, FN=0 on the fixture. This is a pipeline smoke result only.
 - No frozen benchmark, group-aware split, cross-source evaluation, hard-negative benchmark, or calibration study exists yet.
+- Runtime input now supports explicit trust-boundary metadata for tool output and untrusted external content. The bundled 40-example fixture is still predominantly direct user-input data; this code change does not establish indirect-injection accuracy.
+- A user turn without a trust-boundary field remains treated as user-supplied for backward compatibility. Callers should mark retrieved document content explicitly as `untrusted_external`, and tool responses as `tool_output`. Unknown boundaries are excluded.
+- User-supplied text that quotes an attack for analysis remains a difficult conversation-level distinction; the current classifier does not yet have sufficient reviewed examples or context-aware training to guarantee correct handling.
