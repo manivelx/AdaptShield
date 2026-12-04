@@ -347,3 +347,12 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Confirmed the legacy trainer consumes binary JSONL without enforcing D-019 review/licence/provenance/split gates and reports in-sample training accuracy only.
 - No external dataset was downloaded/imported, no training was run, and no model weights were changed. A weight refresh before the admission and runtime-contract fixes would not be defensible.
 - PR #7 remains draft/open/unmerged. Latest confirmed PR run #569 and push run #568 passed on the recorded head; newer push run #572 was still in progress at the time of this entry.
+
+
+## 2026-12-04 — Agentic 5K candidate adapter
+
+- Added `adaptshield.datasets.agentic` with immutable Agentic Prompt-Injection 5K revision metadata, published split SHA-256 references, local streaming hash verification, and strict parsed-row validation.
+- Added synthetic-only tests for source metadata preservation, upstream class/label consistency, strict label types, duplicate IDs, required fields, split counts, and checksum failure.
+- Added `docs/PRIMARY_TRAINING_DATASET.md` with the selected primary candidate, why S-Labs is not the first source, exact upstream metadata, and admission blockers.
+- Added maintainer clarification questions for generator/template/seed provenance and scenario-group lineage. Questions remain draft-only; no outreach occurred.
+- Updated the checklist, plan, and README. The source remains conditional and unadmitted; no real dataset files were downloaded, locally verified, imported, annotated, or used for training.
