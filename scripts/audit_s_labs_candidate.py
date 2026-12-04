@@ -15,7 +15,7 @@ import io
 import random
 import unicodedata
 import urllib.request
-from collections import Counter, defaultdict
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
