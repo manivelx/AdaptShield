@@ -312,3 +312,8 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [ ] Train only on approved train groups; tune thresholds on validation and evaluate once on frozen test.
 
 **Disposition:** Agentic 5K remains the first conditional agentic candidate, not admitted training data. No real Parquet files were downloaded or imported. The adapter tests use synthetic fixtures only.
+
+
+- [x] Validate Agentic adapter branch head `f06c8006601660895dacda7c09ee408dd4797a99` in push CI run #663 (`47299002222`): Ruff lint/format, dependency audit, licence inventory, 106 tests, CPU smoke training, synthetic evaluation, and source/wheel builds all passed.
+- [x] Correct the trust-boundary regression tests to assert actual newline separators and include the explicit “ignore all previous instructions” phrase in evidence matching; run #663 passed.
+- [x] Correct Ruff formatting in the S-Labs audit exporter carried by the evolving parent branch; run #663 passed.
