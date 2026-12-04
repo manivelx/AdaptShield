@@ -194,7 +194,7 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [ ] Keep all datasets unadmitted and do not create real split manifests until all source, rights, privacy, provenance, label, duplicate, and leakage gates pass.
 - [ ] Obtain explicit approval before posting the prepared Wambosec/jcanode maintainer questions.
 
-**Disposition:** this follow-up advances source verification only. Phase 1 acceptance gate remains open. No external dataset was downloaded/imported, no training was run, no actual split manifest was created, and no external outreach was performed.
+**Disposition:** this follow-up advances source verification only. Phase 1 acceptance gate remains open. No bulk dataset archive was saved to the workstation or AdaptShield; public sample records were viewed through source previews only. No data was imported, no training was run, no actual split manifest was created, and no external outreach was performed.
 
 
 ## 2026-12-04 — PICorpus release reconciliation and Quickium watchlist
