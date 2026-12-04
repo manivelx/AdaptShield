@@ -240,3 +240,14 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [ ] Do not import either candidate or train on them until every admission gate passes.
 
 - [x] Align the label-policy header with D-019: policy semantics remain v1.0.0 and the applicable record schema is v1.1.0; no semantic label change.
+
+
+## 2026-12-04 — Horizon independent claim set
+
+- [x] Inspect public claim-set card, v1.0 pinned commit `ecf175a9bd5b93ac1725aa23e33ecc512b0ad22c`, manifest, public Parquet checksum, and custom evaluation-only licence.
+- [x] Verify public/sealed counts, headline filtering, 12-language/category distribution, `sid` pair grouping, generator/judge fields, disagreement flags, and overlap metadata.
+- [x] Confirm licence permits commercial evaluation/redistribution with attribution but prohibits training, fine-tuning, and distillation.
+- [ ] Verify the public Parquet SHA-256 from a permitted local evaluation copy before any scoring.
+- [ ] Re-annotate public headline rows under D-018 and preserve policy v1.0.0 in schema v1.1.0 review metadata.
+- [ ] Re-run AdaptShield-specific exact/near-duplicate and cross-split checks; preserve `sid` groups.
+- [ ] Decide formally whether to reserve this public headline subset as a frozen external evaluation set. Do not use it for training.
