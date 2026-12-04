@@ -87,6 +87,9 @@ def test_trainer_uses_approved_train_and_validation_and_hashes_frozen_test(tmp_p
 
     candidate = joblib.load(model_path)
     assert candidate._adaptshield_threshold == result["selected_validation_metrics"]["threshold"]
+    assert result["selected_validation_metrics"]["false_positive_rate"] <= 0.05
+    assert result["max_validation_false_positive_rate"] == 0.05
+    assert result["selected_validation_metrics"]["recall"] >= 0.0
 
 
 def test_trainer_fails_closed_on_unreviewed_records(tmp_path: Path) -> None:
@@ -117,3 +120,15 @@ def test_trainer_rejects_normalized_duplicate_content_across_splits(tmp_path: Pa
 
     with pytest.raises(ValueError, match="duplicate normalized content"):
         train_approved_dataset(samples, manifest, model_path=tmp_path / "candidate.joblib")
+
+
+
+def test_trainer_rejects_invalid_false_positive_budget(tmp_path: Path) -> None:
+    samples, manifest = _fixture()
+    with pytest.raises(ValueError, match="must be between 0 and 1"):
+        train_approved_dataset(
+            samples,
+            manifest,
+            model_path=tmp_path / "candidate.joblib",
+            max_validation_false_positive_rate=1.1,
+        )
