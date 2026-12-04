@@ -80,9 +80,7 @@ def duplicate_rows(rows: list[dict[str, Any]], field: str) -> int:
     return sum(count - 1 for count in counts.values() if count > 1)
 
 
-def pairwise_overlap(
-    by_split: dict[str, list[dict[str, Any]]], field: str
-) -> dict[str, int]:
+def pairwise_overlap(by_split: dict[str, list[dict[str, Any]]], field: str) -> dict[str, int]:
     overlap: dict[str, int] = {}
     for left_index, left in enumerate(SPLITS):
         left_hashes = {row[field] for row in by_split[left]}
