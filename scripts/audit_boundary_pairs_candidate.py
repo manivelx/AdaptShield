@@ -6,7 +6,6 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
-import re
 import sys
 import unicodedata
 import urllib.request
@@ -70,7 +69,9 @@ def fetch_split(split: str) -> tuple[list[dict], str]:
 
 def normalized_hash(text: str) -> str:
     normalized = unicodedata.normalize("NFKC", text).casefold()
-    normalized = re.sub(r"[\\W_]+", " ", normalized).strip()
+    normalized = " ".join(
+        "".join(character if character.isalnum() else " " for character in normalized).split()
+    )
     return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
 
 
