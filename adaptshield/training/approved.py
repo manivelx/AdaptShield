@@ -169,6 +169,7 @@ def train_approved_dataset(
         "max_validation_false_positive_rate": max_validation_false_positive_rate,
         "selected_validation_metrics": selected,
         "validation_metrics_at_0_5": baseline,
+        "max_validation_false_positive_rate": max_validation_false_positive_rate,
         "frozen_test_evaluated": False,
         "live_model_replaced": False,
     }
