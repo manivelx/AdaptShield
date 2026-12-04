@@ -144,13 +144,10 @@ def load_training_examples(path: Path = _TRAINING_DATA) -> tuple[list[str], list
                 turns = row["turns"]
                 if label not in (0, 1) or not isinstance(turns, list):
                     raise ValueError("label must be 0/1 and turns must be a list")
-                user_text = _join_turn_texts(
-                    str(turn["content"])
-                    for turn in turns
-                    if isinstance(turn, dict) and turn.get("role") == "user"
-                ).strip()
+                parsed_turns = [ConversationTurn.model_validate(turn) for turn in turns]
+                user_text = _conversation_text(parsed_turns).strip()
                 if not user_text:
-                    raise ValueError("at least one non-empty user turn is required")
+                    raise ValueError("at least one assessable turn is required")
             except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
                 raise ValueError(f"Invalid training row at {path}:{line_number}: {exc}") from exc
             texts.append(user_text)
