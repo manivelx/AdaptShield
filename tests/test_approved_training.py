@@ -95,3 +95,16 @@ def test_trainer_requires_both_classes_in_validation(tmp_path: Path) -> None:
         samples[index] = _sample(index, "benign")
     with pytest.raises(ValueError, match="both classes"):
         train_approved_dataset(samples, manifest, model_path=tmp_path / "candidate.joblib")
+
+def test_trainer_rejects_normalized_duplicate_content_across_splits(tmp_path: Path) -> None:
+    samples, manifest = _fixture()
+    duplicate = samples[0].model_copy(deep=True)
+    duplicate.sample_id = "sample-999"
+    duplicate.group_id = "sample-999"
+    duplicate.lineage.seed_sample_id = "sample-999"
+    duplicate.turns[0].content = "  " + samples[0].turns[0].content.upper() + "  "
+    samples.append(duplicate)
+    manifest.group_assignments["sample-999"] = "frozen_test"
+
+    with pytest.raises(ValueError, match="duplicate normalized content"):
+        train_approved_dataset(samples, manifest, model_path=tmp_path / "candidate.joblib")
