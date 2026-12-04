@@ -391,3 +391,11 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Hashes frozen-test membership/content but does not pass frozen-test text to the model or compute test metrics.
 - Writes a candidate joblib artifact and provenance sidecar; never replaces the live detector.
 - Added CLI entry point and focused regression tests. No external records were admitted and no production weights were changed.
+
+
+## 2026-12-04 — Boundary Pairs candidate selected
+
+- Researched and pinned 3nesdeniz Agentic Prompt-Injection Boundary Pairs at commit 047bdbc2c15210fbb0a51d533dd9dd80d8046be6.
+- Verified published 1,200-row paired corpus, 50 scenario IDs, explicit pair IDs and scenario-isolated 840/120/240 splits, source-context and target-boundary fields, CC BY 4.0 declaration, checksums, annotation guide and single-author review log.
+- Added a candidate-only adapter that verifies checksums and pair integrity while preserving upstream labels as untrusted source metadata.
+- Selected this as the strongest current candidate; all rows still require D-018 re-annotation and reviewed D-019 trust-boundary mapping. No data imported or model weights changed.
