@@ -193,3 +193,10 @@ The first admission candidates are now ranked in `docs/TRAINING_SOURCE_DECISION.
 3. Neuralchemy's aggregate corpus is excluded because its source table includes Research-only material under an aggregate Apache-2.0 label.
 
 No external rows have been imported or admitted. Do not train on upstream binary labels. The current runtime contract has no trust-boundary field and the detector scores user-role turns only; the legacy trainer bypasses D-019 admission and reports only in-sample training accuracy. Implement these dependencies before external training. The next increment is source audit + runtime trust-boundary support, not a speculative weight refresh. PR #7 remains draft/open/unmerged.
+
+
+### Agentic 5K adapter implementation — 2026-12-04
+
+The first conditional agentic candidate now has a source-specific adapter in `adaptshield.datasets.agentic`. It pins the repository revision and split file hashes, verifies caller-supplied local bytes, validates parsed row schema and class/label consistency, and preserves upstream split membership. It emits candidate-only records; it does not assign D-018 labels, invent scenario/group IDs, construct D-019 training samples, or download Parquet.
+
+The dataset remains unadmitted. Obtain generator/template/seed and scenario-group lineage; verify local file hashes; complete D-018/privacy/duplicate review; then build the group-aware manifest and train-only pipeline. S-Labs remains a secondary conditional direct-input candidate.
