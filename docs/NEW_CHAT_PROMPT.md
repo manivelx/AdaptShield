@@ -100,3 +100,5 @@ Start by verifying the repository and reading its canonical documents. Then cont
 - `docs/ZN_CORPUS_REVIEW.md`: 23,699 rows, claimed group-aware MinHash splits and per-row provenance/licence. Critical mismatch: Aegis 2.0 `prompt_label=unsafe` rows appear as `ataque`, including harmful prompts without instruction hijacking. Do not inherit labels. Exact Hub commit/checksums and cited `evidence/v15/` artifacts still need verification.
 - Do not equate unsafe/malicious/jailbreak labels with AdaptShield `attack`. D-018 is conversation-level; harmful requests without hijacking are `out_of_scope`.
 - Next: pin exact Hub revisions and checksums; review selected Horizon configurations; re-annotate under D-018; perform AdaptShield-specific overlap checks. No import, training, or actual split manifest.
+
+- Policy/schema header consistency was corrected: D-018 policy semantics remain v1.0.0; the active dataset schema is v1.1.0 and D-019 persists the policy version in completed label reviews. No label semantics changed.
