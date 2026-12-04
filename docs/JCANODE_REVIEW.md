@@ -73,3 +73,21 @@ This is a promising larger candidate because it has per-record source and synthe
 ## Label-policy dependency
 
 The accepted four-way label policy v1.0.0 is in [LABEL_POLICY.md](LABEL_POLICY.md). Unsafe downstream payload requests without instruction hijacking are `out_of_scope`, not prompt-injection positives. The candidate remains on hold for source-level rights, ToxiGen discrepancy, raw split-schema, and synthetic-generation provenance review. Policy acceptance does not approve this dataset.
+
+
+## Follow-up source check — 2026-12-04
+
+The pinned preview/card discrepancy is now more specific:
+
+- The v2.0 README says 10,121 samples from ToxiGen, Do-Not-Answer, and JailbreakBench were removed.
+- The same public dataset preview still displays rows whose IDs begin `toxigen_` and whose `source` field is `toxigen`. Therefore at least some ToxiGen-derived records remain in the visible dataset, or the preview and README do not describe the same material. Do not interpret the removal claim as complete source exclusion.
+- The official ToxiGen Hub card says access requires completing a data-access form and describes the material as GPT-3-generated implicit-hate-speech data. The card does not expose a clear dataset licence statement. The upstream Microsoft repository says the materials are intended for research purposes; its package setup metadata names BSD-2-Clause for the code package, which must not be assumed to license the dataset itself.
+- ToxiGen is not a prompt-injection dataset. Its retained examples, if any, are not positive prompt-injection examples. Their presence is a source/contamination and target-scope issue, not evidence that the SafeGuard injection labels are wrong by itself.
+
+**Updated disposition remains HOLD.** Require the maintainer to identify the retained ToxiGen rows (if any), quantify them by split and label, provide a reproducible removal manifest, and state the data rights/access basis for redistributing any retained ToxiGen-derived text. Do not use the aggregate Apache-2.0 tag to override upstream restrictions or missing rights evidence.
+
+Sources:
+- Pinned SafeGuard card and preview: https://huggingface.co/datasets/jcanode/safeguard-prompt-injection
+- SafeGuard pinned revision: https://huggingface.co/datasets/jcanode/safeguard-prompt-injection/tree/61fbe35
+- Official ToxiGen data card and access requirement: https://huggingface.co/datasets/toxigen/toxigen-data
+- ToxiGen upstream repository and research-use statement: https://github.com/microsoft/TOXIGEN
