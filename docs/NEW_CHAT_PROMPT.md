@@ -120,3 +120,12 @@ Start by verifying the repository and reading its canonical documents. Then cont
 - Tests cover pairing, labels, exact membership, source revision/checksum/licence binding, review gates, deterministic hashes, and trust boundaries.
 - Latest validated implementation head: `e0fc05f0f9823b856a09ae9b40b008b46fc226c1`; push run #550 and PR run #551 both passed all 12 workflow steps.
 - No Horizon data download/import/annotation/scoring; no training/fine-tuning/distillation. The source remains unadmitted. Obtain explicit evaluation-use approval before local retrieval.
+
+
+## Horizon adapter continuation — 2026-12-04
+
+- Implemented `adaptshield.evaluation.horizon`: pinned source identity, local streaming SHA-256 verification, exact row predicate, 1,436 default count guard, category-to-track mapping, complete source metadata preservation, and original `sid` grouping.
+- Adapter output is candidate-only. It does not assign D-018 `expected_label`, instantiate `EvaluationCase`, download data, or parse Parquet.
+- Synthetic tests cover valid mappings, exact selection, duplicate IDs, strict boolean flags, missing fields, missing paired task context, count mismatch, and checksum verification.
+- No Horizon data was downloaded/imported/annotated/scored. Formal project approval is still required before retrieval.
+- Next task: run the repository test/lint/build CI on the adapter commit; inspect any failures and correct them without weakening the training invariants.
