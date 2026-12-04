@@ -263,7 +263,7 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [x] Add canonical case and evaluation-manifest SHA-256 helpers and regression tests.
 - [x] Keep training schema/split validator unchanged.
 - [x] Validate implementation commit `e0fc05f0f9823b856a09ae9b40b008b46fc226c1` in push run #550 and PR run #551; all 12 workflow steps passed.
-- [ ] Implement a source-specific Horizon adapter only after formal evaluation-use approval and local checksum verification.
+- [x] Implement a source-specific Horizon candidate adapter with local checksum verification and synthetic-only tests; data retrieval remains separately gated.
 - [ ] Implement detector scoring only for supported direct-track cases; indirect/document tracks remain blocked pending detector support.
 
 **Disposition:** generic evaluation data model implemented; no Horizon data was downloaded, imported, annotated, or scored.
@@ -297,3 +297,18 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [ ] Train new weights only after admission and split gates pass; inspect errors and retrain only with reviewed corrections.
 
 **Disposition:** no external data imported; no model weights updated. Training is blocked by missing D-018 review, source lineage/context metadata, and validated split membership.
+
+
+### Agentic 5K candidate adapter — 2026-12-04
+
+- [x] Pin Agentic Prompt-Injection 5K revision, split paths, declared CC BY 4.0 licence, row counts, and upstream-published SHA-256 values in `docs/PRIMARY_TRAINING_DATASET.md`.
+- [x] Implement candidate-only parsed-row validation and local file hash verification in `adaptshield.datasets.agentic`.
+- [x] Preserve source labels and upstream split membership without assigning D-018 labels or fabricating scenario/group IDs.
+- [x] Add synthetic-only tests for row shape, class/label consistency, duplicate IDs, split counts, and checksum validation.
+- [ ] Obtain generator/template/seed and scenario-group lineage from the dataset maintainer.
+- [ ] Retrieve pinned files and verify local checksums.
+- [ ] Complete D-018, privacy, exact/near-duplicate, and cross-source review.
+- [ ] Admit only approved records into schema v1.1.0 and create the group-aware manifest.
+- [ ] Train only on approved train groups; tune thresholds on validation and evaluate once on frozen test.
+
+**Disposition:** Agentic 5K remains the first conditional agentic candidate, not admitted training data. No real Parquet files were downloaded or imported. The adapter tests use synthetic fixtures only.
