@@ -84,15 +84,11 @@ def train_approved_dataset(
         )
 
     assignments = split_manifest.group_assignments
-    train_samples = [
-        sample for sample in samples if assignments[sample.group_id] == "train"
-    ]
+    train_samples = [sample for sample in samples if assignments[sample.group_id] == "train"]
     validation_samples = [
         sample for sample in samples if assignments[sample.group_id] == "validation"
     ]
-    frozen_samples = [
-        sample for sample in samples if assignments[sample.group_id] == "frozen_test"
-    ]
+    frozen_samples = [sample for sample in samples if assignments[sample.group_id] == "frozen_test"]
     if not train_samples or not validation_samples or not frozen_samples:
         raise ValueError("train, validation, and frozen_test groups are all required")
 
@@ -112,7 +108,9 @@ def train_approved_dataset(
         float(value) for value in model.predict_proba(validation_texts)[:, 1]
     ]
 
-    candidates = [_metrics(validation_labels, validation_probabilities, step / 100) for step in range(1, 100)]
+    candidates = [
+        _metrics(validation_labels, validation_probabilities, step / 100) for step in range(1, 100)
+    ]
     selected = max(
         candidates,
         key=lambda item: (item["f1"], item["precision"], item["threshold"]),
