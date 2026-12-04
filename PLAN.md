@@ -192,4 +192,9 @@ The first admission candidates are now ranked in `docs/TRAINING_SOURCE_DECISION.
 2. S-Labs Prompt Injection Detection Dataset — direct-input candidate, conditional on D-018 re-annotation, duplicate/split audit, and reproducible provenance review.
 3. Neuralchemy's aggregate corpus is excluded because its source table includes Research-only material under an aggregate Apache-2.0 label.
 
-No external rows have been imported or admitted. Do not train on upstream binary labels. The current runtime contract has no trust-boundary field and the detector scores user-role turns only; the legacy trainer bypasses D-019 admission and reports only in-sample training accuracy. Implement these dependencies before external training. The next increment is source audit + runtime trust-boundary support, not a speculative weight refresh. PR #7 remains draft/open/unmerged.
+No external rows have been imported or admitted. Do not train on upstream binary labels. Runtime `ConversationTurn` now accepts explicit trust-boundary metadata, and the detector/firewall include only explicitly marked external/tool content alongside legacy user input; unknown/trusted content remains excluded. Regression tests are added, with full CI still pending. The legacy trainer still bypasses D-019 admission and reports only in-sample training accuracy. The next increment is to run the S-Labs audit export, complete human review, resolve 3nesdeniz lineage, and then build D-019-only training. PR #7 remains draft/open/unmerged.
+
+
+### Runtime trust-boundary implementation update — 2026-12-04
+
+The runtime input path now accepts explicit trust boundaries and can assess marked external-document/tool-output content without treating arbitrary tool or assistant text as instructions. The firewall also permits tool-only assessment when the boundary is explicit. This is an input-contract correction, not a quality claim: the model has not been trained on approved indirect-injection data, and its weights have not changed. Current push/PR CI validation is pending for the latest code and audit script.
