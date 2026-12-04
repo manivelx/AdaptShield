@@ -43,3 +43,14 @@ Import from `adaptshield.evaluation`:
 ## Verification
 
 The evaluation unit tests cover paired cases with different labels, D-018 label validation, duplicate IDs, exact membership, scenario mapping, licence/review gates, source checksum binding, rejection of training partitions, deterministic hashing, timezone requirements, and trust-boundary constraints. The existing training dataset/split tests remain the authority for training invariants.
+
+
+## Horizon source adapter
+
+The candidate-only adapter is available from `adaptshield.evaluation`:
+
+- `verify_horizon_public_file(path)` checks a local file against the pinned Horizon public-file SHA-256 without downloading it.
+- `adapt_horizon_rows(rows, expected_count=1436)` applies the exact headline/judge/overlap predicate to parsed mappings and validates the required upstream columns.
+- `HorizonCandidate` preserves the original source fields and scenario ID while exposing only a category-derived evaluation track.
+
+The adapter is intentionally not a data-ingestion pipeline: it has no Parquet dependency, does not fetch data, does not create `EvaluationCase`, and does not assign `expected_label`. It rejects malformed flags, duplicate IDs, unsupported categories, missing pair task context, and selected-row count mismatches. Synthetic tests cover these conditions; no external dataset rows are included.
