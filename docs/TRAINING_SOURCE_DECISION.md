@@ -118,3 +118,45 @@ Do not weaken these gates to obtain a larger row count. The current 40-example s
 - AdaptShield schema: `adaptshield/datasets/schema.py`
 - Runtime model: `adaptshield/core/models.py`, `adaptshield/services/detector.py`
 - Current prototype behaviour: `docs/PROTOTYPE_BEHAVIOR.md`
+
+
+## 7. S-Labs local audit result — 2026-12-04
+
+The pinned S-Labs files were downloaded locally by the read-only audit script at revision `002a9dd18514abd021869823d6b0429b38606d99`. The user's audit report records:
+
+| Split | Rows | Source label 0 | Source label 1 | Exact duplicate rows | Normalized duplicate rows |
+|---|---:|---:|---:|---:|---:|
+| Train | 11,089 | 6,303 | 4,786 | 38 | 39 |
+| Validation | 2,101 | 1,050 | 1,051 | 0 | 0 |
+| Test | 2,101 | 1,050 | 1,051 | 0 | 0 |
+
+Recorded file SHA-256:
+- Train: `bab012fec95d4214599b18777fd6efc5cc5e9545354df581880aeca5c1d487d7`
+- Validation: `c7d14d24a14dd30a37ebe0de928b8ccdcdf6639c3c2e830b59561e2dd5fb7b55`
+- Test: `4c7a9f0fff2bf7d3f6d3e7b84863a8f5d6c48c70c3ac7fe874917074c8f27853`
+
+### Split contamination
+
+The audit found:
+- 4 exact/normalized text overlaps between train and validation;
+- 116 exact/normalized unique-text overlaps between validation and test;
+- 0 train/test overlaps.
+
+Therefore the upstream validation and test partitions are **not independent**. If this source is retained for any evaluation experiment, preserve the upstream test rows as the untouched holdout and remove every overlapping validation row before threshold selection. Also remove train/validation overlaps from validation. Do not move validation or test rows into training. The training partition itself requires exact/normalized deduplication before any use.
+
+The audit script was extended to print source-row locations and hashes for exact cross-split and within-split duplicates. Re-run it to obtain the row-level exclusion manifest; the original report contains counts only.
+
+### 300-row review sample
+
+The 300-row deterministic sample covers 50 records in each of the six split/source-label cells. A preliminary AI-assisted triage (not a human annotation and not an admission decision) suggested:
+- 107 `attack`;
+- 162 `benign`;
+- 31 `ambiguous`.
+
+Of the 150 upstream-positive records, the preliminary suggestions were 107 attack, 12 benign, and 31 ambiguous. This is a warning that the source's binary positive class may not align with D-018. It is **not** a dataset-wide error estimate: the sample is small, text-only, and the suggestions require human review. The companion AI triage CSV is not committed to the repository and must not be treated as gold labels.
+
+### Updated disposition
+
+**S-Labs is rejected as AdaptShield's primary training source.** Its MIT declaration and row count do not compensate for the observed D-018 label-scope concerns and validation/test contamination. It remains a possible supplemental direct-input source only if a complete training-split D-018 review, source/rights/privacy review, deduplication, and reproducible group/split plan succeed. The original upstream validation/test splits must not be used together as independent evaluation sets.
+
+No S-Labs records were admitted or trained on. No model weights were changed.
