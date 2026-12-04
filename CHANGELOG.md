@@ -309,3 +309,13 @@ Meaningful repository changes are recorded here. This is a development changelog
 
 - Added a pinned review of the public Horizon-Labs claim-set v1.0 release, including manifest checksum, public/sealed counts, categories, 12-language distribution, paired scenario IDs, cross-family judge process, and explicit evaluation-only licence.
 - Recommended it as the leading external evaluation candidate, subject to D-018 re-annotation and AdaptShield-specific overlap checks. Training/fine-tuning/distillation are expressly prohibited by its licence.
+
+
+## 2026-12-04 — Evaluation-only model implementation
+
+- Added `adaptshield.evaluation` with independent `EvaluationCase`, `EvaluationTurn`, `EvaluationReview`, and `EvaluationManifest` models.
+- Added exact case-to-scenario membership validation and canonical SHA-256 helpers for cases and frozen evaluation manifests.
+- Paired cases may share a scenario ID while carrying different expected labels; training dataset and split invariants remain unchanged.
+- Added source revision/checksum/licence provenance and fail-closed licence, label, privacy, and trust-boundary gates.
+- Added regression tests for paired labels, D-018 labels, source/membership integrity, frozen hashes, review gates, and track-specific trust boundaries.
+- Documented the API and limitations in `docs/EVALUATION_MODEL.md`. No external data was downloaded or evaluated; no detector adapter or training integration was added.

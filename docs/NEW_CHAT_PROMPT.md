@@ -110,3 +110,13 @@ Start by verifying the repository and reading its canonical documents. Then cont
 - 1,472 public rows / 1,436 headline rows across 12 languages; 817 paired document scenarios, 191 direct attacks, 275 benign user messages, 153 benign docs. Private sealed half is not available.
 - Evaluation-only licence permits commercial evaluation/redistribution with attribution; strictly prohibits training, fine-tuning, and distillation.
 - Strongest current external evaluation candidate, not admitted yet. Verify hash, filter headline/judge/overlap flags, re-annotate under D-018, preserve `sid` pairs, and run AdaptShield-specific contamination checks before any scoring.
+
+
+## Evaluation-only implementation handoff — 2026-12-04
+
+- Added `adaptshield.evaluation` with case/turn/review/manifest models, source provenance, track trust-boundary checks, exact scenario membership validation, and canonical SHA-256 helpers.
+- Clean/injected variants can share a scenario ID and have different D-018 labels; the existing training dataset schema and same-label split invariant were not changed.
+- New docs: `docs/EVALUATION_MODEL.md`.
+- Tests cover pairing, labels, exact membership, source revision/checksum/licence binding, review gates, deterministic hashes, and trust boundaries.
+- Latest implementation head when this handoff was written: `fabb441d5967e4a9bd5d8d79bea4c8e1e87d4adf`; wait for push and PR CI results before declaring validation complete.
+- No Horizon data download/import/annotation/scoring; no training/fine-tuning/distillation. The source remains unadmitted. Obtain explicit evaluation-use approval before local retrieval.

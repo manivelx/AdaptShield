@@ -251,3 +251,19 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [ ] Re-annotate public headline rows under D-018 and preserve policy v1.0.0 in schema v1.1.0 review metadata.
 - [ ] Re-run AdaptShield-specific exact/near-duplicate and cross-split checks; preserve `sid` groups.
 - [ ] Decide formally whether to reserve this public headline subset as a frozen external evaluation set. Do not use it for training.
+
+
+## 2026-12-04 — Evaluation-only model implementation
+
+- [x] Add isolated `adaptshield.evaluation` models for cases, turns, review metadata, and external-evaluation membership.
+- [x] Permit clean/injected variants to share a scenario ID while retaining different D-018 labels.
+- [x] Bind cases to immutable source revision, source-file SHA-256, licence identifier, source URI/path, and licence evidence URI.
+- [x] Require approved licence, label, and privacy reviews before manifest hashing/freezing.
+- [x] Enforce track-specific trust-boundary requirements; reject indirect cases without external/tool content.
+- [x] Add canonical case and evaluation-manifest SHA-256 helpers and regression tests.
+- [x] Keep training schema/split validator unchanged.
+- [ ] Validate latest commit `fabb441d5967e4a9bd5d8d79bea4c8e1e87d4adf` in push and PR CI.
+- [ ] Implement a source-specific Horizon adapter only after formal evaluation-use approval and local checksum verification.
+- [ ] Implement detector scoring only for supported direct-track cases; indirect/document tracks remain blocked pending detector support.
+
+**Disposition:** generic evaluation data model implemented; no Horizon data was downloaded, imported, annotated, or scored.

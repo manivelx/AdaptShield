@@ -162,3 +162,16 @@ Do not admit any source, create actual split manifests, or train until all gates
 - Licence is evaluation-only: commercial evaluation and redistribution with attribution allowed; training/fine-tuning/distillation prohibited.
 - Before use: verify checksum, filter `headline=true`, `judge_agrees=true`, `overlap_train=false`, re-annotate under D-018, preserve `sid` groups, and run AdaptShield-specific contamination checks.
 - Keep the sealed half private and do not claim AdaptShield results on it.
+
+
+## Evaluation-only model — implementation status
+
+The generic evaluation-only case/manifest primitives are now implemented under `adaptshield.evaluation`. They do not modify D-019 training records or relax the training split validator. See `docs/EVALUATION_MODEL.md`.
+
+Next steps:
+1. Verify push and PR CI on the latest branch head.
+2. Obtain formal approval for Horizon public-half evaluation use; no download before approval.
+3. After approval, retrieve only the pinned public file and verify its SHA-256 before parsing.
+4. Build a source-specific adapter that applies the exact headline/judge/overlap predicate and preserves original metadata and `sid` scenario grouping.
+5. Complete D-018 annotation and AdaptShield-specific contamination review.
+6. Score only the direct and benign-user tracks with the current detector, after threshold freeze. Defer indirect-pair and document-only scoring until detector input supports trust-boundary-aware external content.
