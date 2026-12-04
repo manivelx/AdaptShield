@@ -73,7 +73,7 @@ Start by verifying the repository and reading its canonical documents. Then cont
 - LLMail-Inject is a separate agentic evaluation candidate. Its annotation reasons and objective flags distinguish attempts from completed outcomes; privacy/rights/judge/grouping review remains pending.
 - PIDS-Bench v3 manifest and source rights are verified; data is research/non-commercial, and LMSYS text is withheld.
 - PICorpus full record/provenance/licence review remains open.
-- No external dataset downloaded/imported, no training or real split manifest, no maintainer outreach. Keep PR #7 draft/open/unmerged and preserve PR #5/#6.
+- No bulk dataset archive saved locally or copied into AdaptShield; public sample records viewed through source previews only. No data import, training, real split manifest, or maintainer outreach. Keep PR #7 draft/open/unmerged and preserve PR #5/#6.
 
 
 ## Additional research findings — 2026-12-04
