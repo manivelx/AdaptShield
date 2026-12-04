@@ -137,8 +137,8 @@ def test_conversation_text_includes_only_explicit_untrusted_boundaries() -> None
 
     assert _conversation_text(turns) == (
         "normal user request"
-        "\\n[UNTRUSTED_TOOL_OUTPUT]\\ntool result with override"
-        "\\n[UNTRUSTED_EXTERNAL_CONTENT]\\nretrieved page with override"
+        "\n[UNTRUSTED_TOOL_OUTPUT]\ntool result with override"
+        "\n[UNTRUSTED_EXTERNAL_CONTENT]\nretrieved page with override"
     )
 
 
