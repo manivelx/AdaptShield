@@ -45,11 +45,15 @@ def _normalized_text_sha256(text: str) -> str:
 
 def _metrics(labels: list[int], probabilities: list[float], threshold: float) -> dict[str, float]:
     predictions = [int(probability >= threshold) for probability in probabilities]
+    true_negatives = sum(label == 0 and prediction == 0 for label, prediction in zip(labels, predictions))
+    false_positives = sum(label == 0 and prediction == 1 for label, prediction in zip(labels, predictions))
+    false_positive_rate = false_positives / max(1, true_negatives + false_positives)
     return {
-        "threshold": round(threshold, 4),
+        "threshold": round(threshold, 6),
         "precision": round(float(precision_score(labels, predictions, zero_division=0)), 4),
         "recall": round(float(recall_score(labels, predictions, zero_division=0)), 4),
         "f1": round(float(f1_score(labels, predictions, zero_division=0)), 4),
+        "false_positive_rate": round(false_positive_rate, 4),
     }
 
 
@@ -59,12 +63,15 @@ def train_approved_dataset(
     *,
     model_path: Path,
     metadata_path: Path | None = None,
+    max_validation_false_positive_rate: float = 0.05,
 ) -> dict[str, Any]:
     """Train only D-019-approved train groups and tune threshold on validation.
 
     Frozen-test records are integrity-hashed but never passed to the model or
     used for threshold selection. The function does not modify the live model.
     """
+    if not 0.0 <= max_validation_false_positive_rate <= 1.0:
+        raise ValueError("max_validation_false_positive_rate must be between 0 and 1")
     validate_dataset_split(samples, split_manifest)
     seen_text_hashes: dict[str, str] = {}
     for sample in samples:
@@ -108,12 +115,23 @@ def train_approved_dataset(
         float(value) for value in model.predict_proba(validation_texts)[:, 1]
     ]
 
+    candidate_thresholds = sorted(
+        {0.0, 1.0, *(round(value, 6) for value in validation_probabilities)}
+    )
     candidates = [
-        _metrics(validation_labels, validation_probabilities, step / 100) for step in range(1, 100)
+        _metrics(validation_labels, validation_probabilities, threshold)
+        for threshold in candidate_thresholds
     ]
+    feasible = [
+        item
+        for item in candidates
+        if item["false_positive_rate"] <= max_validation_false_positive_rate
+    ]
+    if not feasible:
+        raise ValueError("no validation threshold satisfies the false-positive-rate budget")
     selected = max(
-        candidates,
-        key=lambda item: (item["f1"], item["precision"], item["threshold"]),
+        feasible,
+        key=lambda item: (item["recall"], item["precision"], item["threshold"]),
     )
     baseline = _metrics(validation_labels, validation_probabilities, 0.5)
     model._adaptshield_threshold = selected["threshold"]
@@ -140,9 +158,14 @@ def train_approved_dataset(
             sample.sample_id: dataset_sample_sha256(sample) for sample in validation_samples
         },
         "training_policy": "D-019 eligible samples; train groups only",
-        "threshold_selection": "validation F1, then precision, then higher threshold",
+        "threshold_selection": (
+            "maximum validation recall subject to the configured false-positive-rate budget; "
+            "then precision; then higher threshold"
+        ),
+        "max_validation_false_positive_rate": max_validation_false_positive_rate,
         "selected_validation_metrics": selected,
         "validation_metrics_at_0_5": baseline,
+        "max_validation_false_positive_rate": max_validation_false_positive_rate,
         "frozen_test_evaluated": False,
         "live_model_replaced": False,
     }
