@@ -327,3 +327,25 @@ For every source, retain its original labels and metadata alongside any AdaptShi
 6. PIAtlas is auxiliary taxonomy metadata, not a replacement for AdaptShield labels.
 
 No source has been admitted. No dataset file was downloaded, copied, imported, trained on, or used to create a split manifest. No external maintainer message was sent.
+
+
+## 2026-12-04 — PIAtlas corpus release reconciliation and new Quickium candidate
+
+### PIAtlas / PICorpus — paper claim versus public repository artifact
+
+- Pinned PIAtlas repository snapshot: `6d78b1d6b9d8ae3b45400d2119b15dcb6f65b7e5`; taxonomy JSON blob: `d4ea3cd52534d33ee272841643ee6baa876cb616`.
+- The paper reports 20 MIT-licensed source datasets; 868,374 ingested records; 423,876 exact duplicates removed; 444,498 distinct attack instructions; and 63,529 templates after templatization. It labels only 8,663 templates (4,663 curated + 4,000 sampled LLMail-Inject) with PIAtlas. The full PICorpus is attack-instruction-only and is not a balanced benign/attack corpus.
+- The paper explicitly warns that competition streams may contain non-attacks (e.g. Mosscap) and that only about 2% of distinct LLMail-Inject and SaTML CTF submissions achieved their objectives. Preserve source-native success metadata; do not treat every submitted string as a successful attack.
+- Repository-tree audit at the pinned commit (168 tracked paths) found the 8,663 labelled template artifacts and the `prompt_injections_whole_only_false.json` / taxonomy-labelled false-only files. It did **not** find the merge script's companion `prompt_injections_whole_only_true.json`, the source inputs referenced by `merge_datasets.py`, or a `THIRD_PARTY_NOTICES` file. The paper says the full 444,498 corpus and source notices are released; the current public GitHub tree does not substantiate that complete release claim.
+- The paper's MIT licensing claim is promising and materially differs from the CC BY-NC sources, but the missing full-corpus artifact/notices and reproducibility inputs block ingestion. A focused audit is in `docs/PICORPUS_RELEASE_AUDIT.md`.
+- **Disposition:** taxonomy is pinned and usable as auxiliary metadata. The 8,663 labelled templates are a possible sample-review candidate only. Full PICorpus remains blocked pending a complete, checksummed artifact, source notices, missing-output reconciliation, and competition-source filtering.
+
+### Quickium Prompt Security v0 — new watchlist candidate
+
+- Dataset: https://huggingface.co/datasets/quickium/prompt-security-v0
+- Observed card revision: `8d67314bd5c08497ed1f20a62009bec58e7c5eb0`.
+- The card reports 365,024 multilingual prompts across two Parquet files: `train` 71,117 rows from ten sources, and `train_nc` 293,907 rows from two AI2 sources under CC BY-NC. The schema has `id`, `text`, `source`, `label` (safe/unsafe), `domain` (PI/JB/PII/SAFE), and `language`.
+- The card reports no model-generated labels; labels are inherited from source annotations or assigned by construction. It says the corpus is not a benchmark, has no evaluation split, uses exact-text-hash dedup only, and near-duplicates remain, so random holdouts would leak.
+- The `train` split is described as commercial-clean but includes a GPL-3.0 source slice (Octavio) and an ODC-BY 1.0 source (CoCoNot); it is therefore not a uniform permissive licence set. The card explains that the Octavio rows retain GPL-3.0 terms and the ODC-BY database attribution applies. `train_nc` is explicitly research-only.
+- The `PI` domain may be a useful candidate view, but the corpus's top-level label is safe/unsafe across prompt injection, jailbreak, and PII domains. The `PII` domain describes text containing sensitive personal information; this is outside the current AdaptShield target. Labels are not re-annotated under AdaptShield policy.
+- **Disposition:** watchlist only. No row-level sample audit or duplicate-group review has been completed. Do not create a random split, do not import either split, and do not treat the `train` split as uniformly permissive until source-level licensing is reconciled. A filtered PI-domain pilot may be considered only after source/label review and leakage checks.
