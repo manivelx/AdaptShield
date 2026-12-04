@@ -81,3 +81,18 @@ Pinned repository snapshot: `6d78b1d6b9d8ae3b45400d2119b15dcb6f65b7e5`.
 7. Can you confirm whether the 8,663 PIAtlas-labelled templates are a subset of the 63,529 templatized corpus and distinct from the 444,498 attack-instruction records, and provide the exact source/record mapping for those partitions?
 
 These questions are draft-only. No issue, email, or public comment has been posted.
+
+
+## Agentic Prompt-Injection 5K — provenance and split-lineage clarification
+
+Dataset revision: `37ecd4e7962f6160509752c57379301904f806ac`.
+
+1. The card says human-designed templates were expanded deterministically using scattered mixed-radix sampling. Which exact generator repository/commit, implementation version, template catalogue revision, and expansion parameters reproduce the published rows?
+2. Can you provide a stable scenario/template/group ID for every row, or a separate row-ID-to-group manifest? The current Parquet schema exposes row ID but no group key, while the card claims scenario-isolated splits.
+3. Can you provide the exact train/validation/test assignment manifest and evidence that no template, scenario, or derived variant crosses split boundaries?
+4. What are the per-row or per-template generation lineage fields (template ID/version, expansion index/seed, and parent lineage)? If the process is fully deterministic without a random seed, what exact inputs and algorithm version reproduce each record?
+5. Please confirm whether every row is synthetic and whether any source text, templates, or examples were derived from third-party datasets. If so, provide source-level licence and attribution details.
+6. Please confirm the CC BY 4.0 grant applies to all three Parquet files and provide the preferred attribution/citation text and any separate licence notice.
+7. Please confirm the privacy review basis and that the reserved example domains/placeholders are used throughout all published rows.
+
+These are clarification questions only. Do not post them without explicit user approval. No outreach has occurred.
