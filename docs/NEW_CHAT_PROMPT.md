@@ -61,3 +61,16 @@ Revalidate live GitHub state before acting:
 Update `CHECKLIST.md`, `CHANGELOG.md`, and `DECISIONS.md` when applicable. Report the branch, head SHA, PR status, CI run and result, evidence, next task, and any approval boundary. Keep the PR draft and unmerged unless I explicitly authorize otherwise.
 
 Start by verifying the repository and reading its canonical documents. Then continue.
+
+
+## Latest continuation update — 2026-12-04
+
+- Latest dataset preview and rights follow-up is recorded in `docs/DATASET_RESEARCH.md`.
+- PIAtlas crosswalk draft: `docs/PIATLAS_CROSSWALK.md`. It is taxonomy metadata only; accepted D-018 label policy is unchanged.
+- NotInject data files pinned at `9fdfe4368fc43c592e601f8fc6217de7c777f9e7`; benign-only hard-negative evaluation candidate.
+- AI-Mitra card revision `82baf561be4496f6e38620d33fe9ffdfc7d8d706`; train file commit `6eae6ae`, test file commit `4afe44d1b4ef9ecc65efeae3076416691e4d03de`. Raw preview reveals repeated template families; 57-row hand-authored holdout remains separate. No admission.
+- PromptShield v2 is metadata-only on Mendeley; no public files to inspect.
+- LLMail-Inject is a separate agentic evaluation candidate. Its annotation reasons and objective flags distinguish attempts from completed outcomes; privacy/rights/judge/grouping review remains pending.
+- PIDS-Bench v3 manifest and source rights are verified; data is research/non-commercial, and LMSYS text is withheld.
+- PICorpus full record/provenance/licence review remains open.
+- No external dataset downloaded/imported, no training or real split manifest, no maintainer outreach. Keep PR #7 draft/open/unmerged and preserve PR #5/#6.
