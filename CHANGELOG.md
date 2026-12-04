@@ -347,3 +347,14 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Confirmed the legacy trainer consumes binary JSONL without enforcing D-019 review/licence/provenance/split gates and reports in-sample training accuracy only.
 - No external dataset was downloaded/imported, no training was run, and no model weights were changed. A weight refresh before the admission and runtime-contract fixes would not be defensible.
 - PR #7 remains draft/open/unmerged. Latest confirmed PR run #569 and push run #568 passed on the recorded head; newer push run #572 was still in progress at the time of this entry.
+
+
+## 2026-12-04 — Runtime trust-boundary input support and S-Labs audit exporter
+
+- Added optional `trust_boundary` metadata to runtime `ConversationTurn` while retaining compatibility with existing user-turn API payloads.
+- Updated detector input assembly to include only user-supplied content and explicitly marked `untrusted_external` / `tool_output` content, with boundary markers; unknown and trusted content remain excluded.
+- Updated evidence signals, fallback evidence indexing, and firewall flag gating so explicitly marked tool-only conversations can be assessed.
+- Added regression tests for trusted/unknown exclusion, tool-output/external content assembly, tool-only evidence, and firewall assessment.
+- Added `scripts/audit_s_labs_candidate.py`, a standard-library-only read-only audit/export pinned to S-Labs revision `002a9dd18514abd021869823d6b0429b38606d99`. It computes file hashes, row/class counts, exact/normalized duplicate overlap, and emits a deterministic blank-label human-review CSV. It does not import data or train.
+- CI exposed and fixed formatting and lint defects during this increment. The latest full workflow for the current branch head is still pending; do not mark this increment CI-verified until both push and PR runs pass.
+- No external dataset rows were imported, no model weights were updated, and no benchmark performance claim is made.
