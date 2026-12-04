@@ -110,3 +110,12 @@ Start by verifying the repository and reading its canonical documents. Then cont
 - 1,472 public rows / 1,436 headline rows across 12 languages; 817 paired document scenarios, 191 direct attacks, 275 benign user messages, 153 benign docs. Private sealed half is not available.
 - Evaluation-only licence permits commercial evaluation/redistribution with attribution; strictly prohibits training, fine-tuning, and distillation.
 - Strongest current external evaluation candidate, not admitted yet. Verify hash, filter headline/judge/overlap flags, re-annotate under D-018, preserve `sid` pairs, and run AdaptShield-specific contamination checks before any scoring.
+
+
+## Current Horizon evaluation adapter blocker — 2026-12-04
+
+- Latest validated head before this handoff update: `1dfb77e2e86fdaaf128a9f900a9f05bc6de3cec0`; CI push run #536 passed all workflow steps.
+- New docs: `docs/HORIZON_EVAL_ADMISSION_PROTOCOL.md` and `docs/HORIZON_ADAPTER_GAP_ANALYSIS.md`.
+- Important code finding: current `DatasetSample` / `DatasetSplitManifest` cannot represent Horizon paired variants with different labels in one `sid` group; current detector only scores user-role content and has no trust-boundary field.
+- Next: design a separate evaluation-only case/manifest; direct track may be considered after approval, checksum, D-018 annotation, and AdaptShield-specific duplicate review. Defer indirect pairs until Phase 3 trust-boundary-aware detector support.
+- No Horizon data downloaded/imported/scored; no training or real split manifest. D-018 v1.0.0 and D-019 schema v1.1.0 unchanged. PR #7 remains draft/open/unmerged; do not merge or touch protected branches.

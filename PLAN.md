@@ -162,3 +162,14 @@ Do not admit any source, create actual split manifests, or train until all gates
 - Licence is evaluation-only: commercial evaluation and redistribution with attribution allowed; training/fine-tuning/distillation prohibited.
 - Before use: verify checksum, filter `headline=true`, `judge_agrees=true`, `overlap_train=false`, re-annotate under D-018, preserve `sid` groups, and run AdaptShield-specific contamination checks.
 - Keep the sealed half private and do not claim AdaptShield results on it.
+
+
+## Horizon evaluation adapter follow-up — 2026-12-04
+
+The Horizon claim set cannot be passed directly through the training dataset model or current detector without losing required semantics. See `docs/HORIZON_ADAPTER_GAP_ANALYSIS.md`.
+
+1. Keep the existing training split validator's same-label group invariant unchanged.
+2. Design a dedicated evaluation-only case model and manifest that preserve `sid` scenario groups and allow paired variants with different expected labels.
+3. Initially scope current-detector scoring to D-018-reviewed `direct` and `benign_user` rows only.
+4. Defer `pair` until the Phase 3 detector accepts trust-boundary-aware external/tool content; defer `benign_doc` from conversation-level metrics unless faithful context exists.
+5. Do not retrieve, annotate, or score the dataset until the explicit evaluation-use decision and admission gates pass.

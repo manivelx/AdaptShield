@@ -309,3 +309,13 @@ Meaningful repository changes are recorded here. This is a development changelog
 
 - Added a pinned review of the public Horizon-Labs claim-set v1.0 release, including manifest checksum, public/sealed counts, categories, 12-language distribution, paired scenario IDs, cross-family judge process, and explicit evaluation-only licence.
 - Recommended it as the leading external evaluation candidate, subject to D-018 re-annotation and AdaptShield-specific overlap checks. Training/fine-tuning/distillation are expressly prohibited by its licence.
+
+
+## 2026-12-04 — Horizon adapter compatibility review
+
+- Reviewed the current dataset schema, split validator, detector input model, and scoring path against Horizon's paired and indirect categories.
+- Found that the training split validator correctly rejects mixed labels within a seed group, while Horizon clean/injected variants can share a scenario ID and have different labels. A separate evaluation-only case model is required; do not weaken training split invariants.
+- Confirmed the current detector scores user-role text only and lacks trust-boundary metadata, so it cannot faithfully evaluate indirect document/tool payloads.
+- Documented direct-track scope (`direct` + `benign_user`) and deferred paired indirect/document-only categories in `docs/HORIZON_ADAPTER_GAP_ANALYSIS.md`.
+- No code, schema, label policy, or dataset data was changed. No download, import, annotation, scoring, or training occurred.
+- Validation: code-path inspection at `1dfb77e2e86fdaaf128a9f900a9f05bc6de3cec0`; CI run #536 passed on that head.
