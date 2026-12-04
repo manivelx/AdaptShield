@@ -8,7 +8,6 @@ from datetime import datetime, timezone
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from sklearn.model_selection import StratifiedKFold
 
 from adaptshield.datasets.schema import DATASET_SCHEMA_VERSION, DatasetSample
 
@@ -257,6 +256,8 @@ def build_group_stratified_manifest(
     test_size and validation_size are approximate fractions of the non-cross-source
     pool. Cross-source groups are reserved first using the root sample's source_name.
     """
+    from sklearn.model_selection import StratifiedKFold
+
     if not 0 < test_size < 1 or not 0 < validation_size < 1:
         raise ValueError("test_size and validation_size must be between 0 and 1")
     if test_size + validation_size >= 1:
