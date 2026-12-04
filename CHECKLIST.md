@@ -222,3 +222,19 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [x] Prepare PIAtlas/PICorpus release clarification questions for the missing full-corpus output, merge inputs, third-party notices, and partition counts. Draft only; do not post without explicit approval.
 
 - [x] Inspect ToxiGen upstream `LICENSE.txt`: distinguish MIT code terms from CDLA-Permissive v2.0 data terms; record the CDLA share condition and research-use statement. jcanode's retained-source/access treatment remains unresolved.
+
+
+## 2026-12-04 — Horizon suite and ZN v15 review
+
+- [x] Review Horizon-Labs 16-config / 24,773-row evaluation suite, per-config licence map, duplicate flags, and Horizon-specific train-overlap fields.
+- [x] Record large near-duplicate sets and the fact that Horizon overlap flags do not establish AdaptShield independence.
+- [x] Compare Horizon binary labels against D-018's four-way policy, including harmful-but-not-injection requests.
+- [x] Review ZN v15 split, provenance, source/licence table, language-generation disclosure, and public sample previews.
+- [x] Identify ZN Aegis 2.0 `prompt_label=unsafe` records mapped to `ataque`; keep ZN binary labels rejected for AdaptShield use pending full re-annotation.
+- [x] Record missing independently inspectable `evidence/v15/` artifacts in linked code snapshot and missing immutable Hub revision/checksum.
+- [ ] Pin exact Hub dataset commit and per-file hashes for Horizon configurations selected for any future evaluation.
+- [ ] Re-annotate candidate Horizon rows under D-018; distinguish `out_of_scope` harmful prompts from `benign` hard negatives.
+- [ ] Re-run exact/near-duplicate and cross-split contamination checks against AdaptShield's own full dataset and prior evaluation material.
+- [ ] If considering ZN subsets, pin exact Hub revision/checksums, reconcile the claimed split evidence, inspect all Aegis/AdvBench and other source mappings, and re-annotate each row under D-018.
+- [ ] Preserve upstream group/seed/translation lineage and all row-level source licences; no random row split.
+- [ ] Do not import either candidate or train on them until every admission gate passes.
