@@ -177,3 +177,21 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [ ] Do not create dataset split manifests or admit training data until source, rights, privacy, provenance, label, duplicate, and leakage gates pass.
 
 **Research disposition:** documentation/research task complete; Phase 1 acceptance gate remains open. No external dataset was downloaded, imported, approved, or used for training. No external outreach was performed.
+
+
+## 2026-12-04 — Pinned-revision and sample-preview follow-up
+
+- [x] Pin the NotInject data-file revision `9fdfe4368fc43c592e601f8fc6217de7c777f9e7`; inspect public schema and representative viewer rows across the documented benign trigger-word design. This is a preview audit only; full duplicate/group review remains open.
+- [x] Pin AI-Mitra's observed dataset-card revision `82baf561be4496f6e38620d33fe9ffdfc7d8d706`, training-file upload commit `6eae6ae`, and test-file commit `4afe44d1b4ef9ecc65efeae3076416691e4d03de`; inspect raw JSONL previews from train and all 57 hand-authored test records. Repeated template families and text-only modality descriptions are documented in `docs/DATASET_RESEARCH.md`.
+- [x] Verify PromptShield v2's public Mendeley landing page has no downloadable files; Mendeley comparison page explicitly says metadata only. Candidate remains blocked.
+- [x] Verify LLMail-Inject's public dataset card, file inventory, annotation-reason fields, and objective outcome flags. Rights/privacy and record-level audit remain open.
+- [x] Verify PIDS-Bench v3 frozen manifest row counts/hashes and source-level licence map. Treat the data as research/non-commercial; do not rebuild restricted LMSYS text.
+- [x] Draft PIAtlas F1–F6 construction-taxonomy crosswalk in `docs/PIATLAS_CROSSWALK.md`; preserve the accepted four-way label policy unchanged.
+- [ ] Complete full NotInject exact/near-duplicate and category review, including all three subsets.
+- [ ] Complete AI-Mitra full split counts, duplicate/template-family leakage checks, generator provenance review, and human label review; preserve its 57-row holdout.
+- [ ] Inspect PICorpus release records, immutable revision, source-level licences, and provenance before considering any use.
+- [ ] Complete LLMail-Inject participant-privacy, record-level rights, LLM-judge reliability, deduplication, and group-leakage review.
+- [ ] Keep all datasets unadmitted and do not create real split manifests until all source, rights, privacy, provenance, label, duplicate, and leakage gates pass.
+- [ ] Obtain explicit approval before posting the prepared Wambosec/jcanode maintainer questions.
+
+**Disposition:** this follow-up advances source verification only. Phase 1 acceptance gate remains open. No external dataset was downloaded/imported, no training was run, no actual split manifest was created, and no external outreach was performed.
