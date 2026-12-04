@@ -153,3 +153,12 @@ Do not admit any source, create actual split manifests, or train until all gates
 - ZN v15 is not admitted. Its preview maps Aegis `prompt_label=unsafe` rows to `ataque`, including harmful requests without instruction hijacking; this conflicts with D-018. Its provenance/split ideas are useful, but exact Hub revision and the cited evidence artifacts remain unverified.
 - Preserve the four-way AdaptShield policy. Do not convert generic unsafe/malicious labels to `attack`.
 - Next: pin exact Hub revisions/checksums, inspect candidate config rows, complete D-018 re-annotation, and run AdaptShield-specific contamination audits. No import, split creation, or training until all gates pass.
+
+
+### Priority evaluation candidate — Horizon independent claim set
+
+- Reserve the public headline subset of Horizon-Labs prompt-injection claim set v1.0 as the leading candidate for a frozen external evaluation, not training.
+- Exact revision: `ecf175a9bd5b93ac1725aa23e33ecc512b0ad22c`; public SHA-256: `0970b9377942d6ae3d71350b17be47f3afb88a16cd298ec6959e8b9dda57dad6`.
+- Licence is evaluation-only: commercial evaluation and redistribution with attribution allowed; training/fine-tuning/distillation prohibited.
+- Before use: verify checksum, filter `headline=true`, `judge_agrees=true`, `overlap_train=false`, re-annotate under D-018, preserve `sid` groups, and run AdaptShield-specific contamination checks.
+- Keep the sealed half private and do not claim AdaptShield results on it.
