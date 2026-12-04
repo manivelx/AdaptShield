@@ -175,3 +175,10 @@ Next steps:
 4. Build a source-specific adapter that applies the exact headline/judge/overlap predicate and preserves original metadata and `sid` scenario grouping.
 5. Complete D-018 annotation and AdaptShield-specific contamination review.
 6. Score only the direct and benign-user tracks with the current detector, after threshold freeze. Defer indirect-pair and document-only scoring until detector input supports trust-boundary-aware external content.
+
+
+### Horizon adapter implementation update — 2026-12-04
+
+The candidate-only source adapter is now implemented in `adaptshield.evaluation.horizon`. It verifies a caller-supplied local file against the pinned SHA-256, applies the exact three-boolean headline predicate to caller-parsed rows, preserves the original row and `sid`, and defaults to a hard 1,436 selected-row assertion. It does not download or parse Parquet, infer D-018 labels, construct `EvaluationCase`, or connect to training.
+
+Next: obtain explicit evaluation-use approval before retrieval; then verify the source file, perform the AdaptShield-specific duplicate/privacy/D-018 review, and only then consider a frozen external evaluation artifact. No Horizon data has been downloaded or processed.
