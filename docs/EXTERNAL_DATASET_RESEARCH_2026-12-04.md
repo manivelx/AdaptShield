@@ -1,0 +1,59 @@
+# External prompt-security dataset research — 2026-12-04
+
+## Decision
+
+No newly researched corpus is admitted to AdaptShield training by this document. These are candidate assessments based on public dataset cards and visible metadata, not independent audits of every row. Pin immutable revisions and inspect downloaded files before any D-019 conversion.
+
+## Candidate comparison
+
+| Candidate | Published size / shape | Useful signal | Material blockers | Current disposition |
+|---|---:|---|---|---|
+| dmilush/ShieldLM Prompt Injection | 54,162; 37,913 / 8,124 / 8,125; 8 languages | Direct + indirect injection, jailbreak, context field, source and language metadata | >98% English; 2,072 indirect+jailbreak records combined; single-turn; stratified random split (seed 42), not group-isolated; source-level licenses differ and TrustAIRLab slice is CC-BY-NC-SA-4.0 | Best next structural audit after filtering restricted sources; not admitted |
+| quickium/Prompt Security v0 | 365,024 total; train 71,117 + train_nc 293,907; 32 languages in train | Source-per-row and license-aware composition; useful multilingual PI and hard-negative coverage | No evaluation split; exact-hash dedup only and near-duplicates explicitly remain; labels inherited; train includes GPL-3.0 and ODC-BY 1.0 sources; train_nc is CC-BY-NC; commercial-clean jailbreak signal is only 4 rows; PII is a separate task axis | Strong training-only candidate if scope-filtered and source-licensed; no benchmark use |
+| jcanode/SafeGuard Prompt Injection Clean v2.0 | 108,789; 97,950 / 5,414 / 5,425 | Large benign/attack corpus; card reports contamination removal and 2,493 targeted synthetic additions; Apache-2.0 dataset metadata | Public viewer currently fails Arrow schema conversion; inspect actual Parquet/Arrow files, source provenance, duplicate clusters, synthetic generation evidence and group/split leakage; associated model's reported 99.08% accuracy is not independent validation | Audit files and provenance before deciding |
+| hlyn-labs/Prompt Injection Judge DeBERTa | 399,741; balanced binary CSV; English | Broad 12-source mixture and exact-text dedup/contradiction purge claimed | Access requires agreeing to share Hugging Face information; source mix includes WildJailbreak and other upstream sources with independent licensing; source row provenance and group-level split evidence are not established by visible card; reported model metrics are self-reported | Hold pending access terms, source-level rights and split audit |
+
+## Source-derived details
+
+### ShieldLM
+
+Dataset card reports 35,197 benign and 18,965 attack records. Attack categories: 16,893 direct injection, 1,054 indirect injection and 1,018 jailbreak. It reports 8 languages, but >98% English. It is single-turn and text-only. Its split is stratified by label category with random seed 42; that is not evidence of lineage/group isolation. The card lists 11 source datasets and says TrustAIRLab/in-the-wild-jailbreak-prompts is CC-BY-NC-SA-4.0 while other listed sources are Apache-2.0, CC-BY-4.0 or MIT. Exclude the non-commercial source from any unrestricted training candidate; preserve per-row source attribution and verify source terms independently.
+
+### Quickium
+
+The card explicitly says this is not a benchmark and warns against random holdouts because exact-hash dedup leaves cross-source near-duplicates. It provides per-row source identity and source-level license mapping. train_nc must remain excluded from commercial training. The train split still contains a GPL-3.0 source and an ODC-BY 1.0 database source; the card provides a filter to exclude the GPL slice. The commercial-clean jailbreak domain has only four rows, so this corpus cannot provide meaningful jailbreak coverage on its own. Its PII axis should not be blindly mapped to prompt-injection attack labels.
+
+### SafeGuard
+
+The card reports Apache-2.0 dataset metadata, 108,789 rows and a cleaned v2.0 release. The visible Hugging Face dataset viewer currently fails with a CastError because generated Parquet columns do not match the declared schema (input_ids and attention_mask appear where the declared feature schema expects text/source fields). This is a viewer/conversion issue, not proof that source files are corrupt; inspect the raw repository files and pin a revision before proceeding. The associated model's 99.08% accuracy is a publisher claim, not an independent benchmark result.
+
+### Hlyn
+
+The card reports 399,741 English records and an exact-text MD5 deduplication/contradiction-removal process. It merges 12 source datasets, including WildJailbreak, TrustAIRLab, Neuralchemy, RAG injection data, Gandalf, AdvBench and StrongREJECT. The dataset page requires accepting an access condition to share Hugging Face account information before file access. Do not treat the card's MIT metadata as sufficient evidence that every upstream source row has identical redistribution terms. The claimed model metrics are not independent evidence for AdaptShield.
+
+## AdaptShield admission requirements
+
+1. Pin an immutable upstream commit and hash each downloaded file.
+2. Preserve stable upstream record ID, source URI, source version, source name and per-row license evidence.
+3. Exclude records whose rights are unclear or incompatible with the intended use; do not assume a collection-level badge overrides source-level terms.
+4. Audit exact and normalized duplicates, near-duplicate/template families, label contradictions and cross-source overlaps across all splits.
+5. Establish seed/parent lineage. Never manufacture a group ID that implies known lineage. If lineage cannot be recovered, quarantine or hold the record until a defensible grouping policy is reviewed.
+6. Map source labels to D-018 labels only through documented human review; map trust boundaries explicitly and retain ambiguous / out_of_scope where appropriate.
+7. Keep frozen evaluation data isolated from training and threshold selection. Use independent, source-held-out and scenario-held-out evaluation where possible.
+8. Record dataset card, upstream source licenses, attribution, reviewer, timestamps and rationale in D-019 provenance/review fields.
+
+## Recommended next work
+
+1. Build read-only structural adapters/audits for ShieldLM and SafeGuard, starting with pinned source revisions and raw-file schema inspection.
+2. For Quickium, audit only a clearly defined prompt-injection subset and retain source-level license filters; do not use its train split as an evaluation benchmark.
+3. Obtain explicit access/rights clarification for Hlyn before attempting data access.
+4. Keep the existing 1,200-row boundary-pairs candidate as a separate human-review task; do not conflate it with these new corpora.
+5. After data admission, compare TF-IDF baseline, a compact pretrained encoder and a context-aware model. Measure false-positive rate at operating thresholds, recall by attack family, source-held-out performance, calibration, latency and memory—not accuracy alone.
+
+## References
+
+- ShieldLM dataset card: https://huggingface.co/datasets/dmilush/shieldlm-prompt-injection
+- ShieldLM files: https://huggingface.co/datasets/dmilush/shieldlm-prompt-injection/tree/main/data
+- Quickium dataset card: https://huggingface.co/datasets/quickium/prompt-security-v0
+- SafeGuard dataset card: https://huggingface.co/datasets/jcanode/safeguard-prompt-injection
+- Hlyn dataset card: https://huggingface.co/datasets/hlyn-labs/prompt-injection-judge-deberta-dataset
