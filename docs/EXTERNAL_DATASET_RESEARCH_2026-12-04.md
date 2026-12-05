@@ -324,3 +324,13 @@ formed from this carrier subset as currently generated. The corpus therefore
 remains blocked from D-019 split-manifest creation and training. The publisher's
 held-out source test is still untouched; it does not solve the missing internal
 train/validation lineage problem.
+
+### Boundary-pairs mapping after schema v1.2.0 (2026-12-05)
+
+The boundary-pairs adapter now exposes a D-019-compatible identity mapping:
+each source row is an independent root (`sample_id = group_id = case_id`),
+while `split_group_id = scenario_id`. This keeps all matched benign/attack
+pairs and all related pairs from one scenario in the same partition without
+inventing mutation ancestry. The upstream `pair_id`, source label, and other
+source fields remain metadata; the adapter still does not convert upstream
+labels into D-018 labels or create eligible `DatasetSample` records.
