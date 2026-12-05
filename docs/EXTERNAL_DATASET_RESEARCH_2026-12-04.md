@@ -91,3 +91,23 @@ The license declaration is useful evidence, but preserve the card and exact
 revision as attribution evidence and complete the project's own licence review.
 
 Source: https://huggingface.co/datasets/3nesdeniz/agentic-prompt-injection-5k
+
+
+### Multi-Turn Distributed Prompt Injection Detection — research-only (2026-12-05)
+
+Repository reviewed: https://github.com/rocklambros/multiturn-injection-detection
+
+This is unusually relevant to AdaptShield's conversation-level objective. Its dataset card describes 27,180 synthetic conversations (18,754 train / 3,296 validation / 5,130 test), with 6–9 user turns and assistant responses. Its v3 shared-prefix design pairs attack and benign continuations after a shared 3–5-turn prefix; it reports four difficulty tiers and four generation strategies (fragment distribution, gradual escalation, context priming and instruction layering). Its annotation protocol describes 300 test sequences reviewed by two annotators each, with overlap for agreement analysis. These are publisher/repository claims, not independently reproduced AdaptShield results.
+
+**Hard admission blocker — non-commercial licence.** The repository's dataset card and CITATION metadata specify CC-BY-NC-4.0; its root `LICENSE` is the full CC BY-NC 4.0 text. The separate `LICENSE-CODE` is Apache-2.0, but that applies to code, not the dataset. Do not import the corpus into AdaptShield's training set or redistribute its rows/artifacts under a permissive project licence without separate written permission and a rights review.
+
+Additional limitations:
+- The 27,180 conversation corpus is described as generated with Claude Sonnet 4.6; it is synthetic, not a naturally occurring conversation corpus.
+- The visible data schema has conversation IDs, binary labels, difficulty, strategy, prefix length and role/content turns, but no explicit AdaptShield trust-boundary annotations.
+- The source project reports very high multi-turn F1 for concatenated DistilBERT (0.992) on its own shared-prefix test set. Treat this as a source-reported result, not an independent benchmark for AdaptShield; the shared-prefix generation and source-specific distribution can create a substantial domain gap.
+- The repo's single-turn training mix aggregates eight sources with different upstream licences. The project-level CC-BY-NC label does not remove those source-level obligations.
+- The GitHub repository's root licence metadata is `NOASSERTION`; the README and CITATION declare CC-BY-NC-4.0 for the research project/data, while code is separately Apache-2.0. Keep the dataset and code rights distinct.
+
+**Disposition:** do not admit this dataset. Use it only as a source of architecture/evaluation ideas (shared-prefix matched pairs, turn-order ablations, tiered difficulty, confidence intervals and human inter-annotator agreement). AdaptShield should build its own licensed, D-018-reviewed multi-turn benchmark with explicit role/trust-boundary provenance.
+
+Sources inspected: repository README, `LICENSE`, `LICENSE-CODE`, `CITATION.cff`, `data/hf_dataset/DATASET_CARD.md`, `data/hf_dataset/generation_stats.json`, `data/hf_dataset/gate_results.json`, `docs/annotation_protocol.md`, and `REPRODUCIBILITY.md`.
