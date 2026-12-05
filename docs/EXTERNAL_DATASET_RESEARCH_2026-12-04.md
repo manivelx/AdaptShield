@@ -334,3 +334,43 @@ pairs and all related pairs from one scenario in the same partition without
 inventing mutation ancestry. The upstream `pair_id`, source label, and other
 source fields remain metadata; the adapter still does not convert upstream
 labels into D-018 labels or create eligible `DatasetSample` records.
+
+### Boundary-pairs supported-context candidate export (2026-12-05)
+
+A second pass over the existing train+validation AI-review CSV found 488 rows
+with supported runtime role/boundary mappings: 480 direct-user rows and 8
+tool-output rows. They form 244 complete source contrast pairs across 40
+scenarios (35 train scenarios, 5 validation scenarios). The AI-provisional D-018
+distribution is 220 attack, 244 benign, and 24 out_of_scope. The 24
+out_of_scope rows pair with benign controls; they are retained as labelled
+controls, not binary training examples.
+
+The remaining 472 rows are not exported: 232 external-document/message rows
+lack a defensible conversation role, 80 memory rows lack both role and origin,
+and 160 assistant-generated tool-request fragments are excluded by the current
+runtime serializer. No role or trust boundary is guessed.
+
+The new adapter
+(`adaptshield/datasets/boundary_pairs_review.py`) and CLI
+(`scripts/export_boundary_pairs_review_candidates.py`) can turn only the
+supported rows into D-019 v1.2.0 candidate records. Each independent record
+uses `group_id = sample_id`; `split_group_id = scenario_id` keeps all pairs
+from a scenario together. The sidecar preserves source split, pair ID, source
+label, AI rationale, and source context. The source test partition is rejected
+if present in the input.
+
+Example command (use the previously generated AI-review CSV as input):
+
+```bash
+python scripts/export_boundary_pairs_review_candidates.py \
+  --input-csv /path/to/adaptshield-boundary-pairs-ai-adjudication-20261204.csv \
+  --output-jsonl /path/to/boundary-pairs-review-candidates.jsonl \
+  --sidecar-csv /path/to/boundary-pairs-review-sidecar.csv
+```
+
+The output is **review material, not a training dataset**. Every candidate
+keeps label and privacy review pending, CC BY 4.0 licence review pending, and
+generation provenance marked unknown because per-row generator/template/seed
+lineage is not available. Consequently zero exported records are eligible for
+training. No source-test rows are included or evaluated, and no model is
+trained from this export.
