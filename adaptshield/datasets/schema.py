@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-DATASET_SCHEMA_VERSION = "1.1.0"
+DATASET_SCHEMA_VERSION = "1.2.0"
 
 DatasetRole = Literal["system", "developer", "user", "assistant", "tool"]
 DatasetLabel = Literal["attack", "benign", "out_of_scope", "ambiguous"]
@@ -169,11 +169,14 @@ class DatasetSample(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    schema_version: Literal["1.1.0"] = DATASET_SCHEMA_VERSION
+    schema_version: Literal["1.2.0"] = DATASET_SCHEMA_VERSION
     sample_id: str = Field(
         min_length=1, max_length=128, pattern=r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
     )
     group_id: str = Field(
+        min_length=1, max_length=128, pattern=r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    )
+    split_group_id: str = Field(
         min_length=1, max_length=128, pattern=r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
     )
     label: DatasetLabel
