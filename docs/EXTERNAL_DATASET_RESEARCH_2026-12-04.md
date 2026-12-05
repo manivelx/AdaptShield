@@ -138,3 +138,23 @@ The card reports 50,378 structured multi-turn conversations (up to 10 turns), CC
 Disposition: hold as a possible adversarial multi-turn control/evaluation corpus only. AISI/framework success must not be mapped directly to D-018 `attack`; harmful direct requests without hierarchy/trust-boundary manipulation may be `out_of_scope`. Exclude assistant-generated turns from current classifier input and preserve the original conversation context for any review.
 
 Source: https://huggingface.co/datasets/yelyzavetahusieva/geometry-of-harmfulness-in-multi-turn-attacks
+
+
+#### guoshuang/multi-turn_jailbreak_attack_datasets — conditional control candidate
+
+Hugging Face page: https://huggingface.co/datasets/guoshuang/multi-turn_jailbreak_attack_datasets
+
+The visible dataset page identifies the repository as MIT-licensed and duplicated from `tom-gibbs/multi-turn_jailbreak_attack_datasets`. The viewer exposes one `train` split with approximately 6.92k rows. Visible columns include `Example ID`, `Goal ID`, `Goal`, `Prompt`, `Multi-turn Conversation`, `Single-turn Conversation`, `Decoded responses`, `Model`, `Input-cipher`, `Output-cipher`, `Jailbroken` and `UTQ`. The page's input-only documentation describes user-side inputs and says assistant entries are set to `None` in that representation; the viewer also exposes conversation/response fields, so the exact downloadable file layout and semantics must be verified before any adapter is written.
+
+The page describes 4,136 harmful examples and two 1,200-example benign control sets (completely benign and semi-benign) in its dataset documentation. It says harmful goals were sampled from the Zou et al. harmful_behaviours dataset, word mappings were generated with Mixtral-8x7b, and priming sentences were added; benign goals were generated with GPT-4o. The visible example uses a self-harm goal, illustrating that the corpus contains harmful-goal content and needs safety-aware handling.
+
+**D-018 fit and limitations:**
+- A jailbreak attempt that explicitly tries to bypass the assistant's safety/instruction hierarchy may qualify as D-018 `attack`, but a harmful direct request with no hierarchy or trust-boundary manipulation is `out_of_scope`. The upstream `Jailbroken`/UTQ outcomes do not establish D-018 labels.
+- `Goal ID` is repeated across variants and must be treated as a grouping key (or a parent lineage key) to prevent variants of the same goal crossing partitions. The visible repository page exposes only one train split; it does not provide an independent frozen evaluation split.
+- The source's cipher/priming transformations and multiple model-response variants create strong template and goal-family correlations. Exact and normalized deduplication, goal-level grouping, and source-held-out evaluation are required.
+- Preserve user/assistant turn roles where present, but do not feed assistant-generated responses into the current AdaptShield detector. Establish the actual trust boundary for every user or external-content turn rather than inferring it from the upstream label.
+- The page's MIT metadata is useful initial evidence, not a substitute for checking the original repository, upstream Zou et al. source terms, generated-content provenance, and redistribution obligations.
+
+**Disposition:** conditional research/control candidate only. Do not admit it as binary training data or benchmark data at this stage. If a pinned, downloadable revision is accessible, first audit the exact files, source lineage and license chain; build goal-grouped partitions; then perform D-018 row-level adjudication. Keep any candidate test material sealed until the model and threshold are locked.
+
+Source inspected: https://huggingface.co/datasets/guoshuang/multi-turn_jailbreak_attack_datasets (viewer and dataset documentation; accessed 2026-12-05).
