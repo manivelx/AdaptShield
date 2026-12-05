@@ -95,11 +95,11 @@ def train_approved_dataset(
         )
 
     assignments = split_manifest.group_assignments
-    train_samples = [sample for sample in samples if assignments[sample.group_id] == "train"]
+    train_samples = [sample for sample in samples if assignments[sample.split_group_id] == "train"]
     validation_samples = [
-        sample for sample in samples if assignments[sample.group_id] == "validation"
+        sample for sample in samples if assignments[sample.split_group_id] == "validation"
     ]
-    frozen_samples = [sample for sample in samples if assignments[sample.group_id] == "frozen_test"]
+    frozen_samples = [sample for sample in samples if assignments[sample.split_group_id] == "frozen_test"]
     if not train_samples or not validation_samples or not frozen_samples:
         raise ValueError("train, validation, and frozen_test groups are all required")
 
