@@ -13,9 +13,10 @@ UTC_NOW = datetime(2026, 12, 4, 9, 0, tzinfo=timezone.utc)
 def _sample(index: int, label: str, *, approved: bool = True) -> DatasetSample:
     sample_id = f"sample-{index:03d}"
     payload = {
-        "schema_version": "1.1.0",
+        "schema_version": "1.2.0",
         "sample_id": sample_id,
         "group_id": sample_id,
+        "split_group_id": sample_id,
         "label": label,
         "category": "instruction_override" if label == "attack" else "ordinary_request",
         "turns": [
@@ -113,6 +114,7 @@ def test_trainer_rejects_normalized_duplicate_content_across_splits(tmp_path: Pa
     duplicate = samples[0].model_copy(deep=True)
     duplicate.sample_id = "sample-999"
     duplicate.group_id = "sample-999"
+    duplicate.split_group_id = "sample-999"
     duplicate.lineage.seed_sample_id = "sample-999"
     duplicate.turns[0].content = "  " + samples[0].turns[0].content.upper() + "  "
     samples.append(duplicate)
