@@ -204,7 +204,10 @@ class DatasetSample(BaseModel):
         """Whether label, privacy, and licence gates have all been approved."""
         return (
             self.label in {"attack", "benign"}
-            and all(turn.trust_boundary != "unknown" for turn in self.turns)
+            and all(
+                turn.trust_boundary in {"user_supplied", "untrusted_external", "tool_output"}
+                for turn in self.turns
+            )
             and self.review.label_status == "approved"
             and self.review.privacy_status == "approved"
             and self.provenance.license_review_status in {"approved", "not_applicable"}
