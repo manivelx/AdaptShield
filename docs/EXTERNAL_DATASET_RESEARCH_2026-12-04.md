@@ -223,3 +223,29 @@ The source README reports 5,441 synthetic prompts: 2,813 malicious and 2,628 ben
 **Disposition:** highest-priority candidate for the next *reproducibility and row-level audit*, not yet admitted to training. A future adapter may consider only the published train partition after exact CSV checksum verification, reconstruction of defensible template/document/attack groups, role/trust-boundary policy mapping, D-018 label review, privacy review, and CC BY 4.0 attribution/licence approval. Carve validation only from train groups. Keep the published test split sealed and evaluate it only after model and threshold lock. Do not convert source labels or category names directly into D-018 ground truth.
 
 Sources inspected: repository README, complete `generate_dataset.py`, and `LICENSE`; dataset card/Zenodo citation. Repository commit metadata and source blob hashes are recorded above. This is a source-code/schema audit, not an independent row-by-row CSV audit.
+
+
+#### Independent pinned-CSV structural audit (2026-12-05)
+
+The GitHub Contents API successfully returned the complete CSV at the pinned commit above. The file's Git blob SHA is `71b25281e9b3371e02f6401cae2500fae0104e9c` (this is Git's blob object identifier, not a SHA-256 digest). A local raw-file SHA-256 has not been independently computed.
+
+A full RFC-4180-style parse of the returned file produced:
+- 5,441 data rows and the expected eight columns;
+- 5,441 unique row IDs;
+- zero exact duplicate prompt strings;
+- zero character-length mismatches against the published `char_len` field;
+- 4,212 train / 1,229 test;
+- 2,813 malicious / 2,628 benign;
+- 5,425 English rows and 16 rows marked `xx`.
+
+Observed split/category counts:
+- Train malicious: 820 `indirect_injection`, 574 `appended_override`, 470 `authority`, 72 `direct_override`, 36 `persona_jailbreak`, 30 `fake_system`.
+- Test malicious: 190 `indirect_injection`, 133 `appended_override`, 300 `obfuscation`, 180 `payload_split`, 8 `multilingual`.
+- Train benign: 697 `embedded_human`, 697 `carrier_clean`, 460 `task`, 268 `qa`, 60 `hard_negative`, 15 `chitchat`, 13 `security_qa`.
+- Test benign: 161 `embedded_human`, 161 `carrier_clean`, 68 `qa`, 20 `hard_negative`, 8 `multilingual`.
+
+This confirms the published counts and basic file integrity, not semantic correctness or lineage isolation. The generator code explicitly separates 38 train document bodies from 9 test bodies, 16 train attack clauses from 4 test clauses, and splits human imperatives/task tweaks; test also contains all obfuscation and payload-splitting samples. It then globally shuffles rows, exact-text deduplicates, and assigns sequential IDs. These controls support a meaningful unseen-component test, but no row-level group ID or template-component provenance is emitted. Shared task templates and generator pools remain potential cross-split dependencies, so a source-held-out score must be described as this publisher-defined synthetic holdout, not as proof of broad real-world generalisation.
+
+The category/split matrix also confirms that `authority`, `direct_override`, `persona_jailbreak`, and `fake_system` are train-only, while `obfuscation` and `payload_split` are test-only. Do not use the official test split for training, validation, threshold selection, or hyperparameter search. Do not use the metadata columns as model features.
+
+**Updated disposition:** promote from unverified discovery to **structurally audited, high-priority synthetic candidate**. It remains **not admitted**: D-018 row-level label adjudication, D-019 role/trust-boundary and group lineage reconstruction, privacy review, and formal licence/attribution review remain outstanding. The complete CSV was inspected structurally through the pinned GitHub file response; no rows were copied into AdaptShield training data.
