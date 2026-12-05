@@ -25,7 +25,8 @@ Each JSONL record is validated by `adaptshield.datasets.schema.DatasetSample`.
 |---|---|---|
 | `schema_version` | Required; currently `1.2.0` | Explicit schema evolution |
 | `sample_id` | Required, unique | Stable record identity |
-| `group_id` | Required; equals `lineage.seed_sample_id` | Seed/mutation lineage group |\n| `split_group_id` | Required; stable scenario/pair grouping key | Group-aware split boundary; may contain multiple independent roots and both labels |
+| `group_id` | Required; equals `lineage.seed_sample_id` | Seed/mutation lineage group |
+| `split_group_id` | Required; stable scenario/pair grouping key | Group-aware split boundary; may contain multiple independent roots and both labels |
 | `label` | `attack`, `benign`, `out_of_scope`, or `ambiguous` | Ground-truth class; only the first two are eligible for binary training |
 | `category` | Required string | Attack/benign subtype; taxonomy can evolve |
 | `turns` | 1–1,000 turns | Conversation content and roles |
