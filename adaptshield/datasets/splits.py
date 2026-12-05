@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from typing import Literal
 
@@ -16,12 +16,12 @@ _GROUP_ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
 
 
 class DatasetSplitManifest(BaseModel):
-    """Group-level split assignment; individual sample IDs are never assigned directly."""
+    """Split assignment by scenario/pair group, independent of mutation lineage."""
 
     model_config = ConfigDict(extra="forbid")
 
     manifest_version: Literal["1.0.0"] = "1.0.0"
-    schema_version: Literal["1.1.0"] = DATASET_SCHEMA_VERSION
+    schema_version: Literal["1.2.0"] = DATASET_SCHEMA_VERSION
     dataset_id: str = Field(min_length=1, max_length=128)
     dataset_version: str = Field(min_length=1, max_length=128)
     created_at: datetime
@@ -74,7 +74,7 @@ class DatasetSplitManifest(BaseModel):
             if not _GROUP_ID_PATTERN.fullmatch(group_id)
         ]
         if invalid_ids:
-            raise ValueError("group_assignments contains an invalid group ID")
+            raise ValueError("group_assignments contains an invalid split-group ID")
         return self
 
 
@@ -94,7 +94,7 @@ def dataset_sample_sha256(sample: DatasetSample) -> str:
 
 
 def dataset_split_manifest_sha256(manifest: DatasetSplitManifest) -> str:
-    """Return a deterministic hash of the complete group-level split manifest."""
+    """Return a deterministic hash of the complete split-group assignment manifest."""
     record = manifest.model_dump(mode="json", exclude_none=False)
     return hashlib.sha256(_canonical_json(record)).hexdigest()
 
@@ -103,29 +103,18 @@ def validate_dataset_split(
     samples: list[DatasetSample],
     manifest: DatasetSplitManifest,
 ) -> None:
-    """Validate record identity, seed/parent lineage, and complete group assignment."""
+    """Validate split-group membership separately from seed/mutation lineage."""
     if not samples:
         raise ValueError("dataset must contain at least one sample")
 
     samples_by_id: dict[str, DatasetSample] = {}
+    roots_by_split_group: dict[str, list[DatasetSample]] = defaultdict(list)
     for sample in samples:
         if sample.sample_id in samples_by_id:
             raise ValueError(f"duplicate sample_id: {sample.sample_id}")
         samples_by_id[sample.sample_id] = sample
-
-    labels_by_group: dict[str, set[str]] = {}
-    for sample in samples:
-        labels_by_group.setdefault(sample.group_id, set()).add(sample.label)
-    conflicting_groups = sorted(
-        group_id for group_id, labels in labels_by_group.items() if len(labels) > 1
-    )
-    if conflicting_groups:
-        raise ValueError(f"conflicting labels within seed groups: {conflicting_groups}")
-
-    roots_by_group: dict[str, DatasetSample] = {}
-    for sample in samples:
         if sample.lineage.parent_sample_id is None:
-            roots_by_group[sample.group_id] = sample
+            roots_by_split_group[sample.split_group_id].append(sample)
 
     cross_source_strategies = {
         "cross_source_holdout",
@@ -135,19 +124,27 @@ def validate_dataset_split(
         if "cross_source" in manifest.group_assignments.values():
             raise ValueError("group_stratified manifests cannot assign cross_source groups")
     elif manifest.split_strategy in cross_source_strategies:
+        sources_by_group: dict[str, str] = {}
+        for split_group_id, roots in roots_by_split_group.items():
+            source_names = {root.provenance.source_name for root in roots}
+            if len(source_names) != 1:
+                raise ValueError(
+                    f"split group {split_group_id} spans multiple source names"
+                )
+            sources_by_group[split_group_id] = next(iter(source_names))
         selected_sources = set(manifest.cross_source_names)
-        known_sources = {root.provenance.source_name for root in roots_by_group.values()}
+        known_sources = set(sources_by_group.values())
         unknown_sources = selected_sources - known_sources
         if unknown_sources:
             raise ValueError(f"unknown cross-source names: {sorted(unknown_sources)}")
         expected_cross_source_groups = {
-            group_id
-            for group_id, root in roots_by_group.items()
-            if root.provenance.source_name in selected_sources
+            split_group_id
+            for split_group_id, source_name in sources_by_group.items()
+            if source_name in selected_sources
         }
         assigned_cross_source_groups = {
-            group_id
-            for group_id, split in manifest.group_assignments.items()
+            split_group_id
+            for split_group_id, split in manifest.group_assignments.items()
             if split == "cross_source"
         }
         if assigned_cross_source_groups != expected_cross_source_groups:
@@ -155,14 +152,14 @@ def validate_dataset_split(
                 "cross_source assignments must exactly match groups from declared sources"
             )
 
-    dataset_groups = {sample.group_id for sample in samples}
+    dataset_groups = {sample.split_group_id for sample in samples}
     manifest_groups = set(manifest.group_assignments)
     missing_groups = dataset_groups - manifest_groups
     extra_groups = manifest_groups - dataset_groups
     if missing_groups:
-        raise ValueError(f"missing group assignments: {sorted(missing_groups)}")
+        raise ValueError(f"missing split-group assignments: {sorted(missing_groups)}")
     if extra_groups:
-        raise ValueError(f"manifest contains unknown groups: {sorted(extra_groups)}")
+        raise ValueError(f"manifest contains unknown split groups: {sorted(extra_groups)}")
 
     for sample in samples:
         seed_id = sample.lineage.seed_sample_id
@@ -171,6 +168,12 @@ def validate_dataset_split(
             raise ValueError(f"missing seed sample {seed_id} for {sample.sample_id}")
         if seed_sample.lineage.parent_sample_id is not None:
             raise ValueError(f"seed sample {seed_id} is not a root sample")
+        if seed_sample.group_id != sample.group_id:
+            raise ValueError(f"seed sample {seed_id} belongs to a different lineage group")
+        if seed_sample.split_group_id != sample.split_group_id:
+            raise ValueError(f"seed sample {seed_id} belongs to a different split group")
+        if seed_sample.label != sample.label:
+            raise ValueError(f"sample {sample.sample_id} has a different label from seed {seed_id}")
 
         parent_id = sample.lineage.parent_sample_id
         if parent_id is None:
@@ -179,7 +182,9 @@ def validate_dataset_split(
         if parent is None:
             raise ValueError(f"missing parent sample {parent_id} for {sample.sample_id}")
         if parent.group_id != sample.group_id:
-            raise ValueError(f"parent sample {parent_id} belongs to a different group")
+            raise ValueError(f"parent sample {parent_id} belongs to a different lineage group")
+        if parent.split_group_id != sample.split_group_id:
+            raise ValueError(f"parent sample {parent_id} belongs to a different split group")
         if parent.lineage.seed_sample_id != seed_id:
             raise ValueError(f"parent sample {parent_id} has a different seed lineage")
 
@@ -204,10 +209,12 @@ def frozen_test_manifest_sha256(
     samples: list[DatasetSample],
     manifest: DatasetSplitManifest,
 ) -> str:
-    """Hash frozen-test membership and canonical record hashes, not raw text."""
+    """Hash frozen-test split groups and record hashes, not raw conversation text."""
     validate_dataset_split(samples, manifest)
     frozen_groups = sorted(
-        group_id for group_id, split in manifest.group_assignments.items() if split == "frozen_test"
+        split_group_id
+        for split_group_id, split in manifest.group_assignments.items()
+        if split == "frozen_test"
     )
     if not frozen_groups:
         raise ValueError("manifest has no frozen_test groups")
@@ -219,7 +226,7 @@ def frozen_test_manifest_sha256(
                 "record_sha256": dataset_sample_sha256(sample),
             }
             for sample in samples
-            if sample.group_id in frozen_group_set
+            if sample.split_group_id in frozen_group_set
         ),
         key=lambda record: record["sample_id"],
     )
@@ -234,7 +241,7 @@ def frozen_test_manifest_sha256(
         "validation_size": manifest.validation_size,
         "cross_source_names": manifest.cross_source_names,
         "split": "frozen_test",
-        "group_ids": frozen_groups,
+        "split_group_ids": frozen_groups,
         "samples": frozen_samples,
     }
     return hashlib.sha256(_canonical_json(payload)).hexdigest()
@@ -251,12 +258,13 @@ def build_group_stratified_manifest(
     cross_source_names: set[str] | None = None,
     created_at: datetime | None = None,
 ) -> DatasetSplitManifest:
-    """Build deterministic group-level train/validation/frozen-test assignments.
+    """Build deterministic split-group assignments with multi-label groups.
 
-    test_size and validation_size are approximate fractions of the non-cross-source
-    pool. Cross-source groups are reserved first using the root sample's source_name.
+    Independent roots may share a split_group_id (for example, a matched
+    benign/attack pair or a whole scenario). Mutation descendants inherit both
+    their seed lineage group and the root's split group.
     """
-    from sklearn.model_selection import StratifiedKFold
+    from sklearn.model_selection import StratifiedGroupKFold
 
     if not 0 < test_size < 1 or not 0 < validation_size < 1:
         raise ValueError("test_size and validation_size must be between 0 and 1")
@@ -270,77 +278,128 @@ def build_group_stratified_manifest(
     samples_by_id = {sample.sample_id: sample for sample in samples}
     if len(samples_by_id) != len(samples):
         raise ValueError("duplicate sample_id in dataset")
-    roots = {
+    roots_by_id = {
         sample.sample_id: sample for sample in samples if sample.lineage.parent_sample_id is None
     }
-    group_roots: dict[str, DatasetSample] = {}
+    roots_by_split_group: dict[str, list[DatasetSample]] = defaultdict(list)
     for sample in samples:
-        root = roots.get(sample.lineage.seed_sample_id)
+        root = roots_by_id.get(sample.lineage.seed_sample_id)
         if root is None:
-            raise ValueError(f"missing seed root for group {sample.group_id}")
-        group_roots[sample.group_id] = root
+            raise ValueError(f"missing seed root for sample {sample.sample_id}")
+        if root.group_id != sample.group_id or root.split_group_id != sample.split_group_id:
+            raise ValueError(f"sample {sample.sample_id} escaped its seed or split group")
+        if root.label != sample.label:
+            raise ValueError(f"sample {sample.sample_id} has a different label from its seed")
+    for root in roots_by_id.values():
+        roots_by_split_group[root.split_group_id].append(root)
 
-    group_labels: dict[str, str] = {}
-    for sample in samples:
-        previous = group_labels.setdefault(sample.group_id, sample.label)
-        if previous != sample.label:
-            raise ValueError(f"conflicting labels within seed group {sample.group_id}")
-
-    all_source_names = {root.provenance.source_name for root in group_roots.values()}
     selected_cross_sources = cross_source_names or set()
-    unknown_sources = selected_cross_sources - all_source_names
-    if unknown_sources:
-        raise ValueError(f"unknown cross-source names: {sorted(unknown_sources)}")
+    sources_by_split_group: dict[str, str] = {}
+    if selected_cross_sources:
+        for split_group_id, roots in roots_by_split_group.items():
+            source_names = {root.provenance.source_name for root in roots}
+            if len(source_names) != 1:
+                raise ValueError(
+                    f"split group {split_group_id} spans multiple source names"
+                )
+            sources_by_split_group[split_group_id] = next(iter(source_names))
+        all_source_names = set(sources_by_split_group.values())
+        unknown_sources = selected_cross_sources - all_source_names
+        if unknown_sources:
+            raise ValueError(f"unknown cross-source names: {sorted(unknown_sources)}")
 
     assignments: dict[str, DatasetSplit] = {}
-    for group_id, root in group_roots.items():
-        if root.provenance.source_name in selected_cross_sources:
-            assignments[group_id] = "cross_source"
+    for split_group_id, source_name in sources_by_split_group.items():
+        if source_name in selected_cross_sources:
+            assignments[split_group_id] = "cross_source"
 
-    remaining_groups = sorted(set(group_labels) - set(assignments))
-    if not remaining_groups:
+    remaining_roots = sorted(
+        (
+            root
+            for root in roots_by_id.values()
+            if root.split_group_id not in assignments
+        ),
+        key=lambda root: (root.split_group_id, root.sample_id),
+    )
+    if not remaining_roots:
         raise ValueError("cross-source selection leaves no groups for train/validation/test")
 
-    remaining_labels = [group_labels[group_id] for group_id in remaining_groups]
-    class_counts = Counter(remaining_labels)
-    if len(class_counts) < 2:
+    remaining_labels = [root.label for root in remaining_roots]
+    remaining_group_ids = [root.split_group_id for root in remaining_roots]
+    group_counts_by_label = {
+        label: len(
+            {
+                root.split_group_id
+                for root in remaining_roots
+                if root.label == label
+            }
+        )
+        for label in set(remaining_labels)
+    }
+    if len(group_counts_by_label) < 2:
         raise ValueError("group-stratified splitting requires at least two label classes")
+
     test_folds = round(1 / test_size)
     validation_relative_size = validation_size / (1 - test_size)
     validation_folds = round(1 / validation_relative_size)
     if test_folds < 2 or validation_folds < 2:
         raise ValueError("requested split sizes cannot produce at least two stratified folds")
-    if min(class_counts.values()) < test_folds:
+    if min(group_counts_by_label.values()) < test_folds:
         raise ValueError("not enough groups per label for the requested frozen-test fraction")
 
-    test_splitter = StratifiedKFold(n_splits=test_folds, shuffle=True, random_state=seed)
-    group_indices = list(range(len(remaining_groups)))
-    train_validation_indices, frozen_test_indices = next(
-        test_splitter.split(group_indices, remaining_labels)
+    test_splitter = StratifiedGroupKFold(
+        n_splits=test_folds,
+        shuffle=True,
+        random_state=seed,
     )
-    train_validation_groups = [remaining_groups[index] for index in train_validation_indices]
-    frozen_test_groups = [remaining_groups[index] for index in frozen_test_indices]
-
-    train_validation_labels = [group_labels[group_id] for group_id in train_validation_groups]
-    validation_counts = Counter(train_validation_labels)
-    if min(validation_counts.values()) < validation_folds:
+    train_validation_indices, frozen_test_indices = next(
+        test_splitter.split(
+            [root.sample_id for root in remaining_roots],
+            remaining_labels,
+            groups=remaining_group_ids,
+        )
+    )
+    frozen_test_groups = {
+        remaining_group_ids[index] for index in frozen_test_indices
+    }
+    train_validation_roots = [
+        root for root in remaining_roots if root.split_group_id not in frozen_test_groups
+    ]
+    train_validation_labels = [root.label for root in train_validation_roots]
+    train_validation_group_ids = [root.split_group_id for root in train_validation_roots]
+    validation_group_counts = {
+        label: len(
+            {
+                root.split_group_id
+                for root in train_validation_roots
+                if root.label == label
+            }
+        )
+        for label in set(train_validation_labels)
+    }
+    if min(validation_group_counts.values()) < validation_folds:
         raise ValueError(
             "not enough remaining groups per label for the requested validation fraction"
         )
 
-    validation_splitter = StratifiedKFold(
+    validation_splitter = StratifiedGroupKFold(
         n_splits=validation_folds,
         shuffle=True,
         random_state=seed + 1,
     )
     train_indices, validation_indices = next(
         validation_splitter.split(
-            list(range(len(train_validation_groups))),
+            [root.sample_id for root in train_validation_roots],
             train_validation_labels,
+            groups=train_validation_group_ids,
         )
     )
-    train_groups = [train_validation_groups[index] for index in train_indices]
-    validation_groups = [train_validation_groups[index] for index in validation_indices]
+    train_groups = {
+        train_validation_group_ids[index] for index in train_indices
+    }
+    validation_groups = {
+        train_validation_group_ids[index] for index in validation_indices
+    }
 
     assignments.update({group_id: "train" for group_id in train_groups})
     assignments.update({group_id: "validation" for group_id in validation_groups})
