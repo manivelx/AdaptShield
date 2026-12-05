@@ -362,8 +362,11 @@ def build_group_stratified_manifest(
     frozen_test_groups = {
         remaining_group_ids[index] for index in frozen_test_indices
     }
+    train_validation_groups = {
+        remaining_group_ids[index] for index in train_validation_indices
+    }
     train_validation_roots = [
-        root for root in remaining_roots if root.split_group_id not in frozen_test_groups
+        root for root in remaining_roots if root.split_group_id in train_validation_groups
     ]
     train_validation_labels = [root.label for root in train_validation_roots]
     train_validation_group_ids = [root.split_group_id for root in train_validation_roots]
