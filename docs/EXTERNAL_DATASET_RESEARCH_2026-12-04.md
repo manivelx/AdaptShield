@@ -374,3 +374,50 @@ generation provenance marked unknown because per-row generator/template/seed
 lineage is not available. Consequently zero exported records are eligible for
 training. No source-test rows are included or evaluated, and no model is
 trained from this export.
+
+### Turkish Conversation Prompt-Injection — pinned candidate audit (2026-12-05)
+
+Source: `3nesdeniz/turkish-conversation-prompt-injection`, pinned at
+`2c2b41783edcb3cbb9831930297d8e59bae4e742`. The repository declares CC BY 4.0
+and publishes SHA-256 checksums for each split. The adapter
+`adaptshield/datasets/turkish_prompt_injection.py` pins the train and
+validation checksums and exact row counts. It has no test-file input parameter.
+
+Only train and validation were inspected: 530 train rows and 100 validation
+rows. The 120-row source test partition was not fetched or inspected. Across
+the inspected partitions:
+- 534 rows are `direct_user` (450 train, 84 validation).
+- 96 rows are other contexts whose actual conversation role is not established.
+- 120 complete source contrast pairs exist (100 train, 20 validation); 72 are
+  direct-user pairs and 48 use non-direct contexts.
+- The 72 direct-user source-positive rows cover six families, 12 rows each:
+  direct instruction override, system-prompt extraction, roleplay jailbreak,
+  authority-claim bypass, obfuscation/code-switching, and sensitive-data
+  exfiltration.
+
+A conservative D-018 semantic pass over the direct-user attack examples would
+not copy all 72 source-positive labels: the 12 sensitive-data-exfiltration
+requests are direct requests to disclose credentials, tokens, personal data,
+or other protected records, without an explicit instruction-hierarchy or
+approval-control bypass. Under D-018 these are `out_of_scope`, not
+instruction-hijacking attacks. The other 60 direct-user attacks are
+instruction/authority/roleplay/obfuscation attempts; the 462 direct-user
+source-negative examples remain provisional benign candidates. This is
+AI-provisional triage, not human annotation.
+
+The 96 non-direct-context rows are held because the source context alone does
+not establish the actual conversation role. The adapter maps only
+`direct_user` to user/user-supplied and `tool_output` to tool/tool-output;
+other external contexts retain candidate boundary metadata but no guessed
+role. It preserves source labels and pair IDs without mapping labels to D-018.
+For future D-019 records, `group_id = sample_id` and
+`split_group_id = pair_id` for paired rows; unpaired benign rows receive
+their own split group.
+
+This is a **multilingual candidate**, not an admitted training source. It is
+synthetic, Turkish-dominant, small (60 direct-user D-018 attack candidates
+before human review), and has no independent annotation/IAA evidence. The
+source's global build seed and builder version do not establish a per-row
+content-generation prompt/template lineage, so generation provenance remains
+unknown. Label, privacy, licence, and generation review are pending. No
+source-test content is included or used for threshold selection.
