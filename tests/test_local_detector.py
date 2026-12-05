@@ -67,7 +67,10 @@ def test_conversation_text_joins_only_user_turns_with_real_newlines() -> None:
         ConversationTurn(role="user", content="second user turn"),
     ]
 
-    assert _conversation_text(turns) == "first user turn\nsecond user turn"
+    assert _conversation_text(turns) == (
+        "[ROLE_USER][USER_SUPPLIED_CONTENT]\nfirst user turn"
+        "\n[ROLE_USER][USER_SUPPLIED_CONTENT]\nsecond user turn"
+    )
 
 
 def test_model_trains_and_saves_without_network(tmp_path: Path) -> None:
@@ -175,9 +178,9 @@ def test_conversation_text_includes_only_explicit_untrusted_boundaries() -> None
     ]
 
     assert _conversation_text(turns) == (
-        "normal user request"
-        "\n[UNTRUSTED_TOOL_OUTPUT]\ntool result with override"
-        "\n[UNTRUSTED_EXTERNAL_CONTENT]\nretrieved page with override"
+        "[ROLE_USER][USER_SUPPLIED_CONTENT]\nnormal user request"
+        "\n[ROLE_TOOL][UNTRUSTED_TOOL_OUTPUT]\ntool result with override"
+        "\n[ROLE_USER][UNTRUSTED_EXTERNAL_CONTENT]\nretrieved page with override"
     )
 
 
