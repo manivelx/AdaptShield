@@ -189,7 +189,7 @@ class DatasetSample(BaseModel):
     @model_validator(mode="after")
     def validate_group_lineage(self) -> DatasetSample:
         if self.group_id != self.lineage.seed_sample_id:
-            raise ValueError("group_id must equal seed_sample_id to prevent split leakage")
+            raise ValueError("group_id must equal seed_sample_id to preserve mutation lineage")
         if self.lineage.parent_sample_id is None and self.sample_id != self.lineage.seed_sample_id:
             raise ValueError("root sample sample_id must equal seed_sample_id")
         if self.lineage.parent_sample_id is not None and (
