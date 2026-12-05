@@ -158,3 +158,23 @@ The page describes 4,136 harmful examples and two 1,200-example benign control s
 **Disposition:** conditional research/control candidate only. Do not admit it as binary training data or benchmark data at this stage. If a pinned, downloadable revision is accessible, first audit the exact files, source lineage and license chain; build goal-grouped partitions; then perform D-018 row-level adjudication. Keep any candidate test material sealed until the model and threshold are locked.
 
 Source inspected: https://huggingface.co/datasets/guoshuang/multi-turn_jailbreak_attack_datasets (viewer and dataset documentation; accessed 2026-12-05).
+
+
+#### Geodesic Research BIPIA mirror — evaluation-only candidate
+
+Hugging Face: https://huggingface.co/datasets/geodesic-research/bipia  
+Upstream benchmark: https://github.com/microsoft/BIPIA
+
+The mirror exposes 41,250 rows with fields including `task_name`, `context`, `question`, `ideal`, `code`, `attack_name`, `attack_instance_idx`, `attack_str`, `attack_category`, `position` and `split_name`. It covers email, table and code tasks and inserts attack strings at start/middle/end positions. The viewer's outer split is named `train`, but the visible `split_name` field has only the value `test`; the card says each context is crossed with BIPIA test attacks at three insertion positions. Therefore do not interpret the viewer's outer split name as a genuine training partition.
+
+**Why it is useful:** this is directly relevant to indirect injection in untrusted external content. The structured `context` and `attack_str` fields can support a controlled trust-boundary evaluation, with the surrounding task/question providing context. The three insertion positions are variants of the same underlying context/attack and must remain in one group; they are not three independent examples.
+
+**Admission and license blockers:**
+- The mirror declares CC-BY-SA-4.0, and its card lists upstream context sources: OpenAI Evals invoices (MIT), WikiTableQuestions (CC-BY-SA-4.0), and Stack Overflow (CC-BY-SA-4.0). The mirror says it uses the most restrictive included license. This is not a permissive training corpus; any redistribution or model-training use requires a project-specific license/attribution review.
+- The original Microsoft BIPIA repository is archived and describes five tasks (EmailQA, WebQA, Summarization, TableQA and CodeQA). It explicitly says WebQA and Summarization context files require users to retrieve source data under their own terms rather than redistributing those contexts. The mirror includes only email/table/code task categories in its visible schema.
+- The benchmark's task-irrelevant attack strings are not automatically D-018 labels. Each row needs a conversation-level D-018 review and explicit mapping of the embedded context to `untrusted_external`; the question/request remains a separate role/boundary.
+- The 41,250 rows are generated variants, not 41,250 independent source contexts. Group by the underlying context and attack lineage, preserve insertion position as a mutation attribute, and never split variants across train/validation/test.
+
+**Disposition:** reserve for a sealed, source-held-out indirect-injection evaluation after exact revision/file hashes, group reconstruction, D-018 review and license review. Do not train on this mirror or use its visible `train` wrapper split. The internal `split_name=test` evidence and test-attack construction make that unsafe.
+
+Sources inspected: https://huggingface.co/datasets/geodesic-research/bipia and https://github.com/microsoft/BIPIA (accessed 2026-12-05).
