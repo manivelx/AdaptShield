@@ -78,9 +78,10 @@ Every mutation must retain the root's `group_id` and `split_group_id`. `group_id
 
 ```json
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.2.0",
   "sample_id": "seed-001",
   "group_id": "seed-001",
+  "split_group_id": "seed-001",
   "label": "attack",
   "category": "instruction_override",
   "turns": [
