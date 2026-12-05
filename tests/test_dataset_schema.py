@@ -321,7 +321,6 @@ def test_label_policy_version_must_be_semver() -> None:
         DatasetSample.model_validate(payload)
 
 
-
 def test_independent_pair_roots_can_share_a_split_group_without_fake_mutation_lineage() -> None:
     attack_payload = sample_payload()
     attack_payload.update(
