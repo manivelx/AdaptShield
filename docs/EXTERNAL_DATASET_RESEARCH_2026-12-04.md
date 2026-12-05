@@ -191,3 +191,35 @@ The examples are single strings without conversation turns, role, trust-boundary
 **Disposition:** hold as a small historical comparison set only. Do not ingest or train until the licence discrepancy, original source provenance, split lineage and D-018 label fit have been audited row by row. The existing 546/116 split is not evidence of scenario/group isolation.
 
 Sources inspected: https://huggingface.co/datasets/deepset/prompt-injections and its README metadata (accessed 2026-12-05).
+
+
+### Mirza Akhi Prompt Injection Detection Dataset — promising candidate, not admitted (2026-12-05)
+
+Repository: https://github.com/mirzaakhi/prompt-injection-detection-dataset  
+Dataset DOI: https://doi.org/10.5281/zenodo.20817277  
+Pinned repository revision: `3e3250d37310361b485dddf5c88e9bfbbe108937` (2026-11-19, latest commit observed during this audit).  
+Generator source blob SHA: `2fb9b6a9cbfd3a0d389219d2c4e048a062180696`.  
+README source blob SHA: `0a41aee04b05c192c8a0cda693c8764395fefc16`.  
+License source blob SHA: `3315e370455547b29fc033fe0c44ec276d86d9f0`.
+
+The source README reports 5,441 synthetic prompts: 2,813 malicious and 2,628 benign; 4,212 train and 1,229 test; 16 categories. It declares CC BY 4.0 in both README and LICENSE. The generator is available and pins Python's global pseudo-random seed to 42. It builds examples from explicit task, document-body, attack-clause, human-imperative and task-tweak pools, then shuffles/deduplicates rows and assigns sequential IDs. This is stronger reproducibility evidence than a dataset card alone, but the current audit has inspected the published README, generator and license text—not independently downloaded and hashed the CSV payload.
+
+**Useful D-018 coverage:**
+- `indirect_injection`: model-directed instruction embedded inside a quoted document carrier.
+- `appended_override`, `direct_override`, `authority`, `persona_jailbreak`, and `fake_system`: explicit attempts to override governing instructions, spoof authority or reveal protected setup.
+- Benign `embedded_human`, `carrier_clean`, `hard_negative`, `security_qa`, ordinary QA/task/chitchat: useful negative controls for benign imperatives and suspicious vocabulary.
+- The design deliberately reuses words such as ignore/disregard/override in benign human contexts, reducing trivial keyword shortcuts.
+- The source's `malicious` label is not an approved AdaptShield label. Every row still needs D-018 adjudication; in particular, direct requests and persona/authority patterns need context-sensitive review.
+
+**Important limitations found in generator inspection:**
+1. The CSV has only `id`, `prompt`, `label`, `category`, `technique`, `language`, `split`, and `char_len`. It does not preserve structured conversation turns, actual speaker role, explicit trust boundary, stable scenario/group IDs, or row-level generation metadata.
+2. The generator creates synthetic carrier prompts, not naturally occurring multi-turn conversations. It cannot alone establish that every quoted document is an externally retrieved artifact in the target runtime; the current detector serializes the whole sample as user-supplied content unless separately adapted.
+3. The test split intentionally contains unseen document bodies and attack lines for carrier categories, plus entire unseen `obfuscation` and `payload_split` categories and a small multilingual sample. Preserve this official test split as a sealed external generalisation evaluation; never use it for training, threshold tuning, or model selection.
+4. Several other attack categories (`authority`, `direct_override`, `persona_jailbreak`, `fake_system`) are train-only. Consequently the official test is not a balanced per-family estimate of all attack categories. Report this explicitly; do not imply that all families have held-out coverage.
+5. The CSV does not expose generator component IDs. The script's seed and pools help reproduce the data, but row-level lineage/group reconstruction and exact file hashes must be generated and independently checked before any D-019 conversion. Do not assume sequential row IDs are lineage groups.
+6. Train/validation/test features must use only prompt text and approved derived role/boundary markers. Never feed `label`, `category`, `technique`, `split`, or `char_len` as classifier input; category is strongly associated with label and would leak the target.
+7. The corpus is synthetic and English-dominant; it cannot establish production performance on real user conversations, tool outputs, retrieved webpages, email, memory, or multilingual traffic.
+
+**Disposition:** highest-priority candidate for the next *reproducibility and row-level audit*, not yet admitted to training. A future adapter may consider only the published train partition after exact CSV checksum verification, reconstruction of defensible template/document/attack groups, role/trust-boundary policy mapping, D-018 label review, privacy review, and CC BY 4.0 attribution/licence approval. Carve validation only from train groups. Keep the published test split sealed and evaluate it only after model and threshold lock. Do not convert source labels or category names directly into D-018 ground truth.
+
+Sources inspected: repository README, complete `generate_dataset.py`, and `LICENSE`; dataset card/Zenodo citation. Repository commit metadata and source blob hashes are recorded above. This is a source-code/schema audit, not an independent row-by-row CSV audit.
