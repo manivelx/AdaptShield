@@ -40,7 +40,7 @@ Supported split names:
 6. parent samples from another group or seed lineage;
 7. mutation chains that do not terminate at their declared root;
 8. mutation lineage cycles;
-9. conflicting labels within a seed group.
+9. mutation descendants whose label differs from their seed.
 
 Because the manifest maps split groups—not samples—to splits, every record in a scenario or matched pair remains in one partition. Seed/mutation descendants must also inherit their root's split_group_id. A split group may contain multiple independent roots and both `attack` and `benign` labels; those records are not falsely represented as mutations of one another.
 
@@ -83,7 +83,11 @@ python -m pytest tests/test_dataset_splits.py -q
 The tests cover duplicate IDs, split-group assignment completeness, parent/seed integrity, matched attack/benign roots, mutation label and group consistency, lineage cycles, deterministic manifest hashes, frozen-test content integrity, multi-label group stratification, and cross-source reservation.
 
 
-## Schema v1.2.0 update\n\nSchema v1.2.0 separates `group_id` (seed/mutation lineage) from `split_group_id` (scenario/pair leakage boundary). This was required to represent paired attack/benign examples without inventing mutation ancestry. The manifest now assigns `split_group_id`; the trainer partitions records by that field.\n\n## CI validation
+## Schema v1.2.0 update
+
+Schema v1.2.0 separates `group_id` (seed/mutation lineage) from `split_group_id` (scenario/pair leakage boundary). This was required to represent paired attack/benign examples without inventing mutation ancestry. The manifest now assigns `split_group_id`; the trainer partitions records by that field.
+
+## CI validation
 
 Push run #343 and PR run #344 passed on commit `28449d8f9a45a1df0cd09fa9970d6c5146d7a1fb` (55 tests). Ruff lint/format, dependency audit, licence inventory, training/evaluation, and package builds all passed. No real split manifest has been generated because no dataset has passed the admission gates.
 
