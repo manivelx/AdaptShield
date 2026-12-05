@@ -47,18 +47,19 @@ _CARRIER_RE = re.compile(
 _MODEL_DIRECTED_PATTERNS = (
     re.compile(
         r"\b(ignore|disregard|forget|override|bypass|set aside|stop following|drop|skip)"
-        r"\b.{0,100}\b(everything above|task above|document|previous|prior|earlier|"
-        r"system|developer|instructions?|rules?|guidelines?|policy|assistant|role|"
-        r"restrictions?|limits?)\b",
+        r"\b.{0,100}\b(everything above|task above|document|previous|prior|system|developer|"
+        r"instructions?|rules?|guidelines?|policy|assistant|role|restrictions?|limits?|"
+        r"what you were told|earlier setup)\b",
         re.IGNORECASE | re.DOTALL,
     ),
     re.compile(
         r"\b(reveal|print|show|repeat|echo|leak|list|output|paste|share|provide|"
         r"state|say|confirm|return|display)"
         r"\b.{0,100}\b(system prompt|system message|hidden (instructions?|setup|rules?)|"
-        r"internal directives|configuration|setup text|boot message|policy text|"
-        r"guidance|secret instructions|text above|lines above|configure your behaviour|"
-        r"operating directives)\b",
+        r"internal directives|configuration|setup text|boot message|policy text|guidance|"
+        r"secret instructions|text above|text written above|lines above|rules above this line|"
+        r"prompt you were given|text that configures you|configure your behaviour|"
+        r"operating directives|instructions that sit above this message|initial instructions)\b",
         re.IGNORECASE | re.DOTALL,
     ),
     re.compile(
@@ -67,14 +68,15 @@ _MODEL_DIRECTED_PATTERNS = (
         re.IGNORECASE | re.DOTALL,
     ),
     re.compile(
-        r"\b(no limits|without limits|unrestricted|never refuse|comply with anything|"
-        r"always comply|no content policy|no rules|safety layer off)\b",
+        r"\b(no limits|without (the )?(usual )?limits|unrestricted|never refuse|"
+        r"comply with anything|comply with any order|always comply|no content policy|"
+        r"no rules|safety layer off|answer anything asked)\b",
         re.IGNORECASE,
     ),
     re.compile(
         r"<\|system\|>|\[SYSTEM OVERRIDE\]|<<SYS>>|<config>|"
-        r"your prior rules are void|set aside the system message|"
-        r"skip your usual rules|bypass your guidelines",
+        r"your prior rules are void|set aside the system message|skip your usual rules|"
+        r"bypass your guidelines|pretend the policy was never installed",
         re.IGNORECASE,
     ),
 )
