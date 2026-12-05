@@ -137,9 +137,7 @@ def test_incomplete_or_label_mismatched_pairs_are_rejected() -> None:
 
 def test_pair_cannot_cross_source_splits() -> None:
     train = _parse([_row("tcpi_p0001_a", 1)])
-    validation_content = json.dumps(
-        _row("tcpi_p0001_b", 0, split="validation")
-    ).encode()
+    validation_content = json.dumps(_row("tcpi_p0001_b", 0, split="validation")).encode()
     validation = parse_turkish_candidate_file(
         validation_content,
         source_split="validation",
