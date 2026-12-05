@@ -29,6 +29,8 @@ def test_boundary_pair_adapter_preserves_source_labels_without_mapping() -> None
     )
     assert [row.source_label for row in rows] == [1, 0]
     assert {row.scenario_id for row in rows} == {"scn_001"}
+    assert {row.split_group_id for row in rows} == {"scn_001"}
+    assert rows[0].group_id == rows[0].sample_id == rows[0].case_id
     assert rows[0].source_fields["target_boundary"] == "instruction_hierarchy"
 
 
