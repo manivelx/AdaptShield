@@ -307,3 +307,20 @@ ground-truth validation and does not satisfy human review. The executable
 Python triage layer has focused unit tests; it must still be run against the
 downloaded pinned CSV in the project environment before any review export is
 created.
+
+### Mirza generator component-overlap audit (2026-12-05)
+
+The pinned generator and all 2,788 carrier-style rows in its published train
+partition were cross-checked. The 2,788 rows parse cleanly into 12 reusable task
+prompts, 38 document bodies, and 356 distinct embedded/appended instruction
+clauses. Connecting rows whenever they share any one of those components
+produces 406 component nodes but **one connected component**.
+
+This is not a recovered publisher scenario ID or seed lineage. It is a
+conservative dependency graph showing why a random row split—or assigning
+`group_id = sample_id`—would overstate independence. A strict split that
+keeps every shared task, body, and instruction clause on one side cannot be
+formed from this carrier subset as currently generated. The corpus therefore
+remains blocked from D-019 split-manifest creation and training. The publisher's
+held-out source test is still untouched; it does not solve the missing internal
+train/validation lineage problem.
