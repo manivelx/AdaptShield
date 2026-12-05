@@ -117,9 +117,7 @@ def parse_turkish_candidate_file(
     """Parse one pinned source partition after verifying its exact bytes."""
     actual_sha256 = sha256_bytes(content)
     if actual_sha256 != expected_sha256:
-        raise ValueError(
-            f"Turkish source {source_split} checksum mismatch: {actual_sha256}"
-        )
+        raise ValueError(f"Turkish source {source_split} checksum mismatch: {actual_sha256}")
 
     candidates: list[TurkishPromptInjectionCandidate] = []
     seen_ids: set[str] = set()
@@ -129,9 +127,7 @@ def parse_turkish_candidate_file(
         try:
             row = json.loads(raw_line)
         except json.JSONDecodeError as exc:
-            raise ValueError(
-                f"invalid JSON in Turkish {source_split} row {line_number}"
-            ) from exc
+            raise ValueError(f"invalid JSON in Turkish {source_split} row {line_number}") from exc
         if not isinstance(row, dict):
             raise ValueError(f"Turkish {source_split} row {line_number} must be an object")
 
