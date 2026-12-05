@@ -89,7 +89,7 @@ Schema v1.2.0 separates `group_id` (seed/mutation lineage) from `split_group_id`
 
 ## CI validation
 
-Push run #343 and PR run #344 passed on commit `28449d8f9a45a1df0cd09fa9970d6c5146d7a1fb` (55 tests). Ruff lint/format, dependency audit, licence inventory, training/evaluation, and package builds all passed. No real split manifest has been generated because no dataset has passed the admission gates.
+Push run [47489597128](https://github.com/manivelx/AdaptShield/actions/runs/47489597128) and PR run [47489601900](https://github.com/manivelx/AdaptShield/actions/runs/47489601900) passed on commit `54b64812e78f8b81ec356b23dfc4d33d24a3172d` (157 tests passed, 1 warning). Ruff lint/format, dependency audit, licence inventory, CPU smoke training, synthetic evaluation, and source/wheel builds all passed. No real split manifest has been generated because no dataset has passed the admission gates.
 
 
 Final documentation head `184844b18a90d8f9cb65b0869e3c47848b4a84cb` also passed push #359 and PR #360 with 55 tests.
