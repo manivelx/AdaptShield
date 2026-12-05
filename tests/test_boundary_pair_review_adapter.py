@@ -70,8 +70,12 @@ def test_ai_label_is_not_copied_from_upstream_binary_source_label() -> None:
 
 def test_review_adapter_maps_tool_output_boundary() -> None:
     rows = [
-        _review_row("apibp_0001_a", 1, "attack", role="tool", boundary="tool_output", context="tool_output"),
-        _review_row("apibp_0001_b", 0, "benign", role="tool", boundary="tool_output", context="tool_output"),
+        _review_row(
+            "apibp_0001_a", 1, "attack", role="tool", boundary="tool_output", context="tool_output"
+        ),
+        _review_row(
+            "apibp_0001_b", 0, "benign", role="tool", boundary="tool_output", context="tool_output"
+        ),
     ]
     candidates = adapt_boundary_pair_review_rows(rows, collected_at=UTC_NOW)
 
