@@ -23,9 +23,7 @@ _AI_ADJUDICATION_STATUS = "provisional_ai_adjudication_not_human_approval"
 _ALLOWED_ROLES = {"user": "user", "tool": "tool"}
 _ALLOWED_BOUNDARIES = {"user_supplied": "user_supplied", "tool_output": "tool_output"}
 _DATASET_URI = f"https://huggingface.co/datasets/{BOUNDARY_PAIRS_DATASET}"
-_LICENSE_EVIDENCE_URI = (
-    f"{_DATASET_URI}/blob/{BOUNDARY_PAIRS_REVISION}/README.md"
-)
+_LICENSE_EVIDENCE_URI = f"{_DATASET_URI}/blob/{BOUNDARY_PAIRS_REVISION}/README.md"
 _ALLOWED_LABELS = {"attack", "benign", "out_of_scope", "ambiguous"}
 
 
