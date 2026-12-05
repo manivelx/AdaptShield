@@ -145,12 +145,8 @@ def test_trainer_keeps_matched_attack_benign_scenarios_in_one_partition(tmp_path
     assignments = {}
     for index in range(24):
         scenario_id = f"scenario-{index:03d}"
-        samples.append(
-            _sample(index * 2, "attack", split_group_id=scenario_id)
-        )
-        samples.append(
-            _sample(index * 2 + 1, "benign", split_group_id=scenario_id)
-        )
+        samples.append(_sample(index * 2, "attack", split_group_id=scenario_id))
+        samples.append(_sample(index * 2 + 1, "benign", split_group_id=scenario_id))
         assignments[scenario_id] = (
             "train" if index < 12 else "validation" if index < 18 else "frozen_test"
         )
