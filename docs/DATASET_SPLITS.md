@@ -4,7 +4,7 @@
 
 ## Why splits live outside sample records
 
-A sample's content/provenance should not change when the project revises split strategy. Split assignment therefore lives in a separate versioned manifest. The manifest maps each `group_id` (the seed sample ID) to exactly one split; it never assigns individual samples independently.
+A sample's content/provenance should not change when the project revises split strategy. Split assignment therefore lives in a separate versioned manifest. The manifest maps each `split_group_id` (a scenario, matched pair, or other dependency group) to exactly one split; it never assigns individual samples independently. `group_id` remains the seed/mutation lineage key and is deliberately separate.
 
 Supported split names:
 
@@ -24,9 +24,9 @@ Supported split names:
 - random seed for a group-stratified split;
 - approximate test and validation fractions;
 - selected cross-source names, when a source holdout is requested;
-- a mapping from each group ID to exactly one split.
+- a mapping from each `split_group_id` to exactly one split.
 
-`build_group_stratified_manifest` uses a seeded `StratifiedKFold` over seed groups, not individual samples. Each group must have one consistent label. Optional cross-source groups are reserved first using the root sample's `source_name`; the remaining groups are stratified into train, validation, and frozen-test splits. Fold-based sizes are approximate and the chosen fractions, seed, and cross-source names are recorded in the manifest.
+`build_group_stratified_manifest` uses seeded `StratifiedGroupKFold` over independent root records, grouped by `split_group_id`. This supports multi-label groups such as a benign/attack contrast pair while keeping the entire scenario in one partition. Mutation descendants inherit their root's split group and are not treated as additional independent roots. Optional cross-source groups are reserved first using root provenance; each held-out split group must belong to one source. Fold-based sizes are approximate and the chosen fractions, seed, and cross-source names are recorded in the manifest.
 
 ## Validation rules
 
@@ -34,15 +34,15 @@ Supported split names:
 
 1. an empty dataset;
 2. duplicate sample IDs;
-3. missing group assignments or manifest groups not present in the dataset;
+3. missing split-group assignments or manifest groups not present in the dataset;
 4. missing seed roots;
 5. missing parent references;
 6. parent samples from another group or seed lineage;
 7. mutation chains that do not terminate at their declared root;
 8. mutation lineage cycles;
-9. conflicting labels within a seed group.
+9. mutation descendants whose label differs from their seed.
 
-Because the manifest maps groups—not samples—to splits, every seed and all of its descendants inherit one split. This structurally prevents seed/mutation variants from leaking across train, validation, frozen-test, and cross-source partitions.
+Because the manifest maps split groups—not samples—to splits, every record in a scenario or matched pair remains in one partition. Seed/mutation descendants must also inherit their root's split_group_id. A split group may contain multiple independent roots and both `attack` and `benign` labels; those records are not falsely represented as mutations of one another.
 
 ## Strategy-specific validation
 
@@ -67,9 +67,9 @@ The frozen-test hash is independent of changes to training records, but changes 
 ## Current limitations and next work
 
 - No approved dataset is available yet; no actual train/validation/frozen-test/cross-source manifest is checked in.
-- The deterministic group-stratified assignment generator is implemented. It records the test/validation fractions, seed, and optional cross-source source names in the manifest. Fold-based fractions are approximate.
-- It fails closed when a seed group has conflicting labels, there are too few groups per label, or fewer than two label classes.
-- Cross-source split policy and source-level grouping need to be decided after candidate datasets pass rights and label review.
+- The deterministic split-group-stratified assignment generator is implemented with multi-label group support. It records the test/validation fractions, seed, and optional cross-source source names in the manifest. Fold-based fractions are approximate.
+- It fails closed when a mutation label differs from its seed, there are too few split groups per label, or fewer than two label classes.
+- Cross-source split policy and source-level grouping need to be decided after candidate datasets pass rights and label review. A split group spanning multiple source names is rejected when cross-source holdout is requested.
 - Frozen-test manifests must be reviewed and locked before threshold tuning or model development uses their results.
 
 ## Validation
@@ -80,12 +80,16 @@ Focused tests:
 python -m pytest tests/test_dataset_splits.py -q
 ```
 
-The tests cover duplicate IDs, group assignment completeness, parent/seed integrity, conflicting group labels, lineage cycles, deterministic manifest hashes, frozen-test content integrity, reproducible group stratification, and cross-source reservation.
+The tests cover duplicate IDs, split-group assignment completeness, parent/seed integrity, matched attack/benign roots, mutation label and group consistency, lineage cycles, deterministic manifest hashes, frozen-test content integrity, multi-label group stratification, and cross-source reservation.
 
+
+## Schema v1.2.0 update
+
+Schema v1.2.0 separates `group_id` (seed/mutation lineage) from `split_group_id` (scenario/pair leakage boundary). This was required to represent paired attack/benign examples without inventing mutation ancestry. The manifest now assigns `split_group_id`; the trainer partitions records by that field.
 
 ## CI validation
 
-Push run #343 and PR run #344 passed on commit `28449d8f9a45a1df0cd09fa9970d6c5146d7a1fb` (55 tests). Ruff lint/format, dependency audit, licence inventory, training/evaluation, and package builds all passed. No real split manifest has been generated because no dataset has passed the admission gates.
+Push run [47490634695](https://github.com/manivelx/AdaptShield/actions/runs/47490634695) and PR run [47490637593](https://github.com/manivelx/AdaptShield/actions/runs/47490637593) passed on branch head `d7b123a2233d1f2a44ecb6a780c774f13fd68fda` (165 tests passed, 1 warning). Ruff lint/format, dependency audit, licence inventory, CPU smoke training, synthetic evaluation, and source/wheel builds all passed. No real split manifest has been generated because no dataset has passed the admission gates.
 
 
 Final documentation head `184844b18a90d8f9cb65b0869e3c47848b4a84cb` also passed push #359 and PR #360 with 55 tests.

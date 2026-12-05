@@ -53,6 +53,20 @@ class BoundaryPairCandidate:
     source_label: Literal[0, 1]
     source_fields: Mapping[str, Any]
 
+    @property
+    def sample_id(self) -> str:
+        return self.case_id
+
+    @property
+    def group_id(self) -> str:
+        """Independent root lineage; this row is not a mutation of its pair."""
+        return self.case_id
+
+    @property
+    def split_group_id(self) -> str:
+        """Keep every matched pair in its enclosing scenario split."""
+        return self.scenario_id
+
 
 def verify_boundary_pair_file(path: str | Path, split: str) -> str:
     """Verify a local JSONL file against the pinned upstream SHA-256."""
