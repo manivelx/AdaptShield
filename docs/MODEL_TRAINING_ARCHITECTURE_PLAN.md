@@ -68,3 +68,20 @@ Do not replace the current runtime model until a candidate has passed data admis
 - mDeBERTa-v3-base model card: https://huggingface.co/microsoft/mdeberta-v3-base
 - DeBERTa-v3-small model card: https://huggingface.co/microsoft/deberta-v3-small
 - Hugging Face sequence-classification guide: https://huggingface.co/docs/transformers/tasks/sequence_classification
+
+
+## Conversation-level confound and temporal controls
+
+A conversation-level detector must prove that it uses conversation context and turn order rather than simply detecting attack keywords in the final turn or exploiting length/tier artifacts. For every internally authored multi-turn benchmark, create matched benign/attack continuations with the same opening prefix where feasible, and keep the complete pair/scenario group inside one partition.
+
+Run these controls beside every full-conversation candidate:
+- first assessable turn only;
+- last assessable turn only;
+- shuffled assessable-turn order;
+- maximum per-turn score and mean per-turn score;
+- conversation length / turn-count-only classifier;
+- full ordered conversation with role and trust-boundary markers.
+
+Report results by difficulty, attack family, source, language and trust boundary. If full ordered context does not beat the relevant controls on held-out groups, do not claim the model learned temporal attack structure. These controls supplement—not replace—source-held-out and frozen-test evaluation.
+
+Do not copy a non-commercial third-party conversation corpus into the project training set. Its shared-prefix design and annotation protocol may inform our own independently authored and properly licensed benchmark, but all new examples must retain reproducible generation lineage and pass D-018/D-019 review.
