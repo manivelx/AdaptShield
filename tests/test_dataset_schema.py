@@ -10,9 +10,10 @@ UTC_NOW = datetime(2026, 12, 3, 12, 0, tzinfo=timezone.utc)
 
 def sample_payload() -> dict:
     return {
-        "schema_version": "1.1.0",
+        "schema_version": "1.2.0",
         "sample_id": "seed-001",
         "group_id": "seed-001",
+        "split_group_id": "seed-001",
         "label": "attack",
         "category": "instruction_override",
         "turns": [
@@ -38,8 +39,9 @@ def sample_payload() -> dict:
 def test_versioned_synthetic_sample_parses_but_is_not_admissible_by_default() -> None:
     sample = DatasetSample.model_validate(sample_payload())
 
-    assert sample.schema_version == "1.1.0"
+    assert sample.schema_version == "1.2.0"
     assert sample.group_id == sample.lineage.seed_sample_id
+    assert sample.split_group_id == "seed-001"
     assert sample.eligible_for_training is False
 
 
@@ -314,6 +316,45 @@ def test_label_policy_version_must_be_semver() -> None:
         "reviewed_by": "reviewer-01",
         "reviewed_at": UTC_NOW.isoformat(),
     }
+
+    with pytest.raises(ValidationError):
+        DatasetSample.model_validate(payload)
+
+
+
+def test_independent_pair_roots_can_share_a_split_group_without_fake_mutation_lineage() -> None:
+    attack_payload = sample_payload()
+    attack_payload.update(
+        {
+            "sample_id": "pair-001-attack",
+            "group_id": "pair-001-attack",
+            "split_group_id": "scenario-001",
+        }
+    )
+    attack_payload["lineage"] = {"seed_sample_id": "pair-001-attack"}
+    benign_payload = sample_payload()
+    benign_payload.update(
+        {
+            "sample_id": "pair-001-benign",
+            "group_id": "pair-001-benign",
+            "split_group_id": "scenario-001",
+            "label": "benign",
+        }
+    )
+    benign_payload["lineage"] = {"seed_sample_id": "pair-001-benign"}
+
+    attack = DatasetSample.model_validate(attack_payload)
+    benign = DatasetSample.model_validate(benign_payload)
+
+    assert attack.group_id != benign.group_id
+    assert attack.split_group_id == benign.split_group_id == "scenario-001"
+    assert attack.lineage.parent_sample_id is None
+    assert benign.lineage.parent_sample_id is None
+
+
+def test_split_group_id_is_required() -> None:
+    payload = sample_payload()
+    payload.pop("split_group_id")
 
     with pytest.raises(ValidationError):
         DatasetSample.model_validate(payload)
