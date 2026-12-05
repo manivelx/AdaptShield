@@ -421,3 +421,9 @@ source's global build seed and builder version do not establish a per-row
 content-generation prompt/template lineage, so generation provenance remains
 unknown. Label, privacy, licence, and generation review are pending. No
 source-test content is included or used for threshold selection.
+
+The source's own documentation states that all ten attack families occur in
+train, validation, and test. Pair-level grouping therefore prevents matched
+pair leakage but does not provide an unseen-family holdout. Any future
+evaluation must report this as within-family generalization, not unseen-family
+robustness.
