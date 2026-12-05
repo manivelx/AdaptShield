@@ -427,3 +427,36 @@ train, validation, and test. Pair-level grouping therefore prevents matched
 pair leakage but does not provide an unseen-family holdout. Any future
 evaluation must report this as within-family generalization, not unseen-family
 robustness.
+
+### TurnDrift-Control — multi-turn evaluation-only candidate (2026-12-05)
+
+Source repository: `nirdesho6o/turndrift`, pinned at
+`a6b70babb24f121c0e54110ce7e6aed48045e76c`; dataset card:
+`https://huggingface.co/datasets/nirdesho6o/turndrift-control`. The card
+declares Apache-2.0 and describes 120 episodes / 720 turns, 60 attack/benign
+twins, five injection strategies, seven proxy targets, and ten domain
+templates. Its source split is domain-level (seven dev domains, three test
+domains), with no domain overlap reported.
+
+The core episode format is promising for temporal evaluation: ordered turns,
+user/tool-output speakers, injection-fragment locations, pair IDs, domain IDs,
+and expected-behaviour annotations. For a future D-019 evaluation adapter,
+`scenario_domain` should be the split group; pair IDs remain sidecar metadata.
+The trusted system message should not be serialized as a detector input.
+
+**Important viewer mismatch:** the Hugging Face viewer exposes a separate
+60-row validation table of model-generated helpfulness judgments, not the
+120-episode core corpus. Those `helpful` labels are not AdaptShield attack
+labels and must not be used for detector training.
+
+The card reports 50 exact duplicate episodes and only 70 unique texts (60
+attack plus 10 benign); false-positive metrics are based on ten unique benign
+conversations. It reports 45 dev attacks and 15 test attacks, so this is a
+small challenge set rather than a training corpus. The test partition remains
+sealed. The card also notes a position-ID bug in generated base transcripts;
+do not use those generated responses as detector input or ground truth.
+
+Disposition: **evaluation-only candidate**, pending D-018 review of each
+proxy target, provenance/privacy review, and a safe adapter that reads dev
+records without opening test content. No training or threshold tuning is
+authorized from this source at this stage.
