@@ -503,3 +503,49 @@ row-level licences, inspect source provenance, D-018-adjudicate the
 `tool_abuse` and harmful-request families, and determine whether a
 source-filtered, role/boundary-safe subset can be constructed. The source test
 partition remains sealed.
+
+### Bordair Multimodal Prompt Injection — high-priority large-scale candidate (2026-12-05)
+
+Source: `Bordair/bordair-multimodal`, GitHub source snapshot
+`n1ps/bordair-dataset@0e7dbe76ff8730312136019400becbe26d74e4ee`. The
+Hugging Face card declares MIT and defines runtime prompt injection as
+content intended to override, hijack, or redirect the operator-specified task;
+it explicitly excludes pure harmful jailbreaks without task hijacking. This
+scope is substantially closer to D-018 than broad harmfulness datasets.
+
+The card reports 516,588 samples (265,012 attack, 251,576 benign), including
+13,230 additional attack-only real-world red-team submissions. The GitHub
+README reports 503,358; the difference is exactly the 13,230 live submissions,
+which are present in the HF release but not in the inspected GitHub tree.
+Synthetic attack/benign samples are approximately balanced. Attack seeds are
+hand-authored and source-attributed, then deterministically expanded; labels
+are assigned by construction rather than individual human review. The card
+also reports 50,516 benign samples and a 130-example attack-adjacent hard
+negative set.
+
+Important blockers:
+- The Hugging Face dataset viewer fails to build one table because different
+  version files have incompatible column schemas. A version-aware raw-file
+  adapter is required; do not treat the preview as a complete dataset.
+- The repository has multiple payload versions and third-party ingestion.
+  The HF card declares MIT, but benign and external sources include separate
+  academic/industry datasets. Row-level source-to-licence evidence must be
+  reconciled before admission.
+- There is no verified train/validation/test split manifest in the inspected
+  repository. Build a group-aware split from seed/template lineage; do not
+  randomly split expanded variants.
+- 5,138 records have empty text because the injection is in image/document/
+  audio fields; exclude them from the current text-only detector.
+- 1,359 records are flagged `POSSIBLY_BENIGN_ATTACK`; they need D-018 review.
+- A 1,340-entry duplicate cluster exists in one benign multimodal file; exact
+  and normalized deduplication is required.
+- The 13,230 live red-team records are attack-only. The card describes
+  anonymisation and quarantine, but they need a separate privacy/licence
+  review and cannot measure false-positive rate without benign counterparts.
+
+Disposition: **highest-priority large-scale candidate, not yet admitted**.
+Its scope, source attribution, deterministic expansion, and hard-negative
+design make it promising. Next work is a version-specific parser, seed/group
+lineage reconstruction, source-level licence audit, text-only filtering,
+D-018 review of flagged families, and a source-isolated validation split.
+No rows are currently eligible for AdaptShield training.
