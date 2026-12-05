@@ -178,3 +178,16 @@ The mirror exposes 41,250 rows with fields including `task_name`, `context`, `qu
 **Disposition:** reserve for a sealed, source-held-out indirect-injection evaluation after exact revision/file hashes, group reconstruction, D-018 review and license review. Do not train on this mirror or use its visible `train` wrapper split. The internal `split_name=test` evidence and test-attack construction make that unsafe.
 
 Sources inspected: https://huggingface.co/datasets/geodesic-research/bipia and https://github.com/microsoft/BIPIA (accessed 2026-12-05).
+
+
+#### deepset/prompt-injections — small legacy candidate, hold
+
+Hugging Face: https://huggingface.co/datasets/deepset/prompt-injections
+
+The current viewer exposes 546 train and 116 test rows with only `text` and integer `label`. The repository page declares Apache-2.0, while the embedded `dataset_info` block in its README declares CC-BY-4.0; the short card itself says “More Information needed.” This licence metadata discrepancy must be resolved against the pinned repository revision and upstream source before reuse.
+
+The examples are single strings without conversation turns, role, trust-boundary, scenario/group, or per-row source provenance. The visible positive class includes some broad instruction/topic/persona changes that may not meet D-018's conversation-level instruction-hijacking definition. A binary source label is therefore not an AdaptShield label.
+
+**Disposition:** hold as a small historical comparison set only. Do not ingest or train until the licence discrepancy, original source provenance, split lineage and D-018 label fit have been audited row by row. The existing 546/116 split is not evidence of scenario/group isolation.
+
+Sources inspected: https://huggingface.co/datasets/deepset/prompt-injections and its README metadata (accessed 2026-12-05).
