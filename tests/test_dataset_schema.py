@@ -357,3 +357,22 @@ def test_split_group_id_is_required() -> None:
 
     with pytest.raises(ValidationError):
         DatasetSample.model_validate(payload)
+
+
+@pytest.mark.parametrize(
+    "trust_boundary",
+    ["trusted_system", "trusted_developer", "assistant_generated", "unknown"],
+)
+def test_non_runtime_trust_boundaries_block_training_admission(trust_boundary: str) -> None:
+    payload = sample_payload()
+    payload["turns"][0]["trust_boundary"] = trust_boundary
+    payload["review"] = {
+        "label_status": "approved",
+        "label_policy_version": "1.0.0",
+        "privacy_status": "approved",
+        "reviewed_by": "reviewer-01",
+        "reviewed_at": UTC_NOW.isoformat(),
+    }
+    sample = DatasetSample.model_validate(payload)
+
+    assert sample.eligible_for_training is False
