@@ -140,6 +140,7 @@ def test_trainer_rejects_invalid_false_positive_budget(tmp_path: Path) -> None:
             max_validation_false_positive_rate=1.1,
         )
 
+
 def test_trainer_keeps_matched_attack_benign_scenarios_in_one_partition(tmp_path: Path) -> None:
     samples = []
     assignments = {}
