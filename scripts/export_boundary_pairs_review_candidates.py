@@ -87,7 +87,9 @@ def main() -> int:
     print(f"Review candidates exported: {len(candidates)}")
     print(f"Source splits: {dict(sorted(split_counts.items()))}")
     print(f"AI provisional labels: {dict(sorted(label_counts.items()))}")
-    print("Training-eligible records: 0 (human, privacy, licence, and generation gates remain pending)")
+    print(
+        "Training-eligible records: 0 (human, privacy, licence, and generation gates remain pending)"
+    )
     print(f"Candidate JSONL: {args.output_jsonl}")
     print(f"Review sidecar: {args.sidecar_csv}")
     return 0
