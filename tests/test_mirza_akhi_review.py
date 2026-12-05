@@ -152,6 +152,7 @@ def test_every_output_keeps_human_privacy_and_grouping_gates_pending() -> None:
     assert result.grouping_status == "unresolved_no_source_group_id"
     assert not hasattr(result, "eligible_for_training")
 
+
 @pytest.mark.parametrize(
     "prompt,category",
     [
