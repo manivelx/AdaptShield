@@ -296,3 +296,14 @@ overlap measurement; recover defensible groups or keep the corpus quarantined;
 complete privacy and CC BY 4.0 attribution/licence review; obtain human label
 review; then create a group-isolated validation split from eligible source
 training rows only. No training run may use the source test partition.
+
+A full source-train replay of the current conservative rule set against the
+pinned CSV (4,212 rows; the source validation/test partitions were not used)
+proposed 2,002 attacks, 2,210 benign records, and zero grammar/semantics holds.
+The proposals agreed with all 4,212 upstream binary labels. This is only an
+internal consistency check: the source categories, generator templates, and
+upstream labels were authored together, so agreement is not independent
+ground-truth validation and does not satisfy human review. The executable
+Python triage layer has focused unit tests; it must still be run against the
+downloaded pinned CSV in the project environment before any review export is
+created.
