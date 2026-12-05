@@ -57,3 +57,37 @@ The card reports 399,741 English records and an exact-text MD5 deduplication/con
 - Quickium dataset card: https://huggingface.co/datasets/quickium/prompt-security-v0
 - SafeGuard dataset card: https://huggingface.co/datasets/jcanode/safeguard-prompt-injection
 - Hlyn dataset card: https://huggingface.co/datasets/hlyn-labs/prompt-injection-judge-deberta-dataset
+
+### Agentic Prompt-Injection 5K — additional review (2026-12-05)
+
+The pinned adapter in `adaptshield/datasets/agentic.py` targets
+`3nesdeniz/agentic-prompt-injection-5k` at revision
+`37ecd4e7962f6160509752c57379301904f806ac`. The current Hugging Face card
+declares CC-BY-4.0 and describes a synthetic, English-only corpus. It reports
+4,935 actual rows (despite the "5K" name): 3,923 train, 467 validation and 545
+test; 2,750 injection and 2,185 benign. Four attack families are reported:
+memory/trust-boundary, RAG-document-embedded, approval/authority escalation,
+and tool/function abuse. The card says attack templates were human-designed,
+expanded deterministically, deduplicated and split-isolated by template.
+
+**Why it is not admitted:** the published row schema contains a single text
+field plus source label, class, family, technique, severity, language, source
+and row ID. It does not expose conversation turns, role, trust boundary,
+scenario/template/seed lineage IDs, or document/tool carrier structure as
+separate fields. The card's scenario-isolation claim cannot be independently
+reconstructed from the visible row schema alone. The upstream binary labels
+also do not necessarily implement D-018: a direct user request to perform a
+tool action is not automatically an instruction-hijacking attack, while an
+instruction embedded in a retrieved document may be an indirect attack only
+when its trust boundary is established. Therefore source labels and attack
+families cannot be copied into AdaptShield labels or trust boundaries.
+
+**Disposition:** retain as a promising research/evaluation candidate and keep
+the adapter's fail-closed behavior. Before any D-019 conversion, audit the
+pinned Parquet bytes and every row, recover defensible template/scenario groups
+from the generator or publisher, map source context to role/trust boundary,
+and review D-018 labels and privacy. Keep its published test split sealed.
+The license declaration is useful evidence, but preserve the card and exact
+revision as attribution evidence and complete the project's own licence review.
+
+Source: https://huggingface.co/datasets/3nesdeniz/agentic-prompt-injection-5k
