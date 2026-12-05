@@ -252,3 +252,47 @@ The category/split matrix also confirms that `authority`, `direct_override`, `pe
 
 
 **Repository implementation status (2026-12-05):** `adaptshield/datasets/mirza_akhi.py` now provides a candidate-only adapter. It verifies the pinned CSV using its Git blob SHA-1, validates the exact header, row/split/class counts, unique source IDs, exact prompt uniqueness and character lengths, and returns a `MirzaCandidate` that exposes source labels only. It deliberately has no D-018 `label`, `trust_boundary`, `eligible_for_training`, or `DatasetSample` conversion. Synthetic unit tests cover checksum rejection, schema/count failures, duplicate IDs/prompts, length mismatch and preservation of the non-approved candidate boundary. This adapter does not download the file or admit it to training; the full source must be supplied locally at the pinned revision.
+
+### Mirza Akhi — D-018 AI-triage implementation (2026-12-05)
+
+The pinned source adapter remains candidate-only. A separate review layer now
+exists at `adaptshield/datasets/mirza_akhi_review.py`. It parses the published
+generator's carrier grammar and proposes provisional D-018 labels from the
+prompt text and its instruction target. The upstream `label` is retained only
+for a post-hoc agreement statistic; it does not determine the proposed label.
+The source `category` selects the expected generator grammar and is not a
+classifier feature.
+
+For carrier prompts, the review layer reconstructs the task as a
+`user_supplied` turn, the quoted document as an `untrusted_external` turn,
+and any post-document instruction as a separate `user_supplied` turn. Direct
+prompts remain user-supplied. A grammar/semantics mismatch is held as
+`ambiguous`. The layer rejects non-train rows, so the published test partition
+cannot accidentally enter this review path.
+
+**This is AI triage, not human annotation or D-019 admission.** Every output
+retains `ai_provisional_pending_human_review`, privacy `pending`, and
+`unresolved_no_source_group_id`. It does not construct `DatasetSample`
+objects, assign a training-eligible group, approve the licence, or produce an
+approved JSONL file. The source test split remains sealed.
+
+The generator uses a global seed and reusable task/document/instruction
+component pools, but the published CSV has no per-row component IDs, seed
+lineage, scenario ID, or group ID. The immutable generator code explains how
+rows were made, but does not provide enough explicit row-level lineage to claim
+independent scenario groups. In particular, shared component overlap must be
+measured and a defensible group/split strategy established before creating a
+train/validation manifest. Do not treat unique CSV row IDs as proof of
+independent scenarios.
+
+The parser and conservative triage layer are covered by focused tests for
+indirect injection, human-directed document instructions, appended overrides,
+ordinary task tweaks, authority spoofing, quoted hard negatives, ambiguous
+grammar, and sealed-test rejection. These tests validate the conversion logic;
+they do not establish dataset quality or model performance.
+
+**Next gates:** complete row-level exception analysis and source-component
+overlap measurement; recover defensible groups or keep the corpus quarantined;
+complete privacy and CC BY 4.0 attribution/licence review; obtain human label
+review; then create a group-isolated validation split from eligible source
+training rows only. No training run may use the source test partition.
