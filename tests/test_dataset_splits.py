@@ -111,14 +111,14 @@ def test_duplicate_sample_ids_are_rejected() -> None:
 def test_missing_group_assignment_is_rejected() -> None:
     samples = [_sample("seed-001", "seed-001"), _sample("seed-002", "seed-002")]
 
-    with pytest.raises(ValueError, match="missing group assignments"):
+    with pytest.raises(ValueError, match="missing split-group assignments"):
         validate_dataset_split(samples, _manifest({"seed-001": "train"}))
 
 
 def test_unknown_group_assignment_is_rejected() -> None:
     samples = [_sample("seed-001", "seed-001")]
 
-    with pytest.raises(ValueError, match="unknown groups"):
+    with pytest.raises(ValueError, match="unknown split groups"):
         validate_dataset_split(samples, _manifest({"seed-001": "train", "ghost": "validation"}))
 
 
@@ -144,7 +144,7 @@ def test_parent_must_share_the_same_seed_group() -> None:
     other_root = _sample("seed-002", "seed-002")
     variant = _sample("seed-001-mut-01", "seed-001", parent_sample_id="seed-002", mutation=True)
 
-    with pytest.raises(ValueError, match="different group"):
+    with pytest.raises(ValueError, match="different lineage group"):
         validate_dataset_split(
             [root, other_root, variant],
             _manifest({"seed-001": "train", "seed-002": "train"}),
