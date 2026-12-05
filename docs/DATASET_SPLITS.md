@@ -34,7 +34,7 @@ Supported split names:
 
 1. an empty dataset;
 2. duplicate sample IDs;
-3. missing group assignments or manifest groups not present in the dataset;
+3. missing split-group assignments or manifest groups not present in the dataset;
 4. missing seed roots;
 5. missing parent references;
 6. parent samples from another group or seed lineage;
