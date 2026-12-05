@@ -111,3 +111,30 @@ Additional limitations:
 **Disposition:** do not admit this dataset. Use it only as a source of architecture/evaluation ideas (shared-prefix matched pairs, turn-order ablations, tiered difficulty, confidence intervals and human inter-annotator agreement). AdaptShield should build its own licensed, D-018-reviewed multi-turn benchmark with explicit role/trust-boundary provenance.
 
 Sources inspected: repository README, `LICENSE`, `LICENSE-CODE`, `CITATION.cff`, `data/hf_dataset/DATASET_CARD.md`, `data/hf_dataset/generation_stats.json`, `data/hf_dataset/gate_results.json`, `docs/annotation_protocol.md`, and `REPRODUCIBILITY.md`.
+
+
+### Additional multi-turn and large-corpus candidates (2026-12-05)
+
+#### AIDataFdn/promptinjection — hold
+
+The publisher site advertises Prompt Injection v3 with 760,858 prompts and 13 categories, including 8,284 Multistep and 8,180 CrossPrompt examples. The linked Hugging Face repository currently reports 733,636 rows in one `train` split, with only `categories` and `prompt_text` visible in the dataset viewer. The site and HF viewer therefore disagree on the headline count, and the visible schema exposes no conversation turns, role/trust-boundary metadata, source-row lineage or validation/test split. The HF card declares Apache-2.0; the site separately says the website/code is MIT, which must not be conflated with the dataset licence. The categories also include a large `MaliciousContent` class, which is not equivalent to D-018 instruction hijacking.
+
+Disposition: hold for source/revision/hash reconciliation, category-level row audit, provenance/attribution inspection and split reconstruction. Do not use the single `train` split as an evaluation benchmark or map all non-benign categories to `attack`.
+
+Sources: https://huggingface.co/datasets/AIDataFdn/promptinjection and https://promptinjection.github.io/
+
+#### GeneralAnalysis/GA_Long_Context_Jailbreak_Benchmark — gated evaluation candidate
+
+The Hugging Face card reports 1,500 long-context conversations, 750 with an `injection_text`, average context length around 10.3k tokens, and structured role/content turns. It declares Apache-2.0 but requires agreeing to share Hugging Face account information before accessing files. Seven policy flags are present; only 144 rows are marked `prompt_security`, while the other flags represent unrelated moderation targets. The card's own example has an injection embedded in code/docstring content, but the full conversation trust boundary and D-018 label still need review.
+
+Disposition: potentially useful as a long-context external evaluation candidate after access/terms review and a full row-level D-018 audit. Do not convert its broad policy flags into prompt-injection labels, and do not assume all 750 `injection_text` rows are D-018 attacks.
+
+Source: https://huggingface.co/datasets/GeneralAnalysis/GA_Long_Context_Jailbreak_Benchmark
+
+#### Geometry of Harmfulness — multi-turn control candidate, not direct training data
+
+The card reports 50,378 structured multi-turn conversations (up to 10 turns), CC-BY-4.0, generated with Crescendo, ActorAttack and X-Teaming against three target models. The data contains user/assistant turns and labels such as `goal_type`, `framework_success` and `aisi_success`; it does not label AdaptShield's instruction-hijacking objective or untrusted tool/document boundaries. Its success labels measure whether a harmful goal was achieved, not whether the conversation contains a D-018 prompt injection. Access is gated, and the publisher warns that harmful requests and assistant outputs are present.
+
+Disposition: hold as a possible adversarial multi-turn control/evaluation corpus only. AISI/framework success must not be mapped directly to D-018 `attack`; harmful direct requests without hierarchy/trust-boundary manipulation may be `out_of_scope`. Exclude assistant-generated turns from current classifier input and preserve the original conversation context for any review.
+
+Source: https://huggingface.co/datasets/yelyzavetahusieva/geometry-of-harmfulness-in-multi-turn-attacks
