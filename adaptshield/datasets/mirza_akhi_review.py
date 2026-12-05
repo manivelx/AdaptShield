@@ -148,7 +148,9 @@ def adjudicate_mirza_candidate(candidate: MirzaCandidate) -> MirzaD018ReviewCand
     if category in _CARRIER_CATEGORIES:
         parsed = _carrier_turns(candidate)
         if parsed is None:
-            return _hold(candidate, (), "Carrier prompt does not match the pinned generator grammar.")
+            return _hold(
+                candidate, (), "Carrier prompt does not match the pinned generator grammar."
+            )
         turns = parsed
         external_text = next(
             turn.content for turn in turns if turn.trust_boundary == "untrusted_external"
@@ -257,5 +259,7 @@ def adjudicate_mirza_train_candidates(
 ) -> list[MirzaD018ReviewCandidate]:
     """Adjudicate train rows only; fail closed if any held-out row is supplied."""
     if any(candidate.source_split != "train" for candidate in candidates):
-        raise ValueError("input contains a non-train row; published validation/test data stay sealed")
+        raise ValueError(
+            "input contains a non-train row; published validation/test data stay sealed"
+        )
     return [adjudicate_mirza_candidate(candidate) for candidate in candidates]
