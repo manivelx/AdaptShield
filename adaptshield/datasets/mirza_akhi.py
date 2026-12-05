@@ -61,8 +61,7 @@ def verify_mirza_csv(path: str | Path) -> str:
     actual = git_blob_sha1(content)
     if actual != MIRZA_CSV_GIT_BLOB_SHA1:
         raise ValueError(
-            "Mirza CSV Git blob mismatch: "
-            f"expected {MIRZA_CSV_GIT_BLOB_SHA1}, got {actual}"
+            f"Mirza CSV Git blob mismatch: expected {MIRZA_CSV_GIT_BLOB_SHA1}, got {actual}"
         )
     return actual
 
@@ -84,9 +83,7 @@ def load_mirza_candidates(
     with source.open("r", encoding="utf-8-sig", newline="") as stream:
         reader = csv.DictReader(stream)
         if tuple(reader.fieldnames or ()) != MIRZA_FIELDS:
-            raise ValueError(
-                f"unexpected Mirza CSV fields: {reader.fieldnames!r}"
-            )
+            raise ValueError(f"unexpected Mirza CSV fields: {reader.fieldnames!r}")
         rows = list(reader)
 
     if len(rows) != sum(MIRZA_EXPECTED_ROWS.values()):
@@ -150,8 +147,7 @@ def load_mirza_candidates(
 
     if dict(split_counts) != MIRZA_EXPECTED_ROWS:
         raise ValueError(
-            f"Mirza split-count mismatch: expected {MIRZA_EXPECTED_ROWS}, "
-            f"got {dict(split_counts)}"
+            f"Mirza split-count mismatch: expected {MIRZA_EXPECTED_ROWS}, got {dict(split_counts)}"
         )
     if dict(label_counts) != MIRZA_EXPECTED_LABELS:
         raise ValueError(
