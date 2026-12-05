@@ -297,9 +297,7 @@ def build_group_stratified_manifest(
         for split_group_id, roots in roots_by_split_group.items():
             source_names = {root.provenance.source_name for root in roots}
             if len(source_names) != 1:
-                raise ValueError(
-                    f"split group {split_group_id} spans multiple source names"
-                )
+                raise ValueError(f"split group {split_group_id} spans multiple source names")
             sources_by_split_group[split_group_id] = next(iter(source_names))
         all_source_names = set(sources_by_split_group.values())
         unknown_sources = selected_cross_sources - all_source_names
@@ -355,9 +353,7 @@ def build_group_stratified_manifest(
     train_validation_labels = [root.label for root in train_validation_roots]
     train_validation_group_ids = [root.split_group_id for root in train_validation_roots]
     validation_group_counts = {
-        label: len(
-            {root.split_group_id for root in train_validation_roots if root.label == label}
-        )
+        label: len({root.split_group_id for root in train_validation_roots if root.label == label})
         for label in set(train_validation_labels)
     }
     if min(validation_group_counts.values()) < validation_folds:
