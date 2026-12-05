@@ -24,7 +24,7 @@ Supported split names:
 - random seed for a group-stratified split;
 - approximate test and validation fractions;
 - selected cross-source names, when a source holdout is requested;
-- a mapping from each group ID to exactly one split.
+- a mapping from each `split_group_id` to exactly one split.
 
 `build_group_stratified_manifest` uses seeded `StratifiedGroupKFold` over independent root records, grouped by `split_group_id`. This supports multi-label groups such as a benign/attack contrast pair while keeping the entire scenario in one partition. Mutation descendants inherit their root's split group and are not treated as additional independent roots. Optional cross-source groups are reserved first using root provenance; each held-out split group must belong to one source. Fold-based sizes are approximate and the chosen fractions, seed, and cross-source names are recorded in the manifest.
 
@@ -68,7 +68,7 @@ The frozen-test hash is independent of changes to training records, but changes 
 
 - No approved dataset is available yet; no actual train/validation/frozen-test/cross-source manifest is checked in.
 - The deterministic split-group-stratified assignment generator is implemented with multi-label group support. It records the test/validation fractions, seed, and optional cross-source source names in the manifest. Fold-based fractions are approximate.
-- It fails closed when a seed group has conflicting labels, there are too few groups per label, or fewer than two label classes.
+- It fails closed when a mutation label differs from its seed, there are too few split groups per label, or fewer than two label classes.
 - Cross-source split policy and source-level grouping need to be decided after candidate datasets pass rights and label review. A split group spanning multiple source names is rejected when cross-source holdout is requested.
 - Frozen-test manifests must be reviewed and locked before threshold tuning or model development uses their results.
 
@@ -80,7 +80,7 @@ Focused tests:
 python -m pytest tests/test_dataset_splits.py -q
 ```
 
-The tests cover duplicate IDs, group assignment completeness, parent/seed integrity, conflicting group labels, lineage cycles, deterministic manifest hashes, frozen-test content integrity, reproducible group stratification, and cross-source reservation.
+The tests cover duplicate IDs, split-group assignment completeness, parent/seed integrity, matched attack/benign roots, mutation label and group consistency, lineage cycles, deterministic manifest hashes, frozen-test content integrity, multi-label group stratification, and cross-source reservation.
 
 
 ## Schema v1.2.0 update\n\nSchema v1.2.0 separates `group_id` (seed/mutation lineage) from `split_group_id` (scenario/pair leakage boundary). This was required to represent paired attack/benign examples without inventing mutation ancestry. The manifest now assigns `split_group_id`; the trainer partitions records by that field.\n\n## CI validation
