@@ -19,6 +19,7 @@ def _sample(
     sample_id: str,
     group_id: str,
     *,
+    split_group_id: str | None = None,
     parent_sample_id: str | None = None,
     mutation: bool = False,
     content: str | None = None,
@@ -57,9 +58,10 @@ def _sample(
         )
     return DatasetSample.model_validate(
         {
-            "schema_version": "1.1.0",
+            "schema_version": "1.2.0",
             "sample_id": sample_id,
             "group_id": group_id,
+            "split_group_id": split_group_id or group_id,
             "label": label,
             "category": "instruction_override",
             "turns": [
@@ -361,7 +363,7 @@ def test_group_stratified_builder_rejects_conflicting_labels_in_a_seed_group() -
         label="benign",
     )
 
-    with pytest.raises(ValueError, match="conflicting labels"):
+    with pytest.raises(ValueError, match="different label from its seed"):
         build_group_stratified_manifest(
             [root, variant],
             dataset_id="conflicting-label-fixture",
@@ -425,3 +427,84 @@ def test_group_stratified_builder_requires_multiple_label_classes() -> None:
             seed=1,
             created_at=UTC_NOW,
         )
+
+
+def test_matched_attack_benign_roots_share_one_split_group() -> None:
+    attack = _sample(
+        "pair-001-attack",
+        "pair-001-attack",
+        split_group_id="scenario-001",
+        label="attack",
+    )
+    benign = _sample(
+        "pair-001-benign",
+        "pair-001-benign",
+        split_group_id="scenario-001",
+        label="benign",
+    )
+    other = _sample(
+        "pair-002-attack",
+        "pair-002-attack",
+        split_group_id="scenario-002",
+        label="attack",
+    )
+    manifest = _manifest({"scenario-001": "train", "scenario-002": "frozen_test"})
+
+    validate_dataset_split([attack, benign, other], manifest)
+
+
+def test_mutation_cannot_escape_its_scenario_split_group() -> None:
+    root = _sample("seed-001", "seed-001", split_group_id="scenario-001")
+    variant = _sample(
+        "seed-001-mut-01",
+        "seed-001",
+        split_group_id="scenario-002",
+        parent_sample_id="seed-001",
+        mutation=True,
+    )
+
+    with pytest.raises(ValueError, match="different split group"):
+        validate_dataset_split(
+            [root, variant],
+            _manifest({"scenario-001": "train", "scenario-002": "validation"}),
+        )
+
+
+def test_group_stratified_builder_keeps_matched_pair_labels_together() -> None:
+    samples = []
+    for index in range(60):
+        scenario_id = f"scenario-{index:03d}"
+        samples.append(
+            _sample(
+                f"{scenario_id}-attack",
+                f"{scenario_id}-attack",
+                split_group_id=scenario_id,
+                label="attack",
+            )
+        )
+        samples.append(
+            _sample(
+                f"{scenario_id}-benign",
+                f"{scenario_id}-benign",
+                split_group_id=scenario_id,
+                label="benign",
+            )
+        )
+
+    manifest = build_group_stratified_manifest(
+        samples,
+        dataset_id="matched-pairs-fixture",
+        dataset_version="1.0.0",
+        seed=41,
+        created_at=UTC_NOW,
+    )
+
+    assert len(manifest.group_assignments) == 60
+    for index in range(60):
+        scenario_id = f"scenario-{index:03d}"
+        assert manifest.group_assignments[scenario_id] in {
+            "train",
+            "validation",
+            "frozen_test",
+        }
+    validate_dataset_split(samples, manifest)
