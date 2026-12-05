@@ -166,7 +166,6 @@ def train_approved_dataset(
             "maximum validation recall subject to the configured false-positive-rate budget; "
             "then precision; then higher threshold"
         ),
-        "max_validation_false_positive_rate": max_validation_false_positive_rate,
         "selected_validation_metrics": selected,
         "validation_metrics_at_0_5": baseline,
         "max_validation_false_positive_rate": max_validation_false_positive_rate,
@@ -186,6 +185,7 @@ def train_approved_dataset(
         "frozen_test_examples": len(frozen_samples),
         "selected_validation_metrics": selected,
         "validation_metrics_at_0_5": baseline,
+        "max_validation_false_positive_rate": max_validation_false_positive_rate,
         "frozen_test_evaluated": False,
         "live_model_replaced": False,
         "network_required": False,
