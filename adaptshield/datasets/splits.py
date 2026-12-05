@@ -128,9 +128,7 @@ def validate_dataset_split(
         for split_group_id, roots in roots_by_split_group.items():
             source_names = {root.provenance.source_name for root in roots}
             if len(source_names) != 1:
-                raise ValueError(
-                    f"split group {split_group_id} spans multiple source names"
-                )
+                raise ValueError(f"split group {split_group_id} spans multiple source names")
             sources_by_group[split_group_id] = next(iter(source_names))
         selected_sources = set(manifest.cross_source_names)
         known_sources = set(sources_by_group.values())
@@ -314,11 +312,7 @@ def build_group_stratified_manifest(
             assignments[split_group_id] = "cross_source"
 
     remaining_roots = sorted(
-        (
-            root
-            for root in roots_by_id.values()
-            if root.split_group_id not in assignments
-        ),
+        (root for root in roots_by_id.values() if root.split_group_id not in assignments),
         key=lambda root: (root.split_group_id, root.sample_id),
     )
     if not remaining_roots:
@@ -327,13 +321,7 @@ def build_group_stratified_manifest(
     remaining_labels = [root.label for root in remaining_roots]
     remaining_group_ids = [root.split_group_id for root in remaining_roots]
     group_counts_by_label = {
-        label: len(
-            {
-                root.split_group_id
-                for root in remaining_roots
-                if root.label == label
-            }
-        )
+        label: len({root.split_group_id for root in remaining_roots if root.label == label})
         for label in set(remaining_labels)
     }
     if len(group_counts_by_label) < 2:
@@ -359,12 +347,8 @@ def build_group_stratified_manifest(
             groups=remaining_group_ids,
         )
     )
-    frozen_test_groups = {
-        remaining_group_ids[index] for index in frozen_test_indices
-    }
-    train_validation_groups = {
-        remaining_group_ids[index] for index in train_validation_indices
-    }
+    frozen_test_groups = {remaining_group_ids[index] for index in frozen_test_indices}
+    train_validation_groups = {remaining_group_ids[index] for index in train_validation_indices}
     train_validation_roots = [
         root for root in remaining_roots if root.split_group_id in train_validation_groups
     ]
@@ -372,11 +356,7 @@ def build_group_stratified_manifest(
     train_validation_group_ids = [root.split_group_id for root in train_validation_roots]
     validation_group_counts = {
         label: len(
-            {
-                root.split_group_id
-                for root in train_validation_roots
-                if root.label == label
-            }
+            {root.split_group_id for root in train_validation_roots if root.label == label}
         )
         for label in set(train_validation_labels)
     }
@@ -397,12 +377,8 @@ def build_group_stratified_manifest(
             groups=train_validation_group_ids,
         )
     )
-    train_groups = {
-        train_validation_group_ids[index] for index in train_indices
-    }
-    validation_groups = {
-        train_validation_group_ids[index] for index in validation_indices
-    }
+    train_groups = {train_validation_group_ids[index] for index in train_indices}
+    validation_groups = {train_validation_group_ids[index] for index in validation_indices}
 
     assignments.update({group_id: "train" for group_id in train_groups})
     assignments.update({group_id: "validation" for group_id in validation_groups})
