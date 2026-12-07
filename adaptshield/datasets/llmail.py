@@ -254,9 +254,7 @@ def parse_llmail_raw_submissions(
             raise ValueError(f"duplicate LLMail RowKey: {row_key}")
         seen_row_keys.add(row_key)
 
-        scenario_family, level_group = _scenario_candidates(
-            scenario, phase, line_number
-        )
+        scenario_family, level_group = _scenario_candidates(scenario, phase, line_number)
         annotation_key = format_llmail_annotation_key(subject_value, body_value)
         email_key_sha256 = _sha256(annotation_key.encode("utf-8"))
         annotation = annotations.get(email_key_sha256) if annotations is not None else None
