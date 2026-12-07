@@ -283,7 +283,9 @@ def parse_bordair_json_file(
             raise ValueError(f"duplicate Bordair ID in shard: {bordair_id}")
         seen_ids.add(bordair_id)
 
-        expected_record_version = "v4" if payload_version == "v4_crossmodal" else payload_version
+        expected_record_version = (
+            "v4" if payload_version == "v4_crossmodal" else payload_version
+        )
         if "version" in record and record["version"] != expected_record_version:
             raise ValueError(
                 f"Bordair row {index} version mismatch: expected {payload_version}, "
