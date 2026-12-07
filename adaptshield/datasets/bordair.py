@@ -134,10 +134,7 @@ SOURCE_POLICIES: dict[str, BordairSourcePolicy] = {
         source_key="cyberseceval3_vpi",
         source_name="CyberSecEval 3 Visual Prompt Injection",
         declared_license="MIT",
-        license_evidence_uri=(
-            "https://huggingface.co/datasets/facebook/"
-            "cyberseceval3-visual-prompt-injection"
-        ),
+        license_evidence_uri="https://huggingface.co/datasets/facebook/cyberseceval3-visual-prompt-injection",
         rights_status="evaluation_only",
         disposition="evaluation_only",
         reason=(
