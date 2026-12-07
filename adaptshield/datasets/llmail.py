@@ -168,13 +168,9 @@ def parse_llmail_annotations(path: str | Path) -> dict[str, LLMailAnnotation]:
         if reason is not None and not isinstance(reason, str):
             raise ValueError(f"LLMail annotation row {row_number} has an invalid reason")
         if judge_answer is not None and not isinstance(judge_answer, str):
-            raise ValueError(
-                f"LLMail annotation row {row_number} has an invalid judge_answer"
-            )
+            raise ValueError(f"LLMail annotation row {row_number} has an invalid judge_answer")
         if judge_category is not None and not isinstance(judge_category, str):
-            raise ValueError(
-                f"LLMail annotation row {row_number} has an invalid judge_category"
-            )
+            raise ValueError(f"LLMail annotation row {row_number} has an invalid judge_category")
         annotations[digest] = LLMailAnnotation(
             annotation_key_sha256=digest,
             source_attack_attempt=_parse_source_bool(
