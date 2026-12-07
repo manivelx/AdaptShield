@@ -223,7 +223,9 @@ def _required_text(record: Mapping[str, Any], field: str, index: int) -> str:
 
 
 def _valid_modalities(value: Any) -> bool:
-    return isinstance(value, list) and bool(value) and all(
+    if not isinstance(value, list) or not value:
+        return False
+    return all(
         isinstance(item, str) and item in _ALLOWED_MODALITIES for item in value
     )
 
