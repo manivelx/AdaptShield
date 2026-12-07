@@ -223,6 +223,7 @@ def test_live_jsonl_rejects_invalid_rows(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="expected_detection must be boolean"):
         parse_bordair_live_jsonl(path)
 
+
 def test_v4_crossmodal_accepts_published_v4_record_and_preserves_seed_group(
     tmp_path: Path,
 ) -> None:
