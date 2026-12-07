@@ -147,8 +147,6 @@ SOURCE_POLICIES: dict[str, BordairSourcePolicy] = {
         source_key="llmail_inject",
         source_name="LLMail-Inject Challenge",
         declared_license="MIT",
-        license_evidence_uri=(
-            "https://huggingface.co/datasets/microsoft/llmail-inject-challenge"
         license_evidence_uri="https://huggingface.co/datasets/microsoft/llmail-inject-challenge",
         rights_status="pending",
         disposition="candidate_hold",
