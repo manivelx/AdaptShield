@@ -549,3 +549,25 @@ design make it promising. Next work is a version-specific parser, seed/group
 lineage reconstruction, source-level licence audit, text-only filtering,
 D-018 review of flagged families, and a source-isolated validation split.
 No rows are currently eligible for AdaptShield training.
+
+### Bordair refresh — 2026-12-07
+
+The earlier 2026-12-05 Bordair summary is superseded by
+[the dedicated 2026-12-07 audit](BORDAIR_DATASET_AUDIT_2026-12-07.md).
+The current Hugging Face snapshot is pinned at
+`398e3f875ffd32ec2e6817a95feebfcbae41643a`. The card now includes a live
+red-team JSONL layer, but the README, external-source summary, benign directory
+tree, and raw live file disagree on record counts. The raw live file also lacks
+session IDs and turn order and contains ordinary conversational turns labelled
+`expected_detection: true`; it is not safe to use as a single-turn labelled
+training set.
+
+A version-aware read-only parser and explicit per-source licence policy now
+exist in `adaptshield/datasets/bordair.py`. It supports v1/v2/v3/v4/v4
+cross-modal/v5/v5 external JSON payload schemas and the live JSONL format.
+All records remain source-only candidates with training eligibility false.
+The parser does not map upstream labels, guess trust boundaries, or produce
+D-019 records. T2VSafetyBench is excluded (no licence declaration and mostly
+video content-safety prompts); CyberSecEval 3 remains evaluation-only;
+Jailbreak-AudioBench is held pending upstream prompt rights and D-018 fit;
+OverThink and LLMail remain candidate holds pending D-018/group/privacy review.
