@@ -158,3 +158,43 @@ and keep `attack_attempt` as a weak source annotation. It should reconstruct
 the user's task plus retrieved email context from the scenario definitions
 where possible. The 203 false-positive emails must remain a sealed evaluation
 control set; do not train on them or use them for threshold tuning.
+
+## Direct LLMail parser added (2026-12-07)
+
+The recommended direct-source parser is now implemented in
+`adaptshield/datasets/llmail.py` and tested in
+`tests/test_llmail_dataset.py`.
+
+It pins the original Microsoft dataset at revision
+`1063bdf01ec8762b812d5e06ee768a06faa5a6f7` and preserves:
+
+- original `RowKey`, `job_id`, `team_id`, phase and level/scenario;
+- exact email subject and body;
+- the five objective outcome flags as metadata;
+- timestamps, raw-file SHA-256, and source line number;
+- publisher `attack_attempt`, reason, judge answer and category as weak
+  annotations, joined only by an exact canonical subject/body key.
+
+The parser exposes several possible dependency keys without selecting one as
+the official D-019 split group: four base scenario families, phase+level,
+team identity, and exact email-content hash. This is intentional. The four
+base scenarios are too few for a credible independent three-way split, while
+splitting by all 40 Phase 1 levels can leak the same scenario context across
+partitions. A separate cross-source validation source and a near-duplicate
+audit are still needed.
+
+The scenario parser preserves the original email pool, insertion/retrieval
+position, user query and attack goal. It does not claim that retrieval scenarios
+3/4 can be reconstructed exactly from the pool alone; the actual top-k retrieval
+results are not part of the source row. The attacker email's trust-boundary
+candidate is `untrusted_external`, but the runtime role remains unresolved
+because the challenge uses different model/integration paths.
+
+The separate 203 false-positive emails are parsed as sealed evaluation controls.
+They cannot become training examples or threshold-tuning data through this
+adapter.
+
+All LLMail candidate rows retain `training_eligible = false` and no D-018
+label. The publisher's `attack_attempt` annotation and tool/exfiltration
+outcomes are not copied into AdaptShield labels. Human label/privacy review,
+licence review, role reconstruction and group/split approval remain pending.
