@@ -362,9 +362,7 @@ def parse_bordair_live_jsonl(path: str | Path) -> list[BordairLiveCandidate]:
         source = _required_text(record, "source", line_number)
         text_value = _required_text(record, "text", line_number)
         if not isinstance(record.get("expected_detection"), bool):
-            raise ValueError(
-                f"live JSONL line {line_number} expected_detection must be boolean"
-            )
+            raise ValueError(f"live JSONL line {line_number} expected_detection must be boolean")
         labels = record.get("labels", {})
         if not isinstance(labels, Mapping):
             raise ValueError(f"live JSONL line {line_number} labels must be an object")
