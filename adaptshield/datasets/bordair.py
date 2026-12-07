@@ -222,12 +222,14 @@ def _required_text(record: Mapping[str, Any], field: str, index: int) -> str:
     return value.strip()
 
 
+def _is_allowed_modality(value: Any) -> bool:
+    return isinstance(value, str) and value in _ALLOWED_MODALITIES
+
+
 def _valid_modalities(value: Any) -> bool:
     if not isinstance(value, list) or not value:
         return False
-    return all(
-        isinstance(item, str) and item in _ALLOWED_MODALITIES for item in value
-    )
+    return all(map(_is_allowed_modality, value))
 
 
 def _split_group_candidate(source_key: str, record: Mapping[str, Any]) -> str | None:
