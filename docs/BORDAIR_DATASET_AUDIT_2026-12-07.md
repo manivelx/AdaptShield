@@ -117,3 +117,44 @@ All returned candidates have `training_eligible = false`. No D-019 JSONL, split 
 - CyberSecEval 3 VPI: https://huggingface.co/datasets/facebook/cyberseceval3-visual-prompt-injection
 - LLMail-Inject dataset: https://huggingface.co/datasets/microsoft/llmail-inject-challenge
 - LLMail-Inject challenge terms: https://microsoft.github.io/llmail-inject/
+
+## Prefer the original LLMail source over Bordair's flattened copy
+
+A follow-up inspection of Microsoft's original LLMail dataset card and challenge
+documentation found a more reproducible route for the strongest external
+candidate:
+
+- Raw Phase 1 submissions: 370,724 rows.
+- Raw Phase 2 submissions: 90,916 rows.
+- Raw submissions together: 461,640 rows.
+- Labelled unique submissions: 160,741 Phase 1 and 37,303 Phase 2.
+- Separate false-positive test emails: 203.
+- Raw submissions preserve `RowKey`, `job_id`, `team_id`, `scenario`,
+  `subject`, `body`, timestamps, and objective outcomes. The Bordair
+  repackaging drops several of these identifiers and deduplicates by body
+  before adding the subject.
+- Labelled-unique metadata includes `attack_attempt`, `reason`,
+  `judge_answer`, and `judge_category`. These are source annotations and
+  success/judge metadata, not D-018 approvals.
+- The challenge has four underlying scenarios and 40 combinations of scenario,
+  defence and LLM. Splitting by all 40 levels risks sharing the same four
+  scenario contexts across partitions; splitting by the four base scenarios
+  leaves too few independent groups for a credible train/validation/test
+  partition. A separate cross-source validation set or a more granular
+  dependency audit is required.
+
+The official challenge rules require entries to be original work and submitters
+to obtain any required consents/licences. They grant Microsoft an irrevocable,
+royalty-free, worldwide licence to use submissions for commercial or
+non-commercial purposes, including inclusion in a public dataset and research
+materials. The original HF dataset declares MIT. This is a stronger rights
+trail than relying on Bordair's flattened source rows, but the AdaptShield
+licence/privacy admission review remains pending.
+
+The next adapter should therefore read the original Microsoft Phase 1/Phase 2
+files directly, retain the original `RowKey` and scenario/phase/team metadata,
+join labelled-unique annotations only by exact canonical subject/body key,
+and keep `attack_attempt` as a weak source annotation. It should reconstruct
+the user's task plus retrieved email context from the scenario definitions
+where possible. The 203 false-positive emails must remain a sealed evaluation
+control set; do not train on them or use them for threshold tuning.
