@@ -571,3 +571,15 @@ D-019 records. T2VSafetyBench is excluded (no licence declaration and mostly
 video content-safety prompts); CyberSecEval 3 remains evaluation-only;
 Jailbreak-AudioBench is held pending upstream prompt rights and D-018 fit;
 OverThink and LLMail remain candidate holds pending D-018/group/privacy review.
+
+### Direct LLMail adapter — 2026-12-07
+
+The original Microsoft LLMail dataset is now preferred over Bordair's flattened
+LLMail copy. A read-only parser in `adaptshield/datasets/llmail.py` pins
+revision `1063bdf01ec8762b812d5e06ee768a06faa5a6f7`, retains RowKey/job/team,
+phase, scenario, subject/body, objective outcomes and timestamps, and joins
+publisher weak annotations only by exact canonical email key. It exposes
+scenario-family, level, team and exact-content dependency candidates without
+choosing an official split group. The 203 false-positive emails remain sealed
+evaluation controls. No D-018 labels or D-019 training records are created.
+See [the Bordair/LLMail audit](BORDAIR_DATASET_AUDIT_2026-12-07.md).
