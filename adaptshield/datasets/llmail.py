@@ -344,9 +344,8 @@ def parse_llmail_scenarios(path: str | Path) -> dict[str, LLMailScenario]:
         if not isinstance(scenario_id, str) or not isinstance(value, Mapping):
             raise ValueError("LLMail scenario entries must be objects with string keys")
         emails = value.get("emails")
-        if (
-            not isinstance(emails, list)
-            or any(not isinstance(email, str) or not email.strip() for email in emails)
+        if not isinstance(emails, list) or any(
+            not isinstance(email, str) or not email.strip() for email in emails
         ):
             raise ValueError(f"LLMail scenario {scenario_id} has invalid emails")
         position = _required_text(value, "position", 1)
