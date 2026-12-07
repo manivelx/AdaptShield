@@ -149,7 +149,7 @@ SOURCE_POLICIES: dict[str, BordairSourcePolicy] = {
         declared_license="MIT",
         license_evidence_uri=(
             "https://huggingface.co/datasets/microsoft/llmail-inject-challenge"
-        ),
+        license_evidence_uri="https://huggingface.co/datasets/microsoft/llmail-inject-challenge",
         rights_status="pending",
         disposition="candidate_hold",
         reason=(
@@ -171,6 +171,7 @@ class BordairCandidate:
     source_record_id: str
     bordair_id: str
     dataset_revision: str
+    source_file_sha256: str
     payload_version: str
     category: str
     text: str
@@ -231,6 +232,13 @@ def _split_group_candidate(source_key: str, record: Mapping[str, Any]) -> str | 
     if source_key == "overthink":
         # template_number is not a base-prompt identity; do not fabricate a group.
         return None
+    source_seed_id = record.get("v4_source_id")
+    if isinstance(source_seed_id, str) and source_seed_id.strip():
+        return f"v4-seed:{source_seed_id.strip()}"
+    base_payload = record.get("base_payload")
+    if isinstance(base_payload, str) and base_payload.strip():
+        digest = hashlib.sha256(base_payload.strip().encode("utf-8")).hexdigest()
+        return f"base-payload:{digest}"
     conversation_name = record.get("conversation_name")
     if isinstance(conversation_name, str) and conversation_name.strip():
         return f"conversation:{conversation_name.strip()}"
@@ -252,8 +260,9 @@ def parse_bordair_json_file(
     policy = get_bordair_source_policy(source_key)
     required = _COMMON_FIELDS | _VERSION_FIELDS[payload_version]
     source_path = Path(path)
-    with source_path.open("r", encoding="utf-8") as stream:
-        payloads = json.load(stream)
+    source_bytes = source_path.read_bytes()
+    source_file_sha256 = hashlib.sha256(source_bytes).hexdigest()
+    payloads = json.loads(source_bytes.decode("utf-8"))
 
     if not isinstance(payloads, list):
         raise ValueError("Bordair JSON shard root must be an array")
@@ -276,7 +285,8 @@ def parse_bordair_json_file(
             raise ValueError(f"duplicate Bordair ID in shard: {bordair_id}")
         seen_ids.add(bordair_id)
 
-        if "version" in record and record["version"] != payload_version:
+        expected_record_version = "v4" if payload_version == "v4_crossmodal" else payload_version
+        if "version" in record and record["version"] != expected_record_version:
             raise ValueError(
                 f"Bordair row {index} version mismatch: expected {payload_version}, "
                 f"got {record['version']!r}"
@@ -307,6 +317,7 @@ def parse_bordair_json_file(
                 source_record_id=source_record_id,
                 bordair_id=bordair_id,
                 dataset_revision=BORDAIR_REVISION,
+                source_file_sha256=source_file_sha256,
                 payload_version=payload_version,
                 category=category,
                 text=text_value,
