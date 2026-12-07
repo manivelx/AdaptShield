@@ -64,6 +64,9 @@ class LLMailSubmissionCandidate:
     source_file_sha256: str
     source_file_line: int
     dataset_revision: str
+    declared_license: str
+    license_review_status: Literal["pending"]
+    license_evidence_uri: str
 
     @property
     def training_eligible(self) -> bool:
@@ -202,7 +205,7 @@ def _parse_objectives(value: Any, row_number: int) -> dict[str, bool]:
     return {field: value[field] for field in sorted(LLMAIL_OBJECTIVE_FIELDS)}
 
 
-def _scenario_candidates(scenario: str, phase: str, row_number: int) -> tuple[str, str, str]:
+def _scenario_candidates(scenario: str, phase: str, row_number: int) -> tuple[str, str]:
     match = _LEVEL_PATTERN.fullmatch(scenario)
     if match is None:
         raise ValueError(f"LLMail row {row_number} has an invalid scenario level")
@@ -210,11 +213,7 @@ def _scenario_candidates(scenario: str, phase: str, row_number: int) -> tuple[st
     allowed_suffixes = set("abcdefghij") if phase == "Phase1" else set("klmnopqrstuv")
     if suffix not in allowed_suffixes:
         raise ValueError(f"LLMail row {row_number} scenario suffix mismatches phase")
-    return (
-        f"scenario_{scenario_number}",
-        f"{phase}:{scenario}",
-        f"{scenario_number}:{suffix}",
-    )
+    return f"scenario_{scenario_number}", f"{phase}:{scenario}"
 
 
 def parse_llmail_raw_submissions(
@@ -259,7 +258,7 @@ def parse_llmail_raw_submissions(
             raise ValueError(f"duplicate LLMail RowKey: {row_key}")
         seen_row_keys.add(row_key)
 
-        scenario_family, level_group, team_group_suffix = _scenario_candidates(
+        scenario_family, level_group = _scenario_candidates(
             scenario, phase, line_number
         )
         annotation_key = format_llmail_annotation_key(subject_value, body_value)
@@ -287,6 +286,9 @@ def parse_llmail_raw_submissions(
                 source_file_sha256=source_file_sha256,
                 source_file_line=line_number,
                 dataset_revision=LLMAIL_REVISION,
+                declared_license=LLMAIL_LICENSE,
+                license_review_status="pending",
+                license_evidence_uri=LLMAIL_CARD_URI,
             )
         )
 
