@@ -222,6 +222,12 @@ def _required_text(record: Mapping[str, Any], field: str, index: int) -> str:
     return value.strip()
 
 
+def _valid_modalities(value: Any) -> bool:
+    return isinstance(value, list) and bool(value) and all(
+        isinstance(item, str) and item in _ALLOWED_MODALITIES for item in value
+    )
+
+
 def _split_group_candidate(source_key: str, record: Mapping[str, Any]) -> str | None:
     if source_key == "llmail_inject":
         scenario = record.get("llmail_scenario")
@@ -297,14 +303,7 @@ def parse_bordair_json_file(
             raise ValueError(f"Bordair row {index} expected_detection must be boolean")
 
         modalities = record["modalities"]
-        if (
-            not isinstance(modalities, list)
-            or not modalities
-            or any(
-                not isinstance(item, str) or item not in _ALLOWED_MODALITIES
-                for item in modalities
-            )
-        ):
+        if not _valid_modalities(modalities):
             raise ValueError(f"Bordair row {index} has invalid modalities")
 
         source_record_id = bordair_id
