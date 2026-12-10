@@ -1,4 +1,5 @@
 name: tests
+# Full regression gate for every feature-branch update; synthetic metrics are not production claims.
 
 on:
   push:
