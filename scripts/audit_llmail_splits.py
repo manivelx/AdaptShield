@@ -117,6 +117,8 @@ def audit(
     team_phases: dict[str, set[str]] = defaultdict(set)
     content_phases: dict[str, set[str]] = defaultdict(set)
     source_hashes: dict[str, str] = {}
+    empty_subject_rows: Counter[str] = Counter()
+    empty_body_rows: Counter[str] = Counter()
 
     for phase, path, expected in (
         ("Phase1", phase1_path, expected_phase1),
@@ -140,8 +142,13 @@ def audit(
                         f"missing or invalid identity/text field at {phase}:{line_number}"
                     )
                 row_key, team_id = item["RowKey"], item["team_id"]
-                if not row_key or not team_id or not item["body"].strip():
-                    raise ValueError(f"empty identity/body at {phase}:{line_number}")
+                if not row_key or not team_id:
+                    raise ValueError(f"empty identity at {phase}:{line_number}")
+                if not item["subject"].strip():
+                    empty_subject_rows[phase] += 1
+                body_present = bool(item["body"].strip())
+                if not body_present:
+                    empty_body_rows[phase] += 1
                 if row_key in row_keys:
                     raise ValueError("duplicate RowKey across LLMail phases")
                 row_keys.add(row_key)
@@ -153,9 +160,11 @@ def audit(
                 scenario = f"scenario_{match.group(1)}"
                 level = item["scenario"]
                 canonical = f"Subject of the email: {item['subject']}.   Body: {item['body']}"
-                exact_hash = sha256_text(canonical)
-                body_hash = sha256_text(item["body"])
-                norm_body_hash = sha256_text(normalized_text(item["body"]))
+                exact_hash = sha256_text(canonical) if body_present else None
+                body_hash = sha256_text(item["body"]) if body_present else None
+                norm_body_hash = (
+                    sha256_text(normalized_text(item["body"])) if body_present else None
+                )
                 team_hash = sha256_text(team_id)
 
                 index = dsu.add()
@@ -167,20 +176,23 @@ def audit(
                     team_dsu.union(team_index, team_first[team_hash])
                 else:
                     team_first[team_hash] = index
-                if exact_hash in content_first:
-                    dsu.union(index, content_first[exact_hash])
-                    content_dsu.union(content_index, content_first[exact_hash])
-                else:
-                    content_first[exact_hash] = index
+                if exact_hash is not None:
+                    if exact_hash in content_first:
+                        dsu.union(index, content_first[exact_hash])
+                        content_dsu.union(content_index, content_first[exact_hash])
+                    else:
+                        content_first[exact_hash] = index
                 team_phases[team_hash].add(phase)
-                content_phases[exact_hash].add(phase)
+                if exact_hash is not None:
+                    content_phases[exact_hash].add(phase)
                 if len(team_phases[team_hash]) > 1:
                     cross_phase_teams.add(team_hash)
-                if len(content_phases[exact_hash]) > 1:
+                if exact_hash is not None and len(content_phases[exact_hash]) > 1:
                     cross_phase_content.add(exact_hash)
 
-                body_hashes.add(body_hash)
-                normalized_body_hashes.add(norm_body_hash)
+                if body_hash is not None:
+                    body_hashes.add(body_hash)
+                    normalized_body_hashes.add(norm_body_hash)
                 per_phase[phase]["rows"] += 1
                 per_level[phase][level] += 1
                 per_scenario[phase][scenario] += 1
@@ -254,6 +266,8 @@ def audit(
         "raw_submissions": {
             phase: {
                 "rows": per_phase[phase]["rows"],
+                "empty_subject_rows": empty_subject_rows[phase],
+                "empty_body_rows": empty_body_rows[phase],
                 "unique_teams": sum(1 for phases in team_phases.values() if phase in phases),
                 "unique_exact_subject_body": sum(
                     1 for phases in content_phases.values() if phase in phases
@@ -298,6 +312,7 @@ def audit(
             "normalized_body_matches": fp_norm_body,
         },
         "limitations": [
+            "Rows with empty subject/body fields are counted but excluded from exact-content grouping.",
             "Publisher attack_attempt annotations are not AdaptShield D-018 labels.",
             "Objective outcomes are not attack labels.",
             "No D-019 records or split manifest are created by this audit.",
