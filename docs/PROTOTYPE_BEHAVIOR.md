@@ -95,7 +95,7 @@ Do not execute or enforce the draft. Any future rule engine requires a separate 
 - The synthetic evaluation fixture contains 20 synthetic cases (10 expected positive and 10 expected negative).
 - Training accuracy is measured on the same examples used to fit the model; it is not a generalization metric.
 - The synthetic evaluator constructs a fresh in-memory detector from the current bundled training data rather than reusing a potentially stale cache.
-- The latest full CI push/PR runs #1121 and #1122 passed 201 tests, including CPU smoke training, synthetic evaluation, dependency audit, and package builds. Synthetic fixture metrics remain pipeline smoke results only.
+- The latest full CI push/PR runs #1145 and #1146 passed 202 tests on code head `0d6751f8035d30c3bb6d947ccf8b1ecc90f25ee8`, including CPU smoke training, synthetic evaluation, dependency audit, licence inventory, and package builds. Synthetic fixture metrics remain pipeline smoke results only.
 - No approved D-019 group-aware split, frozen benchmark, cross-source evaluation, hard-negative benchmark, or calibration study exists yet. The LLMail full-corpus audit has only produced a size/scenario-only candidate assignment; it is not an approved manifest.
 - Runtime input now supports explicit trust-boundary metadata for tool output and untrusted external content. The bundled 40-example fixture is still predominantly direct user-input data; this code change does not establish indirect-injection accuracy.
 - A user turn without a trust-boundary field remains treated as user-supplied for backward compatibility. Callers should mark retrieved document content explicitly as `untrusted_external`, and tool responses as `tool_output`. Unknown boundaries are excluded.
