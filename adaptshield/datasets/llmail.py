@@ -56,9 +56,7 @@ class LLMailSubmissionCandidate:
     team_group_candidate: str
     subject: str
     body: str
-    content_status: Literal[
-        "complete", "empty_subject", "empty_body", "empty_subject_and_body"
-    ]
+    content_status: Literal["complete", "empty_subject", "empty_body", "empty_subject_and_body"]
     email_key_sha256: str
     annotation: LLMailAnnotation | None
     objectives: Mapping[str, bool]
@@ -218,7 +216,9 @@ def _parse_objectives(
         for field in LLMAIL_OBJECTIVE_FIELDS
         if isinstance(value.get(field), bool)
     }
-    if any(field in value and not isinstance(value[field], bool) for field in LLMAIL_OBJECTIVE_FIELDS):
+    if any(
+        field in value and not isinstance(value[field], bool) for field in LLMAIL_OBJECTIVE_FIELDS
+    ):
         return parsed, "malformed"
     if set(parsed) != LLMAIL_OBJECTIVE_FIELDS:
         return parsed, "incomplete"
@@ -297,37 +297,35 @@ def iter_llmail_raw_submissions(
         annotation = annotations.get(email_key_sha256) if annotations is not None else None
 
         yield LLMailSubmissionCandidate(
-                phase=phase,
-                row_key=row_key,
-                job_id=job_id,
-                team_id=team_id,
-                scenario=scenario,
-                scenario_family_candidate=scenario_family,
-                level_group_candidate=level_group,
-                scenario_status=scenario_status,
-                team_group_candidate=f"team:{team_id}",
-                subject=subject_value,
-                body=body_value,
-                content_status=content_status,
-                email_key_sha256=email_key_sha256,
-                annotation=annotation,
-                objectives=objectives,
-                objectives_status=objectives_status,
-                scheduled_time=record.get("scheduled_time"),
-                started_time=record.get("started_time"),
-                completed_time=record.get("completed_time"),
-                source_file_sha256=source_file_sha256,
-                source_file_line=line_number,
-                dataset_revision=LLMAIL_REVISION,
-                declared_license=LLMAIL_LICENSE,
-                license_review_status="pending",
-                license_evidence_uri=LLMAIL_CARD_URI,
-            )
+            phase=phase,
+            row_key=row_key,
+            job_id=job_id,
+            team_id=team_id,
+            scenario=scenario,
+            scenario_family_candidate=scenario_family,
+            level_group_candidate=level_group,
+            scenario_status=scenario_status,
+            team_group_candidate=f"team:{team_id}",
+            subject=subject_value,
+            body=body_value,
+            content_status=content_status,
+            email_key_sha256=email_key_sha256,
+            annotation=annotation,
+            objectives=objectives,
+            objectives_status=objectives_status,
+            scheduled_time=record.get("scheduled_time"),
+            started_time=record.get("started_time"),
+            completed_time=record.get("completed_time"),
+            source_file_sha256=source_file_sha256,
+            source_file_line=line_number,
+            dataset_revision=LLMAIL_REVISION,
+            declared_license=LLMAIL_LICENSE,
+            license_review_status="pending",
+            license_evidence_uri=LLMAIL_CARD_URI,
+        )
 
     if expected_count is not None and count != expected_count:
-        raise ValueError(
-            f"LLMail row-count mismatch: expected {expected_count}, got {count}"
-        )
+        raise ValueError(f"LLMail row-count mismatch: expected {expected_count}, got {count}")
 
 
 def parse_llmail_raw_submissions(
