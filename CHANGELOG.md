@@ -430,3 +430,6 @@ Meaningful repository changes are recorded here. This is a development changelog
 - All 203 false-positive controls had zero exact/normalized body overlap with raw submissions; controls remain sealed.
 - Added a candidate team-only split path with quarantine of every exact subject/body hash shared by multiple teams; post-quarantine feasibility and class support still require verification.
 - No D-018 labels, D-019 records, approved split manifest, or LLMail training run were created.
+
+
+- Post-quarantine feasibility: removing all 2,983 rows with exact content shared across team IDs leaves 458,657 rows across 302 team groups (P95 5,794; maximum 53,160). This remains a candidate group policy, not an approved split.
