@@ -43,6 +43,7 @@ def test_llmail_aggregate_audit_groups_team_and_exact_content_without_leaking_te
                 **_row("p1-3", "team-empty", "level3c", "subject-empty", ""),
                 "objectives": {},
             },
+            _row("p1-4", "team-empty-subject", "level4d", "", "orphan body"),
         ],
     )
     _write_jsonl(
