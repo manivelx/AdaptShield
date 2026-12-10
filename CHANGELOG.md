@@ -437,3 +437,6 @@ Meaningful repository changes are recorded here. This is a development changelog
 
 - LLMail source adapter now preserves empty subject/body rows and incomplete/malformed objective metadata with explicit status fields; phase/level suffix mismatches are retained as flagged source metadata rather than aborting the full parse.
 - Added deterministic size-only and scenario-aware team-group assignment diagnostics after exact cross-team content quarantine. Both are explicitly marked non-manifests and do not perform class stratification.
+
+
+- Scenario-aware group-preserving size diagnostic allocated 313,548 train rows (68.36%), 70,732 validation rows (15.42%), and 74,377 test rows (16.22%) across 210/44/48 team groups. Phase 2 scenario 3 was excluded from balancing because it has one row. This is not a D-019 manifest and performs no class stratification.
