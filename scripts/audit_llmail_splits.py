@@ -152,7 +152,6 @@ def audit(
                 exact_hash = sha256_text(canonical)
                 body_hash = sha256_text(item["body"])
                 norm_body_hash = sha256_text(normalized_text(item["body"]))
-                norm_canonical_hash = sha256_text(normalized_text(canonical))
                 team_hash = sha256_text(team_id)
 
                 index = dsu.add()
