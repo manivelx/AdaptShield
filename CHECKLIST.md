@@ -381,9 +381,11 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [x] Inspect the direct LLMail parser and confirm it preserves RowKey, job/team IDs, phase, scenario, exact content hashes, outcomes, timestamps, and weak annotations without creating D-018/D-019 labels.
 - [x] Document candidate grouping relations and explain why scenario-family-only and random row/level splits are not sufficient for an ordinary three-way split.
 - [x] Define an empirical audit for team identity, exact-content duplicates, cross-phase links, connected-component sizes, and false-positive-control overlap.
+- [x] Add a streaming aggregate-only audit CLI with synthetic tests; output contains counts/hashes only and never raw email text or team IDs.
+- [x] Add a manually triggered workflow to retrieve the pinned raw Phase 1/Phase 2 files and 203 controls, compute checksums, and retain only the aggregate report.
 - [ ] Retrieve the pinned raw Phase 1 and Phase 2 files and run the aggregate-only grouping audit after verifying hashes and source terms.
 - [ ] Review whether team_id is stable and semantically suitable as a split edge across phases.
 - [ ] Approve a split strategy only after component counts, imbalance, class support, privacy, rights, and D-018 review are evidenced.
 - [ ] Keep the 203 false-positive controls sealed and do not create a D-019 manifest or train before admission gates pass.
 
-**Disposition:** grouping design documented; no raw LLMail rows were downloaded, no empirical component statistics were generated, no labels were adjudicated, no split manifest was created, and no model was trained.
+**Disposition:** grouping design and reproducible audit tooling implemented; the full-corpus workflow has not yet been dispatched, so no empirical component statistics are claimed. No labels were adjudicated, no split manifest was created, and no model was trained.
