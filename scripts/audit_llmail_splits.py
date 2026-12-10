@@ -315,9 +315,6 @@ def audit(
     balanced_scenarios = sorted(
         name for name, group_count in scenario_team_counts.items() if group_count >= 3
     )
-    scenario_split_rows: dict[str, Counter[str]] = {
-        name: Counter() for name in split_targets
-    }
     scenario_target_rows = {
         scenario: {
             name: scenario_totals[scenario] * ratio
