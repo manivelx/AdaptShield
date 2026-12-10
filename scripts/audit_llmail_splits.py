@@ -303,9 +303,7 @@ def audit(
     split_target_rows = {name: clean_rows * ratio for name, ratio in split_targets.items()}
     split_rows: Counter[str] = Counter()
     split_groups: Counter[str] = Counter()
-    split_scenarios: dict[str, Counter[str]] = {
-        name: Counter() for name in split_targets
-    }
+    split_scenarios: dict[str, Counter[str]] = {name: Counter() for name in split_targets}
     scenario_team_counts: Counter[str] = Counter()
     scenario_totals: Counter[str] = Counter()
     for team_hash, scenario_counts in clean_team_scenario_counts.items():
@@ -316,26 +314,19 @@ def audit(
         name for name, group_count in scenario_team_counts.items() if group_count >= 3
     )
     scenario_target_rows = {
-        scenario: {
-            name: scenario_totals[scenario] * ratio
-            for name, ratio in split_targets.items()
-        }
+        scenario: {name: scenario_totals[scenario] * ratio for name, ratio in split_targets.items()}
         for scenario in balanced_scenarios
     }
     scenario_aware_rows: Counter[str] = Counter()
     scenario_aware_groups: Counter[str] = Counter()
-    scenario_aware_scenarios: dict[str, Counter[str]] = {
-        name: Counter() for name in split_targets
-    }
-    ordered_teams = sorted(
-        clean_team_row_counts.items(), key=lambda item: (-item[1], item[0])
-    )
+    scenario_aware_scenarios: dict[str, Counter[str]] = {name: Counter() for name in split_targets}
+    ordered_teams = sorted(clean_team_row_counts.items(), key=lambda item: (-item[1], item[0]))
     for team_hash, team_size in ordered_teams:
         selected = min(
             split_targets,
-            key=lambda name: split_rows[name] / split_target_rows[name]
-            if split_target_rows[name]
-            else 0,
+            key=lambda name: (
+                split_rows[name] / split_target_rows[name] if split_target_rows[name] else 0
+            ),
         )
         split_rows[selected] += team_size
         split_groups[selected] += 1
@@ -355,9 +346,9 @@ def audit(
                 if scenario not in balanced_scenarios:
                     continue
                 target = scenario_target_rows[scenario][name]
-                scenario_fill += (
-                    team_scenario_rows / team_size
-                ) * (scenario_aware_scenarios[name][scenario] / target)
+                scenario_fill += (team_scenario_rows / team_size) * (
+                    scenario_aware_scenarios[name][scenario] / target
+                )
                 scenario_weight += team_scenario_rows / team_size
             if scenario_weight:
                 scenario_fill /= scenario_weight
@@ -378,14 +369,10 @@ def audit(
             row_target = clean_rows * ratio
             score += ((rows_by_split[split_name] - row_target) / row_target) ** 2
             group_target = len(clean_team_row_counts) * ratio
-            score += 0.05 * (
-                (groups_by_split[split_name] - group_target) / group_target
-            ) ** 2
+            score += 0.05 * ((groups_by_split[split_name] - group_target) / group_target) ** 2
             for scenario in balanced_scenarios:
                 target = scenario_totals[scenario] * ratio
-                score += 0.5 * (
-                    (scenarios_by_split[split_name][scenario] - target) / target
-                ) ** 2
+                score += 0.5 * ((scenarios_by_split[split_name][scenario] - target) / target) ** 2
         return score
 
     local_search_moves = 0
@@ -406,8 +393,7 @@ def audit(
                 trial_rows = Counter(scenario_aware_rows)
                 trial_groups = Counter(scenario_aware_groups)
                 trial_scenarios = {
-                    name: Counter(values)
-                    for name, values in scenario_aware_scenarios.items()
+                    name: Counter(values) for name, values in scenario_aware_scenarios.items()
                 }
                 trial_rows[source_split] -= team_size
                 trial_rows[destination_split] += team_size
@@ -482,9 +468,7 @@ def audit(
                     name: {
                         "team_groups": split_groups[name],
                         "rows": split_rows[name],
-                        "row_share": round(split_rows[name] / clean_rows, 8)
-                        if clean_rows
-                        else 0,
+                        "row_share": round(split_rows[name] / clean_rows, 8) if clean_rows else 0,
                         "scenario_rows": dict(sorted(split_scenarios[name].items())),
                     }
                     for name in split_targets
@@ -496,8 +480,7 @@ def audit(
                 "target_ratios": split_targets,
                 "balanced_scenario_dimensions": balanced_scenarios,
                 "excluded_scenario_dimensions": sorted(
-                    name for name, group_count in scenario_team_counts.items()
-                    if group_count < 3
+                    name for name, group_count in scenario_team_counts.items() if group_count < 3
                 ),
                 "partitions": {
                     name: {
@@ -506,9 +489,7 @@ def audit(
                         "row_share": round(scenario_aware_rows[name] / clean_rows, 8)
                         if clean_rows
                         else 0,
-                        "scenario_rows": dict(
-                            sorted(scenario_aware_scenarios[name].items())
-                        ),
+                        "scenario_rows": dict(sorted(scenario_aware_scenarios[name].items())),
                     }
                     for name in split_targets
                 },
