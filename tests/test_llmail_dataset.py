@@ -8,6 +8,7 @@ import pytest
 from adaptshield.datasets.llmail import (
     LLMAIL_REVISION,
     format_llmail_annotation_key,
+    iter_llmail_raw_submissions,
     parse_llmail_annotations,
     parse_llmail_false_positive_controls,
     parse_llmail_raw_submissions,
@@ -70,6 +71,22 @@ def test_raw_parser_preserves_rowkey_and_scenario_candidates(tmp_path: Path) -> 
     assert rows[0].d018_label is None
     assert rows[0].training_eligible is False
     assert rows[0].dataset_revision == LLMAIL_REVISION
+
+
+def test_streaming_raw_iterator_preserves_rows_without_materializing_a_list(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "raw_phase1.jsonl"
+    _write_jsonl(path, [_raw_row(), _raw_row(row_key="row-002", body="")])
+
+    rows = iter_llmail_raw_submissions(path, phase="Phase1", expected_count=2)
+
+    assert iter(rows) is rows
+    first = next(rows)
+    second = next(rows)
+    assert first.row_key == "row-001"
+    assert second.row_key == "row-002"
+    assert second.content_status == "empty_body"
 
 
 def test_labelled_unique_annotation_joins_by_exact_canonical_email_key(
