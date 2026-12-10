@@ -14,7 +14,8 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [x] Fix runtime flagging to honor the threshold embedded in an explicitly trusted artifact; reject `cross_source` assignments in manual split manifests.
 - [x] Require reviewer identity and timezone-aware timestamp for completed evaluation licence reviews.
 - [x] Verify full CI on code head `0d6751f8035d30c3bb6d947ccf8b1ecc90f25ee8`: push run #1145 and PR run #1146 passed all 12 workflow steps; 202 tests passed. Subsequent commits are documentation/handoff updates only.
-- [ ] Complete D-018 human review, independent rights/privacy review, D-019 admission, and class-stratified split validation. No external rows are currently training-approved; no LLMail training has occurred.
+- [ ] Generate the 960-row Boundary Pairs train+validation worksheet with `python scripts/audit_boundary_pairs_candidate.py` and complete human D-018 review using `docs/D018_HUMAN_REVIEW_GUIDE.md`; keep the 240-row source-test partition sealed.
+- [ ] Complete independent rights/privacy review, D-019 admission, and class-stratified split validation. No external rows are currently training-approved; no LLMail training has occurred.
 
 ## Historical baseline (2026-12-03)
 
