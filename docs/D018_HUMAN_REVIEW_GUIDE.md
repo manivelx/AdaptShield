@@ -54,4 +54,4 @@ A completed CSV does not create training-eligible records. Do not edit `eligible
 
 ## Sealed test data
 
-The 240 source-test rows are excluded by the exporter. Keep them sealed until a candidate model and threshold are locked. Do not inspect, annotate, tune against, or use them for threshold selection.
+The 240 source-test rows are excluded from the human-review worksheet and must not be manually annotated, used for training, or used for threshold/model selection. The read-only source audit loads all three splits only for checksum, pair/scenario leakage, and duplicate-integrity checks; it does not export test text or use test labels for model fitting or threshold tuning.
