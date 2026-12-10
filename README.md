@@ -27,7 +27,7 @@ The repository currently contains an offline classical-ML prototype:
 - **Trusted model artifacts:** the service loads a serialized model only when `ADAPTSHIELD_TRUSTED_MODEL_PATH` explicitly points to a trusted local artifact; the runtime honors the threshold embedded in that artifact.
 - **Dataset admission:** candidate adapters and a fail-closed D-019 training workflow exist, but external rows remain non-training-eligible until label, privacy, and licence reviews are approved.
 - **LLMail audit:** 461,640 pinned Microsoft challenge submissions were processed using aggregate-only output. Combined team/content grouping was rejected; a team-group candidate after incomplete-content exclusion and cross-team duplicate quarantine remains under review. No LLMail training has occurred.
-- **Tests and CI:** the latest GitHub Actions quality workflow passed on the current `feat/compute-quality-gates` branch for both push and PR events (run #1121 and #1122): **201 tests passed**, dependency audit and licence inventory completed, CPU smoke training and synthetic evaluation completed, and source/wheel builds succeeded. These checks validate the research pipeline, not real-world detector performance.
+- **Tests and CI:** the latest GitHub Actions quality workflow passed on code head `0d6751f8035d30c3bb6d947ccf8b1ecc90f25ee8` for both push and PR events (run #1145 and #1146): **202 tests passed**, dependency audit and licence inventory completed, CPU smoke training and synthetic evaluation completed, and source/wheel builds succeeded. These checks validate the research pipeline, not real-world detector performance.
 
 ### Current data and evaluation limits
 
