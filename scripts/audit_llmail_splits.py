@@ -461,8 +461,7 @@ def audit(
             "rows_before_quarantine": total_rows,
             "incomplete_content_rows_excluded": sum(incomplete_content_rows_by_phase.values()),
             "incomplete_content_rows_by_phase": {
-                phase: incomplete_content_rows_by_phase[phase]
-                for phase in ("Phase1", "Phase2")
+                phase: incomplete_content_rows_by_phase[phase] for phase in ("Phase1", "Phase2")
             },
             "complete_content_rows_before_duplicate_quarantine": sum(content_row_counts.values()),
             "rows_quarantined": sum(quarantined_rows_by_phase.values()),
