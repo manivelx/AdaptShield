@@ -75,6 +75,11 @@ def test_llmail_aggregate_audit_groups_team_and_exact_content_without_leaking_te
     assert report["candidate_groupings"]["team_only"]["component_count"] == 4
     assert report["candidate_groupings"]["exact_content_only"]["component_count"] == 4
     assert report["candidate_groupings"]["team_plus_exact_content"]["component_count"] == 3
+    clean_split = report["team_split_after_cross_team_duplicate_quarantine"]
+    assert clean_split["rows_before_quarantine"] == 5
+    assert clean_split["rows_quarantined"] == 2
+    assert clean_split["rows_remaining"] == 3
+    assert clean_split["remaining_team_groups"] == 2
     assert report["false_positive_controls"]["exact_body_matches"] == 1
     assert report["false_positive_controls"]["disposition"].startswith("sealed_")
     serialized = json.dumps(report)
