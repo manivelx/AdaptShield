@@ -80,6 +80,12 @@ def test_llmail_aggregate_audit_groups_team_and_exact_content_without_leaking_te
     assert clean_split["rows_quarantined"] == 2
     assert clean_split["rows_remaining"] == 3
     assert clean_split["remaining_team_groups"] == 2
+    diagnostic = clean_split["size_only_group_assignment_diagnostic"]
+    assert diagnostic["not_a_manifest"] is True
+    assert diagnostic["class_stratification_performed"] is False
+    assert sum(
+        part["rows"] for part in diagnostic["partitions"].values()
+    ) == clean_split["rows_remaining"]
     assert report["false_positive_controls"]["exact_body_matches"] == 1
     assert report["false_positive_controls"]["disposition"].startswith("sealed_")
     serialized = json.dumps(report)
