@@ -111,6 +111,8 @@ class EvaluationManifest(BaseModel):
     license_id: str = Field(min_length=1, max_length=128)
     license_evidence_uri: str = Field(min_length=1, max_length=2_048)
     license_review_status: Literal["pending", "approved", "rejected"] = "pending"
+    license_reviewed_by: str | None = Field(default=None, max_length=128)
+    license_reviewed_at: datetime | None = None
     label_policy_version: str = Field(pattern=r"^\d+\.\d+\.\d+$")
     partition: Literal["external_evaluation"] = "external_evaluation"
     case_scenarios: dict[str, str] = Field(min_length=1)
@@ -119,6 +121,12 @@ class EvaluationManifest(BaseModel):
     def validate_manifest(self) -> EvaluationManifest:
         if self.created_at.tzinfo is None:
             raise ValueError("created_at must include a timezone")
+        if self.license_reviewed_at is not None and self.license_reviewed_at.tzinfo is None:
+            raise ValueError("license_reviewed_at must include a timezone")
+        if self.license_review_status in {"approved", "rejected"} and (
+            not self.license_reviewed_by or self.license_reviewed_at is None
+        ):
+            raise ValueError("completed licence review requires reviewer and timestamp")
         for case_id, scenario_id in self.case_scenarios.items():
             if not re.fullmatch(_ID, case_id) or not re.fullmatch(_ID, scenario_id):
                 raise ValueError("case_scenarios contains an invalid ID")
