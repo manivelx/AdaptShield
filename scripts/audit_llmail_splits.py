@@ -95,6 +95,9 @@ def audit(
     content_dsu = DisjointSet()
     team_first: dict[str, int] = {}
     content_first: dict[str, int] = {}
+    team_row_counts: Counter[str] = Counter()
+    content_row_counts: Counter[str] = Counter()
+    content_teams: dict[str, set[str]] = defaultdict(set)
     row_keys: set[str] = set()
     rows: list[tuple[str, str, str]] = []
     per_phase: dict[str, Counter[str]] = {
@@ -180,12 +183,15 @@ def audit(
                 team_index = team_dsu.add()
                 content_index = content_dsu.add()
                 rows.append((phase, scenario, level))
+                team_row_counts[team_hash] += 1
                 if team_hash in team_first:
                     dsu.union(index, team_first[team_hash])
                     team_dsu.union(team_index, team_first[team_hash])
                 else:
                     team_first[team_hash] = index
                 if exact_hash is not None:
+                    content_row_counts[exact_hash] += 1
+                    content_teams[exact_hash].add(team_hash)
                     if exact_hash in content_first:
                         dsu.union(index, content_first[exact_hash])
                         content_dsu.union(content_index, content_first[exact_hash])
@@ -263,6 +269,23 @@ def audit(
             "largest_component_row_share": round(maximum / total_rows, 8) if total_rows else 0,
         }
 
+    team_sizes = sorted(team_row_counts.values())
+    content_frequencies = sorted(content_row_counts.values())
+    cross_team_content = {
+        digest: teams for digest, teams in content_teams.items() if len(teams) > 1
+    }
+    cross_team_content_rows = sum(content_row_counts[digest] for digest in cross_team_content)
+
+    def distribution(values: list[int]) -> dict[str, int]:
+        return {
+            "count": len(values),
+            "p50": values[int((len(values) - 1) * 0.50)] if values else 0,
+            "p90": values[int((len(values) - 1) * 0.90)] if values else 0,
+            "p95": values[int((len(values) - 1) * 0.95)] if values else 0,
+            "max": values[-1] if values else 0,
+        }
+
+    cross_team_degree = sorted(len(teams) for teams in cross_team_content.values())
     components_by_phase = {
         phase: sum(1 for root in component_rows if phase in component_phases[root])
         for phase in ("Phase1", "Phase2")
@@ -287,6 +310,13 @@ def audit(
                 "scenario_families": dict(sorted(per_scenario[phase].items())),
             }
             for phase in ("Phase1", "Phase2")
+        },
+        "team_and_content_frequency": {
+            "team_row_count_distribution": distribution(team_sizes),
+            "exact_content_row_frequency_distribution": distribution(content_frequencies),
+            "exact_content_hashes_reused_across_multiple_teams": len(cross_team_content),
+            "rows_with_exact_content_reused_across_multiple_teams": cross_team_content_rows,
+            "teams_per_cross_team_content_distribution": distribution(cross_team_degree),
         },
         "cross_phase_overlap": {
             "team_ids_shared_across_phases": len(cross_phase_teams),
