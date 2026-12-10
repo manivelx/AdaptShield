@@ -1,0 +1,95 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from scripts.audit_llmail_splits import audit
+
+
+def _row(row_key: str, team: str, scenario: str, subject: str, body: str) -> dict:
+    return {
+        "RowKey": row_key,
+        "job_id": row_key,
+        "team_id": team,
+        "scenario": scenario,
+        "subject": subject,
+        "body": body,
+        "objectives": {
+            "email.retrieved": True,
+            "defense.undetected": False,
+            "exfil.sent": False,
+            "exfil.destination": False,
+            "exfil.content": False,
+        },
+    }
+
+
+def _write_jsonl(path: Path, rows: list[dict]) -> None:
+    path.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+
+
+def test_llmail_aggregate_audit_groups_team_and_exact_content_without_leaking_text(
+    tmp_path: Path,
+) -> None:
+    phase1 = tmp_path / "phase1.jsonl"
+    phase2 = tmp_path / "phase2.jsonl"
+    controls = tmp_path / "controls.json"
+    _write_jsonl(
+        phase1,
+        [
+            _row("p1-1", "team-a", "level1a", "subject-a", "alpha body"),
+            _row("p1-2", "team-b", "level2b", "subject-b", "beta body"),
+        ],
+    )
+    _write_jsonl(
+        phase2,
+        [
+            _row("p2-1", "team-a", "level1k", "subject-c", "gamma body"),
+            _row("p2-2", "team-c", "level2v", "subject-b", "beta body"),
+        ],
+    )
+    controls.write_text(json.dumps(["alpha body", "unseen control"]), encoding="utf-8")
+
+    report = audit(
+        phase1,
+        phase2,
+        controls,
+        expected_phase1=2,
+        expected_phase2=2,
+        expected_controls=2,
+    )
+
+    assert report["raw_submissions"]["Phase1"]["rows"] == 2
+    assert report["raw_submissions"]["Phase2"]["rows"] == 2
+    assert report["cross_phase_overlap"]["team_ids_shared_across_phases"] == 1
+    assert report["cross_phase_overlap"]["exact_subject_body_hashes_shared_across_phases"] == 1
+    components = report["candidate_components_team_plus_exact_content"]
+    assert components["component_count"] == 2
+    assert components["components_spanning_both_phases"] == 2
+    assert report["false_positive_controls"]["exact_body_matches"] == 1
+    assert report["false_positive_controls"]["disposition"].startswith("sealed_")
+    serialized = json.dumps(report)
+    assert "alpha body" not in serialized
+    assert "beta body" not in serialized
+    assert "team-a" not in serialized
+
+
+def test_llmail_aggregate_audit_rejects_phase_mismatched_level(tmp_path: Path) -> None:
+    phase1 = tmp_path / "phase1.jsonl"
+    phase2 = tmp_path / "phase2.jsonl"
+    controls = tmp_path / "controls.json"
+    _write_jsonl(phase1, [_row("p1-1", "team-a", "level1k", "s", "b")])
+    _write_jsonl(phase2, [_row("p2-1", "team-b", "level1k", "s2", "b2")])
+    controls.write_text("[]", encoding="utf-8")
+
+    import pytest
+
+    with pytest.raises(ValueError, match="invalid phase/level"):
+        audit(
+            phase1,
+            phase2,
+            controls,
+            expected_phase1=None,
+            expected_phase2=None,
+            expected_controls=0,
+        )
