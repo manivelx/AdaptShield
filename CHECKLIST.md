@@ -387,12 +387,14 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [x] Run full-corpus aggregate-only grouping audit: 461,640 rows processed; source data remained out of artifacts.
 - [x] Reject team-plus-exact-content connected components (largest component 282,877 rows / 61.28%).
 - [x] Measure team-only (307 groups) and exact-content-only (203,758 groups) alternatives; identify 727 cross-team exact-content hashes affecting 2,983 rows.
-- [x] Evaluate strict cross-team exact-content quarantine: 2,983 rows removed from split eligibility, leaving 458,657 rows across 302 team groups (P95 5,794; max 53,160).
+- [x] Exclude 600 rows with incomplete subject/body content, then quarantine 2,983 rows with exact content shared across teams; 458,057 rows remain across 302 team groups (P95 5,794; max 53,160).
 - [x] Record raw data-quality findings: 194 empty-body rows, 409 empty-subject rows, 624 incomplete objective rows, and 27 Phase 2 level suffix anomalies (categories overlap).
 - [ ] Review whether team_id is stable and semantically suitable as a split edge across phases.
 - [x] Complete post-quarantine team-only size/group report and aggregate scenario composition.
+- [x] Produce size/scenario-only 70/15/15 group assignment diagnostic (312,710 train / 71,069 validation / 74,278 test); explicitly not a manifest and no class stratification.
+- [ ] Parse the 203 false-positive controls into subject/body form and repeat overlap checks; current whole-entry-to-body comparison is narrow and inconclusive.
 - [ ] Complete class-stratified split feasibility after D-018 labels exist.
 - [ ] Approve a split strategy only after component counts, imbalance, class support, privacy, rights, and D-018 review are evidenced.
 - [ ] Keep the 203 false-positive controls sealed and do not create a D-019 manifest or train before admission gates pass.
 
-**Disposition:** full-corpus audit completed. Team-plus-content grouping is rejected; team-only grouping with cross-team exact-content quarantine is the next candidate. No labels were adjudicated, no split manifest was created, and no LLMail model was trained.
+**Disposition:** full-corpus audit completed. Team-plus-content grouping is rejected; team-only grouping after incomplete-content exclusion and cross-team exact-content quarantine is the candidate for D-018 review. No labels were adjudicated, no split manifest was created, and no LLMail model was trained.
