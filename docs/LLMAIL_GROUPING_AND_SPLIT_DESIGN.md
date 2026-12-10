@@ -129,7 +129,7 @@ The source card declares MIT. This is recorded as the publisher's declaration on
 
 ## 9. Reproducible aggregate audit implementation
 
-The branch adds `scripts/audit_llmail_splits.py`. It streams each raw JSONL file, validates RowKey uniqueness, required fields, objective schema, and phase/level suffixes, then computes hashes and candidate connected components without writing email text or raw team IDs to the report. It reports team and exact-content overlap across phases, per-phase scenario/level composition, component-size quantiles and maximum share, and exact/normalized body overlap with the false-positive controls.
+The branch adds `scripts/audit_llmail_splits.py`. It streams each raw JSONL file, validates RowKey uniqueness, required fields, objective schema, and phase/level suffixes, then computes hashes and candidate connected components without writing email text or raw team IDs to the report. It reports team-only, exact-content-only, and combined component distributions; team and exact-content overlap across phases; per-phase scenario/level composition; combined-component size quantiles and maximum share; and exact/normalized body overlap with the false-positive controls.
 
 The audit uses team identity and exact canonical subject/body identity as candidate graph edges. Normalized text is diagnostic only and does not create grouping edges. The output explicitly states that component feasibility is not class-stratification feasibility and does not create D-018 labels, D-019 records, a split manifest, or training data.
 
