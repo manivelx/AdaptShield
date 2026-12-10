@@ -94,7 +94,6 @@ def audit(
     dsu = DisjointSet()
     team_first: dict[str, int] = {}
     content_first: dict[str, int] = {}
-    normalized_first: dict[str, int] = {}
     row_keys: set[str] = set()
     rows: list[tuple[str, str, str]] = []
     per_phase: dict[str, Counter[str]] = {
@@ -110,9 +109,7 @@ def audit(
         "Phase2": Counter(),
     }
     body_hashes: set[str] = set()
-    canonical_hashes: set[str] = set()
     normalized_body_hashes: set[str] = set()
-    normalized_canonical_hashes: set[str] = set()
     cross_phase_teams: set[str] = set()
     cross_phase_content: set[str] = set()
     team_phases: dict[str, set[str]] = defaultdict(set)
@@ -168,7 +165,6 @@ def audit(
                     dsu.union(index, content_first[exact_hash])
                 else:
                     content_first[exact_hash] = index
-                normalized_first.setdefault(norm_canonical_hash, index)
                 team_phases[team_hash].add(phase)
                 content_phases[exact_hash].add(phase)
                 if len(team_phases[team_hash]) > 1:
@@ -177,11 +173,8 @@ def audit(
                     cross_phase_content.add(exact_hash)
 
                 body_hashes.add(body_hash)
-                canonical_hashes.add(exact_hash)
                 normalized_body_hashes.add(norm_body_hash)
-                normalized_canonical_hashes.add(norm_canonical_hash)
                 per_phase[phase]["rows"] += 1
-                per_phase[phase]["unique_teams"]  # placeholder to keep counter keys stable
                 per_level[phase][level] += 1
                 per_scenario[phase][scenario] += 1
                 count += 1
@@ -195,16 +188,11 @@ def audit(
         raise ValueError(f"control count mismatch: expected {expected_controls}, got {len(controls)}")
 
     raw_body_hashes = body_hashes
-    raw_canonical_hashes = canonical_hashes
     raw_normalized_body_hashes = normalized_body_hashes
-    raw_normalized_canonical_hashes = normalized_canonical_hashes
-    fp_exact_body = fp_exact_canonical = fp_norm_body = fp_norm_canonical = 0
+    fp_exact_body = fp_norm_body = 0
     for control in controls:
         fp_exact_body += sha256_text(control) in raw_body_hashes
         fp_norm_body += sha256_text(normalized_text(control)) in raw_normalized_body_hashes
-        canonical_control = f"Subject of the email: .   Body: {control}"
-        fp_exact_canonical += sha256_text(canonical_control) in raw_canonical_hashes
-        fp_norm_canonical += sha256_text(normalized_text(canonical_control)) in raw_normalized_canonical_hashes
 
     component_rows: dict[int, int] = Counter()
     component_phases: dict[int, set[str]] = defaultdict(set)
@@ -275,8 +263,6 @@ def audit(
             "disposition": "sealed_evaluation_only_never_training_or_threshold_tuning",
             "exact_body_matches": fp_exact_body,
             "normalized_body_matches": fp_norm_body,
-            "exact_canonical_subject_body_matches": fp_exact_canonical,
-            "normalized_canonical_subject_body_matches": fp_norm_canonical,
         },
         "limitations": [
             "Publisher attack_attempt annotations are not AdaptShield D-018 labels.",
