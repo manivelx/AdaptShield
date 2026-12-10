@@ -433,3 +433,7 @@ Meaningful repository changes are recorded here. This is a development changelog
 
 
 - Post-quarantine feasibility: removing all 2,983 rows with exact content shared across team IDs leaves 458,657 rows across 302 team groups (P95 5,794; maximum 53,160). This remains a candidate group policy, not an approved split.
+
+
+- LLMail source adapter now preserves empty subject/body rows and incomplete/malformed objective metadata with explicit status fields; phase/level suffix mismatches are retained as flagged source metadata rather than aborting the full parse.
+- Added deterministic size-only and scenario-aware team-group assignment diagnostics after exact cross-team content quarantine. Both are explicitly marked non-manifests and do not perform class stratification.
