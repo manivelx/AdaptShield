@@ -13,7 +13,7 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [x] Parse all 203 sealed false-positive controls in canonical Subject/Body format; zero exact and zero normalized canonical matches. Partial-content/semantic overlap remains untested.
 - [x] Fix runtime flagging to honor the threshold embedded in an explicitly trusted artifact; reject `cross_source` assignments in manual split manifests.
 - [x] Require reviewer identity and timezone-aware timestamp for completed evaluation licence reviews.
-- [ ] Re-run and verify full CI on the exact current PR #7 head after the latest code and documentation updates.
+- [x] Verify full CI on code head `0d6751f8035d30c3bb6d947ccf8b1ecc90f25ee8`: push run #1145 and PR run #1146 passed all 12 workflow steps; 202 tests passed. Subsequent commits are documentation/handoff updates only.
 - [ ] Complete D-018 human review, independent rights/privacy review, D-019 admission, and class-stratified split validation. No external rows are currently training-approved; no LLMail training has occurred.
 
 ## Historical baseline (2026-12-03)
