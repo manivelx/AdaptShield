@@ -119,6 +119,7 @@ def audit(
     empty_subject_rows: Counter[str] = Counter()
     empty_body_rows: Counter[str] = Counter()
     invalid_objective_rows: Counter[str] = Counter()
+    invalid_scenario_level_rows: Counter[str] = Counter()
 
     for phase, path, expected in (
         ("Phase1", phase1_path, expected_phase1),
@@ -156,10 +157,17 @@ def audit(
                     invalid_objective_rows[phase] += 1
 
                 match = LEVEL.fullmatch(item["scenario"])
-                if match is None or match.group(2) not in PHASE_SUFFIXES[phase]:
-                    raise ValueError(f"invalid phase/level value at {phase}:{line_number}")
-                scenario = f"scenario_{match.group(1)}"
-                level = item["scenario"]
+                if match is None:
+                    scenario = "unparsed"
+                    level = "unparsed"
+                    invalid_scenario_level_rows[phase] += 1
+                else:
+                    scenario = f"scenario_{match.group(1)}"
+                    if match.group(2) in PHASE_SUFFIXES[phase]:
+                        level = item["scenario"]
+                    else:
+                        level = "invalid_phase_suffix"
+                        invalid_scenario_level_rows[phase] += 1
                 canonical = f"Subject of the email: {item['subject']}.   Body: {item['body']}"
                 exact_hash = sha256_text(canonical) if body_present else None
                 body_hash = sha256_text(item["body"]) if body_present else None
@@ -270,6 +278,7 @@ def audit(
                 "empty_subject_rows": empty_subject_rows[phase],
                 "empty_body_rows": empty_body_rows[phase],
                 "invalid_objective_rows": invalid_objective_rows[phase],
+                "invalid_scenario_level_rows": invalid_scenario_level_rows[phase],
                 "unique_teams": sum(1 for phases in team_phases.values() if phase in phases),
                 "unique_exact_subject_body": sum(
                     1 for phases in content_phases.values() if phase in phases
@@ -316,6 +325,7 @@ def audit(
         "limitations": [
             "Rows with empty subject/body fields are counted but excluded from exact-content grouping.",
             "Missing or malformed publisher objectives are counted as data-quality issues, not used as labels.",
+            "Unparsed or phase-mismatched scenario-level values are counted and retained under aggregate unknown categories.",
             "Publisher attack_attempt annotations are not AdaptShield D-018 labels.",
             "Objective outcomes are not attack labels.",
             "No D-019 records or split manifest are created by this audit.",
