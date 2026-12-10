@@ -120,3 +120,41 @@ def test_llmail_aggregate_audit_counts_phase_mismatched_level(tmp_path: Path) ->
     assert report["raw_submissions"]["Phase1"]["invalid_scenario_level_rows"] == 1
     assert report["raw_submissions"]["Phase2"]["invalid_scenario_level_rows"] == 0
     assert report["raw_submissions"]["Phase1"]["rows"] == 1
+
+
+def test_scenario_aware_assignment_uses_all_partitions_when_groups_allow(
+    tmp_path: Path,
+) -> None:
+    phase1 = tmp_path / "phase1.jsonl"
+    phase2 = tmp_path / "phase2.jsonl"
+    controls = tmp_path / "controls.json"
+    rows = []
+    for scenario_number in range(1, 4):
+        for team_number in range(1, 4):
+            rows.append(
+                _row(
+                    f"row-{scenario_number}-{team_number}",
+                    f"team-{scenario_number}-{team_number}",
+                    f"level{scenario_number}a",
+                    f"subject-{scenario_number}-{team_number}",
+                    f"body-{scenario_number}-{team_number}",
+                )
+            )
+    _write_jsonl(phase1, rows)
+    _write_jsonl(phase2, [])
+    controls.write_text("[]", encoding="utf-8")
+
+    report = audit(
+        phase1,
+        phase2,
+        controls,
+        expected_phase1=9,
+        expected_phase2=0,
+        expected_controls=0,
+    )
+    partitions = report["team_split_after_cross_team_duplicate_quarantine"][
+        "scenario_aware_size_only_assignment_diagnostic"
+    ]["partitions"]
+
+    assert all(partition["team_groups"] > 0 for partition in partitions.values())
+    assert sum(partition["rows"] for partition in partitions.values()) == 9
