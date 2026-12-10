@@ -58,28 +58,30 @@ def test_llmail_aggregate_audit_groups_team_and_exact_content_without_leaking_te
         phase1,
         phase2,
         controls,
-        expected_phase1=3,
+        expected_phase1=4,
         expected_phase2=2,
         expected_controls=2,
     )
 
-    assert report["raw_submissions"]["Phase1"]["rows"] == 3
+    assert report["raw_submissions"]["Phase1"]["rows"] == 4
     assert report["raw_submissions"]["Phase1"]["empty_body_rows"] == 1
+    assert report["raw_submissions"]["Phase1"]["empty_subject_rows"] == 1
     assert report["raw_submissions"]["Phase1"]["invalid_objective_rows"] == 1
     assert report["raw_submissions"]["Phase2"]["rows"] == 2
     assert report["cross_phase_overlap"]["team_ids_shared_across_phases"] == 1
     assert report["cross_phase_overlap"]["exact_subject_body_hashes_shared_across_phases"] == 1
     components = report["candidate_components_team_plus_exact_content"]
-    assert components["component_count"] == 3
+    assert components["component_count"] == 4
     assert components["components_spanning_both_phases"] == 2
-    assert report["candidate_groupings"]["team_only"]["component_count"] == 4
-    assert report["candidate_groupings"]["exact_content_only"]["component_count"] == 4
-    assert report["candidate_groupings"]["team_plus_exact_content"]["component_count"] == 3
+    assert report["candidate_groupings"]["team_only"]["component_count"] == 5
+    assert report["candidate_groupings"]["exact_content_only"]["component_count"] == 5
+    assert report["candidate_groupings"]["team_plus_exact_content"]["component_count"] == 4
     clean_split = report["team_split_after_cross_team_duplicate_quarantine"]
-    assert clean_split["rows_before_quarantine"] == 5
+    assert clean_split["rows_before_quarantine"] == 6
+    assert clean_split["incomplete_content_rows_excluded"] == 2
     assert clean_split["rows_quarantined"] == 2
-    assert clean_split["rows_remaining"] == 3
-    assert clean_split["remaining_team_groups"] == 2
+    assert clean_split["rows_remaining"] == 2
+    assert clean_split["remaining_team_groups"] == 1
     diagnostic = clean_split["size_only_group_assignment_diagnostic"]
     assert diagnostic["not_a_manifest"] is True
     assert diagnostic["class_stratification_performed"] is False
