@@ -34,7 +34,7 @@ Next Phase 1 tasks, in order:
 2. Review whether LLMail `team_id` is stable and semantically suitable across Phase 1 and Phase 2.
 3. Keep the 203 false-positive controls sealed; exact and normalized canonical overlap is zero, but partial-content/semantic similarity remains untested.
 4. Complete independent rights/privacy review for LLMail and any other candidate source. Raw LLMail files were downloaded only ephemerally in CI for aggregate analysis; raw rows were not committed or uploaded as artifacts.
-5. Perform human D-018 review and trust-boundary mapping. Publisher `attack_attempt` and objective outcomes are not AdaptShield labels.
+5. Generate the 960-row Boundary Pairs train+validation review worksheet with `python scripts/audit_boundary_pairs_candidate.py`; follow `docs/D018_HUMAN_REVIEW_GUIDE.md` and `docs/LABEL_POLICY.md`. Keep the 240-row source-test partition sealed. Complete human D-018 review and trust-boundary mapping. Publisher labels are not AdaptShield labels.
 6. Convert only reviewed/eligible rows to D-019 and create a class-stratified group manifest only after label support is evidenced.
 7. Freeze model and threshold before any one-time frozen-test evaluation.
 
