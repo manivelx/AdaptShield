@@ -24,6 +24,22 @@ The current implementation is a small classical-ML prototype. Do not represent p
 
 Re-check all of these facts against GitHub before acting. This section is a handoff snapshot, not a substitute for live inspection.
 
+## Current Phase 1 follow-up
+
+The LLMail full-corpus grouping and aggregate audit implementation is complete and integrated into the PR #7 feature branch. The combined team-plus-exact-content graph is rejected. The current candidate policy excludes incomplete subject/body rows, quarantines every exact subject/body hash reused across multiple team IDs, and groups remaining rows by team ID. The diagnostic allocation is not an approved split.
+
+Next Phase 1 tasks, in order:
+
+1. Re-check CI on the exact current PR #7 head after the latest runtime-threshold, evaluation-licence-evidence, and documentation updates.
+2. Review whether LLMail `team_id` is stable and semantically suitable across Phase 1 and Phase 2.
+3. Keep the 203 false-positive controls sealed; exact and normalized canonical overlap is zero, but partial-content/semantic similarity remains untested.
+4. Complete independent rights/privacy review for LLMail and any other candidate source. Raw LLMail files were downloaded only ephemerally in CI for aggregate analysis; raw rows were not committed or uploaded as artifacts.
+5. Perform human D-018 review and trust-boundary mapping. Publisher `attack_attempt` and objective outcomes are not AdaptShield labels.
+6. Convert only reviewed/eligible rows to D-019 and create a class-stratified group manifest only after label support is evidenced.
+7. Freeze model and threshold before any one-time frozen-test evaluation.
+
+Other sources remain candidate-only or on hold according to `docs/TRAINING_SOURCE_DECISION.md`. Horizon remains evaluation-only pending formal use approval and D-018 review. No external dataset is currently training-approved.
+
 ## Phase sequence
 
 Follow [ROADMAP.md](ROADMAP.md) in order:
