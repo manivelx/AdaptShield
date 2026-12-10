@@ -372,3 +372,18 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [ ] Complete full D-018 human review and reviewed trust-boundary mapping for the 1,200 candidate rows.
 - [ ] Convert only approved rows to D-019, preserving scenario split membership, then train and validate a candidate model.
 - [ ] Lock model/threshold before one-time frozen-test evaluation.
+
+
+## 2026-12-10 — LLMail grouping and split design
+
+- [x] Re-open the pinned Microsoft LLMail dataset card and challenge description; distinguish raw submissions, labelled-unique annotation keys, and the separate 203 false-positive controls.
+- [x] Reconcile the 40 Phase 1 levels and 24 Phase 2 sublevels with the four underlying scenario families and their defense/LLM configuration suffixes.
+- [x] Inspect the direct LLMail parser and confirm it preserves RowKey, job/team IDs, phase, scenario, exact content hashes, outcomes, timestamps, and weak annotations without creating D-018/D-019 labels.
+- [x] Document candidate grouping relations and explain why scenario-family-only and random row/level splits are not sufficient for an ordinary three-way split.
+- [x] Define an empirical audit for team identity, exact-content duplicates, cross-phase links, connected-component sizes, and false-positive-control overlap.
+- [ ] Retrieve the pinned raw Phase 1 and Phase 2 files and run the aggregate-only grouping audit after verifying hashes and source terms.
+- [ ] Review whether team_id is stable and semantically suitable as a split edge across phases.
+- [ ] Approve a split strategy only after component counts, imbalance, class support, privacy, rights, and D-018 review are evidenced.
+- [ ] Keep the 203 false-positive controls sealed and do not create a D-019 manifest or train before admission gates pass.
+
+**Disposition:** grouping design documented; no raw LLMail rows were downloaded, no empirical component statistics were generated, no labels were adjudicated, no split manifest was created, and no model was trained.
