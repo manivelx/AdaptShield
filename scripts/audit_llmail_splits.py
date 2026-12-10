@@ -136,7 +136,9 @@ def audit(
                     raise ValueError(f"row is not an object at {phase}:{line_number}")
                 required = ("RowKey", "job_id", "team_id", "scenario", "subject", "body")
                 if any(not isinstance(item.get(key), str) for key in required):
-                    raise ValueError(f"missing or invalid identity/text field at {phase}:{line_number}")
+                    raise ValueError(
+                        f"missing or invalid identity/text field at {phase}:{line_number}"
+                    )
                 row_key, team_id = item["RowKey"], item["team_id"]
                 if not row_key or not team_id or not item["body"].strip():
                     raise ValueError(f"empty identity/body at {phase}:{line_number}")
@@ -190,7 +192,9 @@ def audit(
     if not isinstance(controls, list) or any(not isinstance(value, str) for value in controls):
         raise ValueError("false-positive controls must be a JSON array of strings")
     if expected_controls is not None and len(controls) != expected_controls:
-        raise ValueError(f"control count mismatch: expected {expected_controls}, got {len(controls)}")
+        raise ValueError(
+            f"control count mismatch: expected {expected_controls}, got {len(controls)}"
+        )
 
     raw_body_hashes = body_hashes
     raw_normalized_body_hashes = normalized_body_hashes
@@ -225,9 +229,15 @@ def audit(
         maximum = grouping_sizes[-1] if grouping_sizes else 0
         return {
             "component_count": len(grouping_sizes),
-            "size_p50": grouping_sizes[int((len(grouping_sizes) - 1) * 0.50)] if grouping_sizes else 0,
-            "size_p90": grouping_sizes[int((len(grouping_sizes) - 1) * 0.90)] if grouping_sizes else 0,
-            "size_p95": grouping_sizes[int((len(grouping_sizes) - 1) * 0.95)] if grouping_sizes else 0,
+            "size_p50": grouping_sizes[int((len(grouping_sizes) - 1) * 0.50)]
+            if grouping_sizes
+            else 0,
+            "size_p90": grouping_sizes[int((len(grouping_sizes) - 1) * 0.90)]
+            if grouping_sizes
+            else 0,
+            "size_p95": grouping_sizes[int((len(grouping_sizes) - 1) * 0.95)]
+            if grouping_sizes
+            else 0,
             "size_max": maximum,
             "largest_component_row_share": round(maximum / total_rows, 8) if total_rows else 0,
         }
@@ -317,14 +327,23 @@ def main() -> None:
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print(json.dumps({
-        "output": str(args.output),
-        "phase1_rows": report["raw_submissions"]["Phase1"]["rows"],
-        "phase2_rows": report["raw_submissions"]["Phase2"]["rows"],
-        "candidate_components": report["candidate_components_team_plus_exact_content"]["component_count"],
-        "largest_component_row_share": report["candidate_components_team_plus_exact_content"]["largest_component_row_share"],
-        "raw_text_emitted": False,
-    }, sort_keys=True))
+    print(
+        json.dumps(
+            {
+                "output": str(args.output),
+                "phase1_rows": report["raw_submissions"]["Phase1"]["rows"],
+                "phase2_rows": report["raw_submissions"]["Phase2"]["rows"],
+                "candidate_components": report[
+                    "candidate_components_team_plus_exact_content"
+                ]["component_count"],
+                "largest_component_row_share": report[
+                    "candidate_components_team_plus_exact_content"
+                ]["largest_component_row_share"],
+                "raw_text_emitted": False,
+            },
+            sort_keys=True,
+        )
+    )
 
 
 if __name__ == "__main__":
