@@ -75,7 +75,7 @@ Revalidate this against live GitHub before acting.
 
 ### Next work, in order
 
-1. Verify latest CI on the exact current PR #7 head after the latest code and documentation updates.
+1. Keep CI green; the latest code head passed push/PR runs #1145/#1146 (202 tests). Rerun after any code or workflow changes.
 2. Continue focused review of the full PR #7 diff, especially dataset adapters, D-019 training, evaluation manifests, and runtime model loading.
 3. Review whether LLMail `team_id` is stable across Phase 1 and Phase 2.
 4. Assess partial-content/semantic overlap for the sealed controls without exposing raw control text.
