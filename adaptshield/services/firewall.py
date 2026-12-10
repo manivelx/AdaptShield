@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 from adaptshield.core.config import settings
 from adaptshield.core.models import ConversationAssessment, ConversationInput
 from adaptshield.services.detector import ThreatDetector
@@ -8,7 +10,10 @@ from adaptshield.services.rule_generator import RuleGenerator
 
 class FirewallService:
     def __init__(self) -> None:
-        self._detector = ThreatDetector()
+        if settings.trusted_model_path:
+            self._detector = ThreatDetector.from_trusted_artifact(Path(settings.trusted_model_path))
+        else:
+            self._detector = ThreatDetector()
         self._rule_generator = RuleGenerator()
 
     def assess(self, payload: ConversationInput) -> ConversationAssessment:
@@ -22,8 +27,16 @@ class FirewallService:
             signal.model_copy(update={"turn_index": signal.turn_index + window_start})
             for signal in detection.signals
         ]
-        flagged = detection.score >= settings.threat_threshold
-        rule = self._rule_generator.generate(payload.conversation_id, signals) if flagged else None
+        has_assessable_content = any(
+            turn.content.strip()
+            and (
+                (turn.role == "user" and turn.trust_boundary in {None, "user_supplied"})
+                or turn.trust_boundary in {"untrusted_external", "tool_output"}
+            )
+            for turn in windowed_turns
+        )
+        flagged = has_assessable_content and detection.score >= self._detector.threshold
+        rule = self._rule_generator.generate(signals) if flagged else None
         return ConversationAssessment(
             conversation_id=payload.conversation_id,
             threat_score=detection.score,

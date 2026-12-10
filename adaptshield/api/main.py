@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 
-from adaptshield.api.routes.health import router as health_router
 from adaptshield.api.routes.conversations import router as conversations_router
+from adaptshield.api.routes.health import router as health_router
 from adaptshield.core.config import settings
 
 
