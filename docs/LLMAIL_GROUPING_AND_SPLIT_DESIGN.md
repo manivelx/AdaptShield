@@ -125,3 +125,24 @@ Run on the pinned raw files after source retrieval and checksum verification. Th
 - AdaptShield schema and review metadata: `docs/DATASET_SCHEMA.md`
 
 The source card declares MIT. This is recorded as the publisher's declaration only; the project's independent rights/privacy review remains pending.
+
+
+## 9. Reproducible aggregate audit implementation
+
+The branch adds `scripts/audit_llmail_splits.py`. It streams each raw JSONL file, validates RowKey uniqueness, required fields, objective schema, and phase/level suffixes, then computes hashes and candidate connected components without writing email text or raw team IDs to the report. It reports team and exact-content overlap across phases, per-phase scenario/level composition, component-size quantiles and maximum share, and exact/normalized body overlap with the false-positive controls.
+
+The audit uses team identity and exact canonical subject/body identity as candidate graph edges. Normalized text is diagnostic only and does not create grouping edges. The output explicitly states that component feasibility is not class-stratification feasibility and does not create D-018 labels, D-019 records, a split manifest, or training data.
+
+A manually triggered GitHub Actions workflow, `.github/workflows/llmail-aggregate-audit.yml`, downloads only the two pinned raw submissions files and the separate false-positive control file at the immutable source revision, computes local SHA-256 checksums, runs the audit, and retains only the aggregate JSON report and checksum text as a short-lived artifact. Raw downloaded data is not uploaded as an artifact.
+
+Run locally after downloading the three source files:
+
+```bash
+python scripts/audit_llmail_splits.py \
+  --phase1 /path/to/raw_submissions_phase1.jsonl \
+  --phase2 /path/to/raw_submissions_phase2.jsonl \
+  --controls /path/to/emails_for_fp_tests.json \
+  --output llmail-aggregate-audit.json
+```
+
+Published row-count checks are enabled by default. The explicit `--skip-published-count-checks` option is intended only for small synthetic fixtures. The audit still requires an actual full-corpus run before any split decision can be made.
