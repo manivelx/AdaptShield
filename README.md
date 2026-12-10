@@ -19,12 +19,15 @@ The repository currently contains an offline classical-ML prototype:
 - **Local classifier:** word and character TF-IDF features with logistic regression.
 - **Local training:** trains from the bundled JSONL examples; no hosted model API is used.
 - **Conversation input:** Pydantic models validate conversation IDs, roles, turn counts, and content length.
-- **User-turn analysis:** the current classifier uses user-authored turns and excludes system, developer, assistant, and tool turns from classifier text.
+- **Trust-boundary analysis:** inference includes user-supplied, explicitly untrusted external, and explicitly marked tool-output turns; trusted system/developer and assistant-generated turns are excluded from classifier text.
 - **Signals:** a small set of explicit phrase patterns can attach turn-level evidence; otherwise a learned-pattern signal may be emitted when the model score crosses the configured threshold.
 - **API:** POST /analyze and GET /health.
 - **Rule drafting:** a flagged assessment can produce an explicitly non-executable text draft requiring human review. It does not block traffic, log events, or retrain a model.
 - **Synthetic evaluation:** a separate small synthetic fixture runner reports confusion counts, precision, recall, and F1; independence from the training distribution has not been established.
-- **Tests and CI:** the current GitHub Actions quality workflow passed on PR #7 head `184844b18a90d8f9cb65b0869e3c47848b4a84cb` (push run #359 and PR run #360): 55 tests passed, dependency audit reported no known vulnerabilities, and training, synthetic evaluation, and package builds completed. Synthetic fixture metrics are not real-world performance.
+- **Trusted model artifacts:** the service loads a serialized model only when `ADAPTSHIELD_TRUSTED_MODEL_PATH` explicitly points to a trusted local artifact; the runtime honors the threshold embedded in that artifact.
+- **Dataset admission:** candidate adapters and a fail-closed D-019 training workflow exist, but external rows remain non-training-eligible until label, privacy, and licence reviews are approved.
+- **LLMail audit:** 461,640 pinned Microsoft challenge submissions were processed using aggregate-only output. Combined team/content grouping was rejected; a team-group candidate after incomplete-content exclusion and cross-team duplicate quarantine remains under review. No LLMail training has occurred.
+- **Tests and CI:** the latest GitHub Actions quality workflow passed on the current `feat/compute-quality-gates` branch for both push and PR events (run #1121 and #1122): **201 tests passed**, dependency audit and licence inventory completed, CPU smoke training and synthetic evaluation completed, and source/wheel builds succeeded. These checks validate the research pipeline, not real-world detector performance.
 
 ### Current data and evaluation limits
 
@@ -102,7 +105,7 @@ See ROADMAP.md for the staged plan and acceptance gates. The current API and det
 
 - The bundled dataset is small and synthetic.
 - The current model is a binary classifier; it does not provide a validated multi-class attack taxonomy.
-- The current classifier does not yet implement explicit trust/provenance labels for retrieved or tool content.
+- The current schema and inference path support explicit trust-boundary metadata for user-supplied, external, and tool-output content; real-world dataset admission and human review remain incomplete.
 - Conversation-level escalation, split-payload reconstruction, and a Red/Blue training loop are not implemented.
 - Rule generation currently creates a text draft; there is no strict rule parser, review database, or enforcement integration.
 - No frozen benchmark, cross-source result, calibration study, or production latency benchmark is published.
