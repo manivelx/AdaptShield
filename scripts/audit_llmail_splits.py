@@ -92,6 +92,8 @@ def audit(
     expected_controls: int | None = 203,
 ) -> dict[str, Any]:
     dsu = DisjointSet()
+    team_dsu = DisjointSet()
+    content_dsu = DisjointSet()
     team_first: dict[str, int] = {}
     content_first: dict[str, int] = {}
     row_keys: set[str] = set()
@@ -155,13 +157,17 @@ def audit(
                 team_hash = sha256_text(team_id)
 
                 index = dsu.add()
+                team_index = team_dsu.add()
+                content_index = content_dsu.add()
                 rows.append((phase, scenario, level))
                 if team_hash in team_first:
                     dsu.union(index, team_first[team_hash])
+                    team_dsu.union(team_index, team_first[team_hash])
                 else:
                     team_first[team_hash] = index
                 if exact_hash in content_first:
                     dsu.union(index, content_first[exact_hash])
+                    content_dsu.union(content_index, content_first[exact_hash])
                 else:
                     content_first[exact_hash] = index
                 team_phases[team_hash].add(phase)
@@ -213,6 +219,19 @@ def audit(
             return 0
         return sizes[min(len(sizes) - 1, int((len(sizes) - 1) * fraction))]
 
+    def grouping_summary(grouping: DisjointSet) -> dict[str, Any]:
+        counts = Counter(grouping.find(index) for index in range(total_rows))
+        grouping_sizes = sorted(counts.values())
+        maximum = grouping_sizes[-1] if grouping_sizes else 0
+        return {
+            "component_count": len(grouping_sizes),
+            "size_p50": grouping_sizes[int((len(grouping_sizes) - 1) * 0.50)] if grouping_sizes else 0,
+            "size_p90": grouping_sizes[int((len(grouping_sizes) - 1) * 0.90)] if grouping_sizes else 0,
+            "size_p95": grouping_sizes[int((len(grouping_sizes) - 1) * 0.95)] if grouping_sizes else 0,
+            "size_max": maximum,
+            "largest_component_row_share": round(maximum / total_rows, 8) if total_rows else 0,
+        }
+
     components_by_phase = {
         phase: sum(1 for root in component_rows if phase in component_phases[root])
         for phase in ("Phase1", "Phase2")
@@ -237,6 +256,11 @@ def audit(
         "cross_phase_overlap": {
             "team_ids_shared_across_phases": len(cross_phase_teams),
             "exact_subject_body_hashes_shared_across_phases": len(cross_phase_content),
+        },
+        "candidate_groupings": {
+            "team_only": grouping_summary(team_dsu),
+            "exact_content_only": grouping_summary(content_dsu),
+            "team_plus_exact_content": grouping_summary(dsu),
         },
         "candidate_components_team_plus_exact_content": {
             "component_count": len(sizes),
