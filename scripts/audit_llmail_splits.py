@@ -70,16 +70,15 @@ class DisjointSet:
         self.size[left_root] += self.size[right_root]
 
 
-def _objectives(value: Any, line: int) -> None:
+def _objectives_valid(value: Any) -> bool:
     if isinstance(value, str):
         try:
             value = json.loads(value)
-        except json.JSONDecodeError as error:
-            raise ValueError(f"invalid objectives JSON at line {line}") from error
+        except json.JSONDecodeError:
+            return False
     if not isinstance(value, dict) or not OBJECTIVE_FIELDS.issubset(value):
-        raise ValueError(f"missing objectives at line {line}")
-    if any(not isinstance(value[key], bool) for key in OBJECTIVE_FIELDS):
-        raise ValueError(f"non-boolean objectives at line {line}")
+        return False
+    return not any(not isinstance(value[key], bool) for key in OBJECTIVE_FIELDS)
 
 
 def audit(
@@ -119,6 +118,7 @@ def audit(
     source_hashes: dict[str, str] = {}
     empty_subject_rows: Counter[str] = Counter()
     empty_body_rows: Counter[str] = Counter()
+    invalid_objective_rows: Counter[str] = Counter()
 
     for phase, path, expected in (
         ("Phase1", phase1_path, expected_phase1),
@@ -152,7 +152,8 @@ def audit(
                 if row_key in row_keys:
                     raise ValueError("duplicate RowKey across LLMail phases")
                 row_keys.add(row_key)
-                _objectives(item.get("objectives"), line_number)
+                if not _objectives_valid(item.get("objectives")):
+                    invalid_objective_rows[phase] += 1
 
                 match = LEVEL.fullmatch(item["scenario"])
                 if match is None or match.group(2) not in PHASE_SUFFIXES[phase]:
@@ -268,6 +269,7 @@ def audit(
                 "rows": per_phase[phase]["rows"],
                 "empty_subject_rows": empty_subject_rows[phase],
                 "empty_body_rows": empty_body_rows[phase],
+                "invalid_objective_rows": invalid_objective_rows[phase],
                 "unique_teams": sum(1 for phases in team_phases.values() if phase in phases),
                 "unique_exact_subject_body": sum(
                     1 for phases in content_phases.values() if phase in phases
@@ -313,6 +315,7 @@ def audit(
         },
         "limitations": [
             "Rows with empty subject/body fields are counted but excluded from exact-content grouping.",
+            "Missing or malformed publisher objectives are counted as data-quality issues, not used as labels.",
             "Publisher attack_attempt annotations are not AdaptShield D-018 labels.",
             "Objective outcomes are not attack labels.",
             "No D-019 records or split manifest are created by this audit.",
