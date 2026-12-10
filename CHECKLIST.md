@@ -392,7 +392,8 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [ ] Review whether team_id is stable and semantically suitable as a split edge across phases.
 - [x] Complete post-quarantine team-only size/group report and aggregate scenario composition.
 - [x] Produce size/scenario-only 70/15/15 group assignment diagnostic (312,710 train / 71,069 validation / 74,278 test); explicitly not a manifest and no class stratification.
-- [ ] Parse the 203 false-positive controls into subject/body form and repeat overlap checks; current whole-entry-to-body comparison is narrow and inconclusive.
+- [x] Parse all 203 false-positive controls using the canonical Subject/Body key and verify exact plus NFKC/whitespace/case-normalized overlap (zero matches).
+- [ ] Assess partial-content or semantic similarity between sealed controls and raw submissions without exposing control text.
 - [ ] Complete class-stratified split feasibility after D-018 labels exist.
 - [ ] Approve a split strategy only after component counts, imbalance, class support, privacy, rights, and D-018 review are evidenced.
 - [ ] Keep the 203 false-positive controls sealed and do not create a D-019 manifest or train before admission gates pass.
