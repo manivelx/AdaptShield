@@ -170,7 +170,10 @@ Source SHA-256 values:
 
 The audit found **727** exact subject/body hashes reused by more than one team, covering **2,983** raw rows. There were **16** team IDs and **37** exact subject/body hashes shared between phases.
 
-A new candidate is team-group splitting with a strict quarantine: remove every occurrence of an exact subject/body hash that appears under multiple team IDs, then split the remaining records by team ID. This prevents exact cross-team content from crossing partitions without joining all teams into one connected component. It remains a candidate until the full audit reports the post-quarantine row/group distribution and reviewed labels provide class support. Do not silently deduplicate or drop these rows from the source; preserve their source lineage and quarantine disposition.
+A new candidate is team-group splitting with a strict quarantine: remove every occurrence of an exact subject/body hash that appears under multiple team IDs, then split the remaining records by team ID. This prevents exact cross-team content from crossing partitions without joining all teams into one connected component. Do not silently deduplicate or drop these rows from the source; preserve their source lineage and quarantine disposition.
+
+
+The quarantine feasibility pass removed **2,983 rows** (2,871 Phase 1; 112 Phase 2), leaving **458,657 rows across 302 team groups**. Post-quarantine team sizes: median 44, P90 1,930, P95 5,794, maximum 53,160. This removes the observed exact cross-team content links without creating the giant transitive component. It is still only a size/group diagnostic; class-stratified split feasibility and human-reviewed label support remain untested.
 
 ### 10.2 Source quality and phase coverage
 
