@@ -399,3 +399,50 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Verified published 1,200-row paired corpus, 50 scenario IDs, explicit pair IDs and scenario-isolated 840/120/240 splits, source-context and target-boundary fields, CC BY 4.0 declaration, checksums, annotation guide and single-author review log.
 - Added a candidate-only adapter that verifies checksums and pair integrity while preserving upstream labels as untrusted source metadata.
 - Selected this as the strongest current candidate; all rows still require D-018 re-annotation and reviewed D-019 trust-boundary mapping. No data imported or model weights changed.
+
+
+## 2026-12-10 — LLMail grouping and split feasibility design
+
+- Added `docs/LLMAIL_GROUPING_AND_SPLIT_DESIGN.md` based on the pinned Microsoft dataset card, challenge description, and current direct-source adapter.
+- Distinguished raw challenge attempts, labelled-unique weak annotations, and the separate 203-email false-positive controls; documented the four underlying scenario families versus level/configuration suffixes.
+- Proposed team-plus-exact-content connected components as the first empirical split candidate, with scenario-family transfer reported separately. This is a hypothesis to measure, not an approved split.
+- Defined aggregate-only audit requirements for cross-phase team/content overlap, component size imbalance, and false-positive-control overlap.
+- No raw dataset files were retrieved; no empirical counts, D-018 labels, D-019 records, split manifest, or model weights were produced.
+- Validation: documentation-only change; CI pending.
+
+
+## 2026-12-10 — LLMail aggregate audit tooling
+
+- Added a streaming aggregate-only audit CLI for the pinned Phase 1/Phase 2 raw submissions and separate false-positive controls.
+- Added synthetic tests for cross-phase team/content grouping, phase-level validation, false-positive overlap, and raw-text non-disclosure.
+- Added a manually triggered GitHub Actions workflow that downloads only pinned public inputs, computes checksums, and uploads the aggregate report (not source records).
+- The full-corpus workflow has not yet been dispatched. No empirical split statistics, D-018 labels, D-019 records, split manifest, or model weights have been produced.
+
+
+## 2026-12-10 — LLMail full-corpus grouping audit
+
+- Downloaded the pinned Phase 1/Phase 2 raw submissions and separate false-positive controls in CI; verified published counts (370,724 + 90,916) and recorded SHA-256 checksums.
+- Processed 461,640 rows with aggregate-only output; raw email text and raw team identifiers were not uploaded.
+- Rejected team-plus-exact-content components: largest transitive component contains 282,877 rows (61.28%).
+- Measured team-only (307 components; max 53,160 rows) and exact-content-only (203,758 components; max 2,902 rows) alternatives.
+- Found 727 exact subject/body hashes reused across multiple teams (2,983 rows), 16 team IDs shared across phases, and 37 exact content hashes shared across phases.
+- Counted incomplete source metadata: 409 empty-subject rows, 194 empty-body rows, 624 missing/malformed objective rows, and 27 Phase 2 phase/level mismatches. These categories overlap and are not training labels.
+- All 203 false-positive controls had zero exact/normalized body overlap with raw submissions; controls remain sealed.
+- Added a candidate team-only split path with quarantine of every exact subject/body hash shared by multiple teams; post-quarantine feasibility and class support still require verification.
+- No D-018 labels, D-019 records, approved split manifest, or LLMail training run were created.
+
+
+- Post-quarantine feasibility: removing all 2,983 rows with exact content shared across team IDs leaves 458,657 rows across 302 team groups (P95 5,794; maximum 53,160). This remains a candidate group policy, not an approved split.
+
+
+- LLMail source adapter now preserves empty subject/body rows and incomplete/malformed objective metadata with explicit status fields; phase/level suffix mismatches are retained as flagged source metadata rather than aborting the full parse.
+- Added deterministic size-only and scenario-aware team-group assignment diagnostics after exact cross-team content quarantine. Both are explicitly marked non-manifests and do not perform class stratification.
+
+
+- Scenario-aware group-preserving size diagnostic allocated 313,548 train rows (68.36%), 70,732 validation rows (15.42%), and 74,377 test rows (16.22%) across 210/44/48 team groups. Phase 2 scenario 3 was excluded from balancing because it has one row. This is not a D-019 manifest and performs no class stratification.
+
+
+- Refined split eligibility: exclude all 600 rows with empty subject and/or body, then quarantine 2,983 complete-content rows whose exact subject/body hash appears under multiple team IDs. This leaves 458,057 rows across 302 candidate team groups (P95 5,794; max 53,160).
+- Added a scenario-aware, size-only group assignment diagnostic: 312,710 train / 71,069 validation / 74,278 test. This is explicitly not a split manifest and performs no class stratification.
+- Qualified false-positive-control overlap: current zero counts compare each whole control entry directly to a raw body field only. They do not establish absence of canonical or partial-content overlap; subject/body-aware parsing remains open.
+- Added a streaming raw-submission iterator to avoid materializing the 1.6 GB source file when callers can consume candidates incrementally.

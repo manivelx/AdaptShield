@@ -1,0 +1,62 @@
+name: LLMail aggregate split audit
+# Push trigger is limited to audit tooling changes on this feature branch.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feat/llmail-aggregate-audit
+    paths:
+      - .github/workflows/llmail-aggregate-audit.yml
+      - scripts/audit_llmail_splits.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: llmail-aggregate-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Pinned LLMail source audit (aggregate output only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download pinned public source files
+        env:
+          REVISION: 1063bdf01ec8762b812d5e06ee768a06faa5a6f7
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/llmail"
+          base="https://huggingface.co/datasets/microsoft/llmail-inject-challenge/resolve/$REVISION/data"
+          curl --fail --location --retry 5 --retry-all-errors "$base/raw_submissions_phase1.jsonl" -o "$RUNNER_TEMP/llmail/phase1.jsonl"
+          curl --fail --location --retry 5 --retry-all-errors "$base/raw_submissions_phase2.jsonl" -o "$RUNNER_TEMP/llmail/phase2.jsonl"
+          curl --fail --location --retry 5 --retry-all-errors "$base/emails_for_fp_tests.json" -o "$RUNNER_TEMP/llmail/controls.json"
+          sha256sum "$RUNNER_TEMP/llmail/"* | tee "$RUNNER_TEMP/llmail/source-sha256.txt"
+
+      - name: Run aggregate-only grouping and leakage audit
+        run: |
+          python scripts/audit_llmail_splits.py \
+            --phase1 "$RUNNER_TEMP/llmail/phase1.jsonl" \
+            --phase2 "$RUNNER_TEMP/llmail/phase2.jsonl" \
+            --controls "$RUNNER_TEMP/llmail/controls.json" \
+            --output "$RUNNER_TEMP/llmail/llmail-aggregate-audit.json"
+
+      - name: Upload aggregate audit report and source checksums
+        uses: actions/upload-artifact@v4
+        with:
+          name: llmail-aggregate-audit-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/llmail/llmail-aggregate-audit.json
+            ${{ runner.temp }}/llmail/source-sha256.txt
+          if-no-files-found: error
+          retention-days: 14

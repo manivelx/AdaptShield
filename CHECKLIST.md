@@ -372,3 +372,29 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [ ] Complete full D-018 human review and reviewed trust-boundary mapping for the 1,200 candidate rows.
 - [ ] Convert only approved rows to D-019, preserving scenario split membership, then train and validate a candidate model.
 - [ ] Lock model/threshold before one-time frozen-test evaluation.
+
+
+## 2026-12-10 — LLMail grouping and split design
+
+- [x] Re-open the pinned Microsoft LLMail dataset card and challenge description; distinguish raw submissions, labelled-unique annotation keys, and the separate 203 false-positive controls.
+- [x] Reconcile the 40 Phase 1 levels and 24 Phase 2 sublevels with the four underlying scenario families and their defense/LLM configuration suffixes.
+- [x] Inspect the direct LLMail parser and confirm it preserves RowKey, job/team IDs, phase, scenario, exact content hashes, outcomes, timestamps, and weak annotations without creating D-018/D-019 labels.
+- [x] Document candidate grouping relations and explain why scenario-family-only and random row/level splits are not sufficient for an ordinary three-way split.
+- [x] Define an empirical audit for team identity, exact-content duplicates, cross-phase links, connected-component sizes, and false-positive-control overlap.
+- [x] Add a streaming aggregate-only audit CLI with synthetic tests; output contains counts/hashes only and never raw email text or team IDs.
+- [x] Add a manually triggered workflow to retrieve the pinned raw Phase 1/Phase 2 files and 203 controls, compute checksums, and retain only the aggregate report.
+- [x] Retrieve the pinned raw Phase 1 and Phase 2 files plus the separate 203 controls; verify published row counts and record SHA-256 checksums.
+- [x] Run full-corpus aggregate-only grouping audit: 461,640 rows processed; source data remained out of artifacts.
+- [x] Reject team-plus-exact-content connected components (largest component 282,877 rows / 61.28%).
+- [x] Measure team-only (307 groups) and exact-content-only (203,758 groups) alternatives; identify 727 cross-team exact-content hashes affecting 2,983 rows.
+- [x] Exclude 600 rows with incomplete subject/body content, then quarantine 2,983 rows with exact content shared across teams; 458,057 rows remain across 302 team groups (P95 5,794; max 53,160).
+- [x] Record raw data-quality findings: 194 empty-body rows, 409 empty-subject rows, 624 incomplete objective rows, and 27 Phase 2 level suffix anomalies (categories overlap).
+- [ ] Review whether team_id is stable and semantically suitable as a split edge across phases.
+- [x] Complete post-quarantine team-only size/group report and aggregate scenario composition.
+- [x] Produce size/scenario-only 70/15/15 group assignment diagnostic (312,710 train / 71,069 validation / 74,278 test); explicitly not a manifest and no class stratification.
+- [ ] Parse the 203 false-positive controls into subject/body form and repeat overlap checks; current whole-entry-to-body comparison is narrow and inconclusive.
+- [ ] Complete class-stratified split feasibility after D-018 labels exist.
+- [ ] Approve a split strategy only after component counts, imbalance, class support, privacy, rights, and D-018 review are evidenced.
+- [ ] Keep the 203 false-positive controls sealed and do not create a D-019 manifest or train before admission gates pass.
+
+**Disposition:** full-corpus audit completed. Team-plus-content grouping is rejected; team-only grouping after incomplete-content exclusion and cross-team exact-content quarantine is the candidate for D-018 review. No labels were adjudicated, no split manifest was created, and no LLMail model was trained.
