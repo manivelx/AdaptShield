@@ -348,20 +348,22 @@ def audit(
         team_scenarios = clean_team_scenario_counts[team_hash]
         candidate_costs: dict[str, float] = {}
         for name in split_targets:
-            total_after = scenario_aware_rows[name] + team_size
-            total_target = split_target_rows[name]
-            cost = 0.25 * ((total_after - total_target) / total_target) ** 2
+            total_fill = scenario_aware_rows[name] / split_target_rows[name]
             group_target = len(clean_team_row_counts) * split_targets[name]
-            cost += 0.01 * (
-                (scenario_aware_groups[name] + 1 - group_target) / group_target
-            ) ** 2
-            for scenario in balanced_scenarios:
+            group_fill = scenario_aware_groups[name] / group_target
+            scenario_fill = 0.0
+            scenario_weight = 0.0
+            for scenario, team_scenario_rows in team_scenarios.items():
+                if scenario not in balanced_scenarios:
+                    continue
                 target = scenario_target_rows[scenario][name]
-                after = scenario_aware_scenarios[name][scenario] + team_scenarios.get(
-                    scenario, 0
-                )
-                cost += ((after - target) / target) ** 2
-            candidate_costs[name] = cost
+                scenario_fill += (
+                    team_scenario_rows / team_size
+                ) * (scenario_aware_scenarios[name][scenario] / target)
+                scenario_weight += team_scenario_rows / team_size
+            if scenario_weight:
+                scenario_fill /= scenario_weight
+            candidate_costs[name] = total_fill + 0.5 * scenario_fill + 0.05 * group_fill
         selected = min(candidate_costs, key=candidate_costs.get)
         scenario_aware_rows[selected] += team_size
         scenario_aware_groups[selected] += 1
