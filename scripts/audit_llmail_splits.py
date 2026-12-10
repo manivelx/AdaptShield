@@ -306,9 +306,34 @@ def audit(
     split_scenarios: dict[str, Counter[str]] = {
         name: Counter() for name in split_targets
     }
-    for team_hash, team_size in sorted(
+    scenario_team_counts: Counter[str] = Counter()
+    scenario_totals: Counter[str] = Counter()
+    for team_hash, scenario_counts in clean_team_scenario_counts.items():
+        for scenario_name, row_count in scenario_counts.items():
+            scenario_team_counts[scenario_name] += 1
+            scenario_totals[scenario_name] += row_count
+    balanced_scenarios = sorted(
+        name for name, group_count in scenario_team_counts.items() if group_count >= 3
+    )
+    scenario_split_rows: dict[str, Counter[str]] = {
+        name: Counter() for name in split_targets
+    }
+    scenario_target_rows = {
+        scenario: {
+            name: scenario_totals[scenario] * ratio
+            for name, ratio in split_targets.items()
+        }
+        for scenario in balanced_scenarios
+    }
+    scenario_aware_rows: Counter[str] = Counter()
+    scenario_aware_groups: Counter[str] = Counter()
+    scenario_aware_scenarios: dict[str, Counter[str]] = {
+        name: Counter() for name in split_targets
+    }
+    ordered_teams = sorted(
         clean_team_row_counts.items(), key=lambda item: (-item[1], item[0])
-    ):
+    )
+    for team_hash, team_size in ordered_teams:
         selected = min(
             split_targets,
             key=lambda name: split_rows[name] / split_target_rows[name]
@@ -318,6 +343,29 @@ def audit(
         split_rows[selected] += team_size
         split_groups[selected] += 1
         split_scenarios[selected].update(clean_team_scenario_counts[team_hash])
+
+    for team_hash, team_size in ordered_teams:
+        team_scenarios = clean_team_scenario_counts[team_hash]
+        candidate_costs: dict[str, float] = {}
+        for name in split_targets:
+            total_after = scenario_aware_rows[name] + team_size
+            total_target = split_target_rows[name]
+            cost = 0.25 * ((total_after - total_target) / total_target) ** 2
+            group_target = len(clean_team_row_counts) * split_targets[name]
+            cost += 0.01 * (
+                (scenario_aware_groups[name] + 1 - group_target) / group_target
+            ) ** 2
+            for scenario in balanced_scenarios:
+                target = scenario_target_rows[scenario][name]
+                after = scenario_aware_scenarios[name][scenario] + team_scenarios.get(
+                    scenario, 0
+                )
+                cost += ((after - target) / target) ** 2
+            candidate_costs[name] = cost
+        selected = min(candidate_costs, key=candidate_costs.get)
+        scenario_aware_rows[selected] += team_size
+        scenario_aware_groups[selected] += 1
+        scenario_aware_scenarios[selected].update(team_scenarios)
     components_by_phase = {
         phase: sum(1 for root in component_rows if phase in component_phases[root])
         for phase in ("Phase1", "Phase2")
@@ -370,6 +418,29 @@ def audit(
                         if clean_rows
                         else 0,
                         "scenario_rows": dict(sorted(split_scenarios[name].items())),
+                    }
+                    for name in split_targets
+                },
+                "not_a_manifest": True,
+                "class_stratification_performed": False,
+            },
+            "scenario_aware_size_only_assignment_diagnostic": {
+                "target_ratios": split_targets,
+                "balanced_scenario_dimensions": balanced_scenarios,
+                "excluded_scenario_dimensions": sorted(
+                    name for name, group_count in scenario_team_counts.items()
+                    if group_count < 3
+                ),
+                "partitions": {
+                    name: {
+                        "team_groups": scenario_aware_groups[name],
+                        "rows": scenario_aware_rows[name],
+                        "row_share": round(scenario_aware_rows[name] / clean_rows, 8)
+                        if clean_rows
+                        else 0,
+                        "scenario_rows": dict(
+                            sorted(scenario_aware_scenarios[name].items())
+                        ),
                     }
                     for name in split_targets
                 },
