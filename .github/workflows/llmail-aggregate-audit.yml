@@ -6,6 +6,7 @@ on:
   push:
     branches:
       - feat/llmail-aggregate-audit
+      - feat/compute-quality-gates
     paths:
       - .github/workflows/llmail-aggregate-audit.yml
       - scripts/audit_llmail_splits.py
