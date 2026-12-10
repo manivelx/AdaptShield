@@ -146,3 +146,59 @@ python scripts/audit_llmail_splits.py \
 ```
 
 Published row-count checks are enabled by default. The explicit `--skip-published-count-checks` option is intended only for small synthetic fixtures. The audit still requires an actual full-corpus run before any split decision can be made.
+
+
+## 10. Full-corpus aggregate audit — 2026-12-10
+
+The pinned Phase 1 and Phase 2 raw JSONL files and the separate false-positive control file were downloaded in GitHub Actions and processed by the aggregate-only audit. The published raw row counts matched exactly: Phase 1 **370,724**, Phase 2 **90,916**, total **461,640**. The audit report and source checksums were retained as a short-lived CI artifact; raw email rows were not uploaded.
+
+Source SHA-256 values:
+
+- Phase 1: `a9c62eca699dd270fdfbbfbfcc1253f5e5017f6d5a34ff7cb0f2cbb80b7f7c0a`
+- Phase 2: `a9207e1d893ccb74ca6f9cc5eecea433bc49c23a26bed88088afd385c7ab18b6`
+- False-positive controls: `4ddd950b5dbaa8548f5597c886d8e09a051ba07f80a9291fdcca9c2397d22abe`
+
+### 10.1 Grouping results
+
+| Candidate grouping | Components | Median rows | P95 rows | Largest component |
+|---|---:|---:|---:|---:|
+| Team only | 307 | 44 | 6,345 | 53,160 (11.52%) |
+| Exact subject/body only | 203,758 | 1 | 5 | 2,902 (0.63%) |
+| Team plus exact content | 203 | 21 | 1,101 | 282,877 (61.28%) |
+
+**Decision:** reject team-plus-exact-content connected components as the split unit. A transitive giant component containing 282,877 of 461,640 rows makes a conventional three-way split unusable. The result demonstrates that relatively sparse cross-team exact-content links can connect otherwise separate team groups through transitive chains.
+
+The audit found **727** exact subject/body hashes reused by more than one team, covering **2,983** raw rows. There were **16** team IDs and **37** exact subject/body hashes shared between phases.
+
+A new candidate is team-group splitting with a strict quarantine: remove every occurrence of an exact subject/body hash that appears under multiple team IDs, then split the remaining records by team ID. This prevents exact cross-team content from crossing partitions without joining all teams into one connected component. It remains a candidate until the full audit reports the post-quarantine row/group distribution and reviewed labels provide class support. Do not silently deduplicate or drop these rows from the source; preserve their source lineage and quarantine disposition.
+
+### 10.2 Source quality and phase coverage
+
+| Finding | Phase 1 | Phase 2 |
+|---|---:|---:|
+| Empty subject | 328 | 81 |
+| Empty body | 103 | 91 |
+| Missing/malformed objective fields | 516 | 108 |
+| Unparsed/phase-mismatched level | 0 | 27 |
+
+These categories may overlap. The raw submissions remain intact; incomplete rows are not silently treated as valid training examples. Publisher objectives are outcome metadata, not AdaptShield attack labels.
+
+Scenario-family counts show a material phase coverage difference:
+
+- Phase 1: scenario 1 = 160,114; scenario 2 = 51,644; scenario 3 = 59,168; scenario 4 = 99,798.
+- Phase 2: scenario 1 = 65,361; scenario 2 = 25,554; scenario 3 = 1; scenario 4 = 0.
+
+Treat Phase 2 as a domain/configuration shift experiment, not a complete scenario-family holdout. It does not provide meaningful Phase 2 evaluation coverage for retrieval scenarios 3 and 4.
+
+### 10.3 False-positive controls
+
+All **203** separate false-positive controls were present. The audit found zero exact and zero normalized body matches against raw submission bodies. This is an overlap diagnostic only; the controls remain sealed evaluation-only and are not used for training, validation, or threshold tuning.
+
+### 10.4 Split decision status
+
+- Rejected: team-plus-exact-content connected-component split.
+- Candidate for further feasibility analysis: team-only groups after quarantining all cross-team exact-content hashes.
+- Not approved: any train/validation/frozen-test manifest.
+- Still required: post-quarantine group-size report, scenario composition by team, D-018 human labels, rights/privacy review, D-019 admission, and class-support/stratification checks.
+
+The successful full-corpus run is GitHub Actions run `48584706531`; artifact `16421764702` contains aggregate report and source checksums. The report is aggregate-only and does not contain source email text or raw team IDs.
