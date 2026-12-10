@@ -39,6 +39,7 @@ def test_llmail_aggregate_audit_groups_team_and_exact_content_without_leaking_te
         [
             _row("p1-1", "team-a", "level1a", "subject-a", "alpha body"),
             _row("p1-2", "team-b", "level2b", "subject-b", "beta body"),
+            _row("p1-3", "team-empty", "level3c", "subject-empty", ""),
         ],
     )
     _write_jsonl(
@@ -54,21 +55,22 @@ def test_llmail_aggregate_audit_groups_team_and_exact_content_without_leaking_te
         phase1,
         phase2,
         controls,
-        expected_phase1=2,
+        expected_phase1=3,
         expected_phase2=2,
         expected_controls=2,
     )
 
-    assert report["raw_submissions"]["Phase1"]["rows"] == 2
+    assert report["raw_submissions"]["Phase1"]["rows"] == 3
+    assert report["raw_submissions"]["Phase1"]["empty_body_rows"] == 1
     assert report["raw_submissions"]["Phase2"]["rows"] == 2
     assert report["cross_phase_overlap"]["team_ids_shared_across_phases"] == 1
     assert report["cross_phase_overlap"]["exact_subject_body_hashes_shared_across_phases"] == 1
     components = report["candidate_components_team_plus_exact_content"]
-    assert components["component_count"] == 2
+    assert components["component_count"] == 3
     assert components["components_spanning_both_phases"] == 2
-    assert report["candidate_groupings"]["team_only"]["component_count"] == 3
-    assert report["candidate_groupings"]["exact_content_only"]["component_count"] == 3
-    assert report["candidate_groupings"]["team_plus_exact_content"]["component_count"] == 2
+    assert report["candidate_groupings"]["team_only"]["component_count"] == 4
+    assert report["candidate_groupings"]["exact_content_only"]["component_count"] == 4
+    assert report["candidate_groupings"]["team_plus_exact_content"]["component_count"] == 3
     assert report["false_positive_controls"]["exact_body_matches"] == 1
     assert report["false_positive_controls"]["disposition"].startswith("sealed_")
     serialized = json.dumps(report)
