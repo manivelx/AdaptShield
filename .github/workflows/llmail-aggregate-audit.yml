@@ -2,6 +2,12 @@ name: LLMail aggregate split audit
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feat/llmail-aggregate-audit
+    paths:
+      - .github/workflows/llmail-aggregate-audit.yml
+      - scripts/audit_llmail_splits.py
 
 permissions:
   contents: read
