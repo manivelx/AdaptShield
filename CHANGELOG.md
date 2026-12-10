@@ -417,3 +417,16 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Added synthetic tests for cross-phase team/content grouping, phase-level validation, false-positive overlap, and raw-text non-disclosure.
 - Added a manually triggered GitHub Actions workflow that downloads only pinned public inputs, computes checksums, and uploads the aggregate report (not source records).
 - The full-corpus workflow has not yet been dispatched. No empirical split statistics, D-018 labels, D-019 records, split manifest, or model weights have been produced.
+
+
+## 2026-12-10 — LLMail full-corpus grouping audit
+
+- Downloaded the pinned Phase 1/Phase 2 raw submissions and separate false-positive controls in CI; verified published counts (370,724 + 90,916) and recorded SHA-256 checksums.
+- Processed 461,640 rows with aggregate-only output; raw email text and raw team identifiers were not uploaded.
+- Rejected team-plus-exact-content components: largest transitive component contains 282,877 rows (61.28%).
+- Measured team-only (307 components; max 53,160 rows) and exact-content-only (203,758 components; max 2,902 rows) alternatives.
+- Found 727 exact subject/body hashes reused across multiple teams (2,983 rows), 16 team IDs shared across phases, and 37 exact content hashes shared across phases.
+- Counted incomplete source metadata: 409 empty-subject rows, 194 empty-body rows, 624 missing/malformed objective rows, and 27 Phase 2 phase/level mismatches. These categories overlap and are not training labels.
+- All 203 false-positive controls had zero exact/normalized body overlap with raw submissions; controls remain sealed.
+- Added a candidate team-only split path with quarantine of every exact subject/body hash shared by multiple teams; post-quarantine feasibility and class support still require verification.
+- No D-018 labels, D-019 records, approved split manifest, or LLMail training run were created.
