@@ -455,3 +455,6 @@ Meaningful repository changes are recorded here. This is a development changelog
 
 - Fixed `FirewallService` to use the threshold embedded in a trusted candidate model artifact instead of always comparing against the global environment default. Added regression tests for artifact thresholds above and below the runtime default.
 - Rejected `cross_source` assignments in manual split manifests; only explicit cross-source strategies may use that partition value.
+
+
+- Evaluation manifests now require reviewer identity and timezone-aware timestamp when licence review is marked approved or rejected, matching the dataset provenance gate.
