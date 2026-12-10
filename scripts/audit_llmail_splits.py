@@ -333,9 +333,9 @@ def main() -> None:
                 "output": str(args.output),
                 "phase1_rows": report["raw_submissions"]["Phase1"]["rows"],
                 "phase2_rows": report["raw_submissions"]["Phase2"]["rows"],
-                "candidate_components": report[
-                    "candidate_components_team_plus_exact_content"
-                ]["component_count"],
+                "candidate_components": report["candidate_components_team_plus_exact_content"][
+                    "component_count"
+                ],
                 "largest_component_row_share": report[
                     "candidate_components_team_plus_exact_content"
                 ]["largest_component_row_share"],
