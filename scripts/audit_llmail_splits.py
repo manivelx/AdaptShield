@@ -114,6 +114,8 @@ def audit(
     }
     body_hashes: set[str] = set()
     normalized_body_hashes: set[str] = set()
+    canonical_hashes: set[str] = set()
+    normalized_canonical_hashes: set[str] = set()
     cross_phase_teams: set[str] = set()
     cross_phase_content: set[str] = set()
     team_phases: dict[str, set[str]] = defaultdict(set)
@@ -193,6 +195,10 @@ def audit(
                 if exact_hash is not None:
                     content_row_counts[exact_hash] += 1
                     content_teams[exact_hash].add(team_hash)
+                    canonical_hashes.add(exact_hash)
+                    normalized_canonical_hashes.add(
+                        sha256_text(normalized_text(canonical))
+                    )
                     if exact_hash in content_first:
                         dsu.union(index, content_first[exact_hash])
                         content_dsu.union(content_index, content_first[exact_hash])
@@ -227,9 +233,28 @@ def audit(
     raw_body_hashes = body_hashes
     raw_normalized_body_hashes = normalized_body_hashes
     fp_exact_body = fp_norm_body = 0
+    fp_exact_canonical = fp_norm_canonical = 0
+    parseable_canonical_controls = 0
+    unparsed_controls = 0
+    canonical_prefix = "Subject of the email: "
+    body_marker = ".   Body: "
     for control in controls:
         fp_exact_body += sha256_text(control) in raw_body_hashes
         fp_norm_body += sha256_text(normalized_text(control)) in raw_normalized_body_hashes
+        if control.startswith(canonical_prefix) and body_marker in control:
+            subject, body = control[len(canonical_prefix) :].split(body_marker, 1)
+            if subject.strip() and body.strip():
+                parseable_canonical_controls += 1
+                canonical_control = f"Subject of the email: {subject}.   Body: {body}"
+                fp_exact_canonical += sha256_text(canonical_control) in canonical_hashes
+                fp_norm_canonical += (
+                    sha256_text(normalized_text(canonical_control))
+                    in normalized_canonical_hashes
+                )
+            else:
+                unparsed_controls += 1
+        else:
+            unparsed_controls += 1
 
     component_rows: dict[int, int] = Counter()
     component_phases: dict[int, set[str]] = defaultdict(set)
@@ -544,9 +569,14 @@ def audit(
             "comparison_basis": "whole_control_entry_string_compared_to_raw_submission_body_field",
             "exact_body_matches": fp_exact_body,
             "normalized_body_matches": fp_norm_body,
+            "parseable_canonical_subject_body_controls": parseable_canonical_controls,
+            "unparsed_controls": unparsed_controls,
+            "exact_canonical_subject_body_matches": fp_exact_canonical,
+            "normalized_canonical_subject_body_matches": fp_norm_canonical,
             "interpretation": (
-                "Zero matches are narrow string comparisons and do not establish absence "
-                "of overlap after subject/body-aware parsing or partial-content matching."
+                "Body-field matches compare whole control strings to raw body fields. "
+                "Canonical matches are computed only for controls matching the adapter's "
+                "exact Subject/Body key format; unparsed controls still need review."
             ),
         },
         "limitations": [
@@ -558,7 +588,7 @@ def audit(
             "No D-019 records or split manifest are created by this audit.",
             "Near-duplicate paraphrases are not automatically merged.",
             "Component feasibility does not establish class-stratification feasibility.",
-            "Control overlap compares whole control strings to raw body fields only; it is not a subject/body-aware or partial-content deduplication test.",
+            "Controls not matching the adapter's exact canonical Subject/Body key format are counted as unparsed; zero canonical matches do not establish absence of partial-content overlap.",
             "Control overlap is diagnostic only; controls remain sealed.",
         ],
     }
