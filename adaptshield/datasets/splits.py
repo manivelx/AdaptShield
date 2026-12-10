@@ -149,6 +149,8 @@ def validate_dataset_split(
             raise ValueError(
                 "cross_source assignments must exactly match groups from declared sources"
             )
+    elif "cross_source" in manifest.group_assignments.values():
+        raise ValueError("cross_source assignments require a cross-source split strategy")
 
     dataset_groups = {sample.split_group_id for sample in samples}
     manifest_groups = set(manifest.group_assignments)
