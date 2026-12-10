@@ -446,3 +446,6 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Added a scenario-aware, size-only group assignment diagnostic: 312,710 train / 71,069 validation / 74,278 test. This is explicitly not a split manifest and performs no class stratification.
 - Qualified false-positive-control overlap: current zero counts compare each whole control entry directly to a raw body field only. They do not establish absence of canonical or partial-content overlap; subject/body-aware parsing remains open.
 - Added a streaming raw-submission iterator to avoid materializing the 1.6 GB source file when callers can consume candidates incrementally.
+
+
+- Parsed all 203 sealed false-positive controls using the exact canonical Subject/Body key. Full-corpus audit run #18 found zero exact and zero NFKC/whitespace/case-normalized canonical subject/body matches against raw submissions; all 203 controls were parseable. Partial-content/semantic similarity remains untested.
