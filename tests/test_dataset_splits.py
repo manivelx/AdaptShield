@@ -206,6 +206,14 @@ def test_group_stratified_manifest_rejects_cross_source_assignments() -> None:
         validate_dataset_split(samples, manifest)
 
 
+def test_manual_manifest_rejects_cross_source_assignments() -> None:
+    samples = [_sample("seed-001", "seed-001")]
+    manifest = _manifest({"seed-001": "cross_source"})
+
+    with pytest.raises(ValueError, match="require a cross-source split strategy"):
+        validate_dataset_split(samples, manifest)
+
+
 def test_cross_source_manifest_requires_exact_source_group_assignments() -> None:
     samples = [
         _sample("seed-001", "seed-001", source_name="held-out"),
