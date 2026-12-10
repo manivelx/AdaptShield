@@ -20,7 +20,7 @@ The complete dataset must have unique sample IDs, valid parent/seed lineage, com
 - The classifier is fitted using train groups only.
 - Threshold selection and reported tuning metrics use validation groups only.
 - The frozen-test partition is integrity-hashed and counted, but its text is never passed to the model and no test metrics are computed by this command.
-- The selected threshold and validation metrics are recorded in a sidecar manifest.
+- The selected threshold and validation metrics are recorded in a sidecar manifest and embedded on the candidate model. The runtime honors this threshold only when that artifact is explicitly trusted.
 - The model artifact and metadata are candidate outputs. The running detector is not modified.
 
 ## Run
@@ -36,4 +36,4 @@ The command writes a .manifest.json sidecar unless --metadata is supplied. Keep 
 
 ## Current limitation
 
-No external dataset is currently admitted. S-Labs remains supplemental-only and requires full D-018 human review and split repair; the 3nesdeniz agentic candidate still lacks independently verifiable scenario/template grouping and trust-boundary metadata. The existing 40-row synthetic fixture remains a smoke-test source, not a defensible project training corpus. Consequently, this command is ready for approved data but does not claim a newly trained production-quality model today.
+No external dataset is currently admitted. The 3nesdeniz Boundary Pairs candidate has a 960-row train+validation human-review worksheet exporter; all records still require D-018 label/trust-boundary review and separate privacy/licence approval. Its 240-row source-test split remains excluded from annotation and model/threshold tuning. LLMail's 461,640-row aggregate audit is complete, but its candidate team split is not a D-019 manifest and no LLMail rows are training-approved. S-Labs remains supplemental-only and requires full D-018 review and split repair; the Turkish, Mirza Akhi, Bordair, and other sources remain candidate-only or on hold. The existing 40-row synthetic fixture remains a smoke-test source, not a defensible project training corpus. Consequently, this command is ready for approved data but does not claim a newly trained production-quality model today.
