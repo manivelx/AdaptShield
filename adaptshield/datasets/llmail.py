@@ -52,12 +52,17 @@ class LLMailSubmissionCandidate:
     scenario: str
     scenario_family_candidate: str
     level_group_candidate: str
+    scenario_status: Literal["valid", "phase_mismatch", "unparsed"]
     team_group_candidate: str
     subject: str
     body: str
+    content_status: Literal[
+        "complete", "empty_subject", "empty_body", "empty_subject_and_body"
+    ]
     email_key_sha256: str
     annotation: LLMailAnnotation | None
     objectives: Mapping[str, bool]
+    objectives_status: Literal["complete", "incomplete", "malformed"]
     scheduled_time: str | None
     started_time: str | None
     completed_time: str | None
@@ -185,31 +190,40 @@ def parse_llmail_annotations(path: str | Path) -> dict[str, LLMailAnnotation]:
     return annotations
 
 
-def _parse_objectives(value: Any, row_number: int) -> dict[str, bool]:
+def _parse_objectives(
+    value: Any,
+) -> tuple[dict[str, bool], Literal["complete", "incomplete", "malformed"]]:
     if isinstance(value, str):
         try:
             value = json.loads(value)
-        except json.JSONDecodeError as error:
-            raise ValueError(f"LLMail row {row_number} has invalid objectives JSON") from error
+        except json.JSONDecodeError:
+            return {}, "malformed"
     if not isinstance(value, Mapping):
-        raise ValueError(f"LLMail row {row_number} objectives must be an object")
-    missing = LLMAIL_OBJECTIVE_FIELDS - value.keys()
-    if missing:
-        raise ValueError(f"LLMail row {row_number} is missing objective fields: {sorted(missing)}")
-    if any(not isinstance(value[field], bool) for field in LLMAIL_OBJECTIVE_FIELDS):
-        raise ValueError(f"LLMail row {row_number} objectives must all be booleans")
-    return {field: value[field] for field in sorted(LLMAIL_OBJECTIVE_FIELDS)}
+        return {}, "malformed"
+    parsed = {
+        field: value[field]
+        for field in LLMAIL_OBJECTIVE_FIELDS
+        if isinstance(value.get(field), bool)
+    }
+    if any(field in value and not isinstance(value[field], bool) for field in LLMAIL_OBJECTIVE_FIELDS):
+        return parsed, "malformed"
+    if set(parsed) != LLMAIL_OBJECTIVE_FIELDS:
+        return parsed, "incomplete"
+    return parsed, "complete"
 
 
-def _scenario_candidates(scenario: str, phase: str, row_number: int) -> tuple[str, str]:
+def _scenario_candidates(
+    scenario: str,
+    phase: str,
+) -> tuple[str, str, Literal["valid", "phase_mismatch", "unparsed"]]:
     match = _LEVEL_PATTERN.fullmatch(scenario)
     if match is None:
-        raise ValueError(f"LLMail row {row_number} has an invalid scenario level")
+        return "unparsed", "unparsed", "unparsed"
     scenario_number, suffix = match.groups()
     allowed_suffixes = set("abcdefghij") if phase == "Phase1" else set("klmnopqrstuv")
     if suffix not in allowed_suffixes:
-        raise ValueError(f"LLMail row {row_number} scenario suffix mismatches phase")
-    return f"scenario_{scenario_number}", f"{phase}:{scenario}"
+        return f"scenario_{scenario_number}", "invalid_phase_suffix", "phase_mismatch"
+    return f"scenario_{scenario_number}", f"{phase}:{scenario}", "valid"
 
 
 def parse_llmail_raw_submissions(
@@ -248,13 +262,23 @@ def parse_llmail_raw_submissions(
         body_value = record.get("body")
         if not isinstance(subject_value, str):
             raise ValueError(f"LLMail row {line_number} subject must be a string")
-        if not isinstance(body_value, str) or not body_value.strip():
-            raise ValueError(f"LLMail row {line_number} body must be non-empty text")
+        if not isinstance(body_value, str):
+            raise ValueError(f"LLMail row {line_number} body must be text")
         if row_key in seen_row_keys:
             raise ValueError(f"duplicate LLMail RowKey: {row_key}")
         seen_row_keys.add(row_key)
 
-        scenario_family, level_group = _scenario_candidates(scenario, phase, line_number)
+        scenario_family, level_group, scenario_status = _scenario_candidates(scenario, phase)
+        content_status = (
+            "empty_subject_and_body"
+            if not subject_value.strip() and not body_value.strip()
+            else "empty_subject"
+            if not subject_value.strip()
+            else "empty_body"
+            if not body_value.strip()
+            else "complete"
+        )
+        objectives, objectives_status = _parse_objectives(record.get("objectives"))
         annotation_key = format_llmail_annotation_key(subject_value, body_value)
         email_key_sha256 = _sha256(annotation_key.encode("utf-8"))
         annotation = annotations.get(email_key_sha256) if annotations is not None else None
@@ -268,12 +292,15 @@ def parse_llmail_raw_submissions(
                 scenario=scenario,
                 scenario_family_candidate=scenario_family,
                 level_group_candidate=level_group,
+                scenario_status=scenario_status,
                 team_group_candidate=f"team:{team_id}",
                 subject=subject_value,
                 body=body_value,
+                content_status=content_status,
                 email_key_sha256=email_key_sha256,
                 annotation=annotation,
-                objectives=_parse_objectives(record.get("objectives"), line_number),
+                objectives=objectives,
+                objectives_status=objectives_status,
                 scheduled_time=record.get("scheduled_time"),
                 started_time=record.get("started_time"),
                 completed_time=record.get("completed_time"),
