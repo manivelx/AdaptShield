@@ -465,3 +465,6 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Refreshed README, prototype behavior, canonical plan, checklist, and new-chat continuation prompt to reflect the integrated LLMail audit and current governance gates.
 - Verified full CI on code head `0d6751f8035d30c3bb6d947ccf8b1ecc90f25ee8`: push run #1145 and PR run #1146 passed all 12 workflow steps; **202 tests passed**. Documentation-only commits followed.
 - PR #7 remains draft/open/unmerged pending broader diff review. No production model, external D-019-approved data, or approved split manifest exists.
+
+
+- Added `docs/D018_HUMAN_REVIEW_GUIDE.md` and linked it from the README/plan/checklist. The existing pinned Boundary Pairs audit exporter produces a blank review worksheet for 960 train+validation rows and keeps the 240-row source-test partition sealed. No human labels are fabricated or auto-approved.
