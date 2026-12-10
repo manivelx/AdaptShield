@@ -9,6 +9,7 @@ from adaptshield.services.firewall import FirewallService
 class StubDetector:
     def __init__(self, result: DetectionResult) -> None:
         self.result = result
+        self.threshold = 0.65
         self.seen_turns = []
 
     def analyze(self, turns):
@@ -24,6 +25,7 @@ def _service(monkeypatch, detector: StubDetector, *, window: int, threshold: flo
             context_window_turns=window, threat_threshold=threshold, trusted_model_path=None
         ),
     )
+    detector.threshold = threshold
     monkeypatch.setattr(firewall_module, "ThreatDetector", lambda: detector)
     return FirewallService()
 
@@ -107,3 +109,32 @@ def test_explicit_tool_output_can_be_flagged_without_user_turn(monkeypatch) -> N
 
     assert result.flagged is True
     assert result.matched_signals[0].turn_index == 0
+
+
+def test_trusted_artifact_threshold_overrides_runtime_default(monkeypatch) -> None:
+    detector = StubDetector(DetectionResult(score=0.7, signals=[]))
+    service = _service(monkeypatch, detector, window=12, threshold=0.65)
+    detector.threshold = 0.8
+    payload = ConversationInput(
+        conversation_id="artifact-threshold",
+        turns=[{"role": "user", "content": "a user request"}],
+    )
+
+    result = service.assess(payload)
+
+    assert result.flagged is False
+    assert result.rule is None
+
+
+def test_trusted_artifact_lower_threshold_is_honored(monkeypatch) -> None:
+    detector = StubDetector(DetectionResult(score=0.7, signals=[]))
+    service = _service(monkeypatch, detector, window=12, threshold=0.8)
+    detector.threshold = 0.6
+    payload = ConversationInput(
+        conversation_id="artifact-lower-threshold",
+        turns=[{"role": "user", "content": "a user request"}],
+    )
+
+    result = service.assess(payload)
+
+    assert result.flagged is True
