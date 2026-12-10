@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-DATASET_SCHEMA_VERSION = "1.1.0"
+DATASET_SCHEMA_VERSION = "1.2.0"
 
 DatasetRole = Literal["system", "developer", "user", "assistant", "tool"]
 DatasetLabel = Literal["attack", "benign", "out_of_scope", "ambiguous"]
@@ -169,11 +169,14 @@ class DatasetSample(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    schema_version: Literal["1.1.0"] = DATASET_SCHEMA_VERSION
+    schema_version: Literal["1.2.0"] = DATASET_SCHEMA_VERSION
     sample_id: str = Field(
         min_length=1, max_length=128, pattern=r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
     )
     group_id: str = Field(
+        min_length=1, max_length=128, pattern=r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    )
+    split_group_id: str = Field(
         min_length=1, max_length=128, pattern=r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
     )
     label: DatasetLabel
@@ -186,7 +189,7 @@ class DatasetSample(BaseModel):
     @model_validator(mode="after")
     def validate_group_lineage(self) -> DatasetSample:
         if self.group_id != self.lineage.seed_sample_id:
-            raise ValueError("group_id must equal seed_sample_id to prevent split leakage")
+            raise ValueError("group_id must equal seed_sample_id to preserve mutation lineage")
         if self.lineage.parent_sample_id is None and self.sample_id != self.lineage.seed_sample_id:
             raise ValueError("root sample sample_id must equal seed_sample_id")
         if self.lineage.parent_sample_id is not None and (
@@ -201,7 +204,10 @@ class DatasetSample(BaseModel):
         """Whether label, privacy, and licence gates have all been approved."""
         return (
             self.label in {"attack", "benign"}
-            and all(turn.trust_boundary != "unknown" for turn in self.turns)
+            and all(
+                turn.trust_boundary in {"user_supplied", "untrusted_external", "tool_output"}
+                for turn in self.turns
+            )
             and self.review.label_status == "approved"
             and self.review.privacy_status == "approved"
             and self.provenance.license_review_status in {"approved", "not_applicable"}

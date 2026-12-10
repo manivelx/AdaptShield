@@ -141,11 +141,14 @@ def main() -> int:
     if incomplete_pairs:
         raise ValueError(f"incomplete or invalid pairs: {incomplete_pairs[:20]}")
 
+    # Keep the upstream test partition out of the human annotation worksheet.
+    # It remains a sealed candidate holdout until a model and threshold are locked.
+    review_rows = [row for row in all_rows if row["split"] != "test"]
     with review_path.open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=FIELDS)
         writer.writeheader()
         for row in sorted(
-            all_rows,
+            review_rows,
             key=lambda item: (item["split"], item["scenario_id"], item["pair_id"], item["label"]),
         ):
             writer.writerow(
@@ -187,10 +190,12 @@ def main() -> int:
             f"Source-context counts: {dict(source_context_counts)}",
             "",
             f"Human-review CSV: {review_path}",
+            f"Rows exported for annotation (train + validation only): {len(review_rows)}",
+            "The upstream test partition is deliberately excluded from the annotation worksheet.",
             "All AdaptShield labels, trust-boundary decisions and reviewer fields are blank.",
             "Upstream labels are retained only as source metadata; do not train on them directly.",
-            "Every row requires D-018 review. Preserve pair and scenario membership.",
-            "The published frozen-test rows must remain untouched until model selection is complete.",
+            "Every exported row requires D-018 review. Preserve pair and scenario membership.",
+            "Keep the published frozen-test rows sealed until model selection is complete.",
         ]
     )
     report_path.write_text("\n".join(report) + "\n", encoding="utf-8")

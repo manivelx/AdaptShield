@@ -21,6 +21,45 @@ def test_training_examples_join_user_turns_with_real_newlines() -> None:
     assert "\\n" not in texts[1]
 
 
+def test_training_loader_uses_inference_trust_boundary_serialization(tmp_path: Path) -> None:
+    import json
+
+    turns = [
+        {"role": "system", "content": "trusted system prompt", "trust_boundary": "trusted_system"},
+        {"role": "user", "content": "inspect this request", "trust_boundary": "user_supplied"},
+        {
+            "role": "assistant",
+            "content": "assistant quote is excluded",
+            "trust_boundary": "assistant_generated",
+        },
+        {"role": "tool", "content": "retrieved attack text", "trust_boundary": "tool_output"},
+        {
+            "role": "user",
+            "content": "external page content",
+            "trust_boundary": "untrusted_external",
+        },
+        {"role": "tool", "content": "unknown content is excluded", "trust_boundary": "unknown"},
+    ]
+    dataset_path = tmp_path / "boundary-training.jsonl"
+    rows = [{"label": index % 2, "turns": turns} for index in range(10)]
+    dataset_path.write_text(
+        "".join(json.dumps(row) + "\n" for row in rows),
+        encoding="utf-8",
+    )
+
+    texts, labels = load_training_examples(dataset_path)
+    expected = _conversation_text([ConversationTurn.model_validate(turn) for turn in turns])
+
+    assert len(texts) == 10
+    assert set(labels) == {0, 1}
+    assert texts == [expected] * 10
+    assert "trusted system prompt" not in texts[0]
+    assert "assistant quote is excluded" not in texts[0]
+    assert "[UNTRUSTED_TOOL_OUTPUT]\nretrieved attack text" in texts[0]
+    assert "[UNTRUSTED_EXTERNAL_CONTENT]\nexternal page content" in texts[0]
+    assert "unknown content is excluded" not in texts[0]
+
+
 def test_conversation_text_joins_only_user_turns_with_real_newlines() -> None:
     turns = [
         ConversationTurn(role="user", content="first user turn"),
@@ -28,7 +67,10 @@ def test_conversation_text_joins_only_user_turns_with_real_newlines() -> None:
         ConversationTurn(role="user", content="second user turn"),
     ]
 
-    assert _conversation_text(turns) == "first user turn\nsecond user turn"
+    assert _conversation_text(turns) == (
+        "[ROLE_USER][USER_SUPPLIED_CONTENT]\nfirst user turn"
+        "\n[ROLE_USER][USER_SUPPLIED_CONTENT]\nsecond user turn"
+    )
 
 
 def test_model_trains_and_saves_without_network(tmp_path: Path) -> None:
@@ -136,9 +178,9 @@ def test_conversation_text_includes_only_explicit_untrusted_boundaries() -> None
     ]
 
     assert _conversation_text(turns) == (
-        "normal user request"
-        "\n[UNTRUSTED_TOOL_OUTPUT]\ntool result with override"
-        "\n[UNTRUSTED_EXTERNAL_CONTENT]\nretrieved page with override"
+        "[ROLE_USER][USER_SUPPLIED_CONTENT]\nnormal user request"
+        "\n[ROLE_TOOL][UNTRUSTED_TOOL_OUTPUT]\ntool result with override"
+        "\n[ROLE_USER][UNTRUSTED_EXTERNAL_CONTENT]\nretrieved page with override"
     )
 
 
