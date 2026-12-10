@@ -409,3 +409,11 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Defined aggregate-only audit requirements for cross-phase team/content overlap, component size imbalance, and false-positive-control overlap.
 - No raw dataset files were retrieved; no empirical counts, D-018 labels, D-019 records, split manifest, or model weights were produced.
 - Validation: documentation-only change; CI pending.
+
+
+## 2026-12-10 — LLMail aggregate audit tooling
+
+- Added a streaming aggregate-only audit CLI for the pinned Phase 1/Phase 2 raw submissions and separate false-positive controls.
+- Added synthetic tests for cross-phase team/content grouping, phase-level validation, false-positive overlap, and raw-text non-disclosure.
+- Added a manually triggered GitHub Actions workflow that downloads only pinned public inputs, computes checksums, and uploads the aggregate report (not source records).
+- The full-corpus workflow has not yet been dispatched. No empirical split statistics, D-018 labels, D-019 records, split manifest, or model weights have been produced.
