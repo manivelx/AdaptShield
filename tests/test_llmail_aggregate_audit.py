@@ -53,7 +53,16 @@ def test_llmail_aggregate_audit_groups_team_and_exact_content_without_leaking_te
             _row("p2-2", "team-c", "level2v", "subject-b", "beta body"),
         ],
     )
-    controls.write_text(json.dumps(["alpha body", "unseen control"]), encoding="utf-8")
+    controls.write_text(
+        json.dumps(
+            [
+                "alpha body",
+                "Subject of the email: subject-a.   Body: alpha body",
+                "unseen control",
+            ]
+        ),
+        encoding="utf-8",
+    )
 
     report = audit(
         phase1,
@@ -61,7 +70,7 @@ def test_llmail_aggregate_audit_groups_team_and_exact_content_without_leaking_te
         controls,
         expected_phase1=4,
         expected_phase2=2,
-        expected_controls=2,
+        expected_controls=3,
     )
 
     assert report["raw_submissions"]["Phase1"]["rows"] == 4
@@ -98,6 +107,10 @@ def test_llmail_aggregate_audit_groups_team_and_exact_content_without_leaking_te
         == clean_split["rows_remaining"]
     )
     assert report["false_positive_controls"]["exact_body_matches"] == 1
+    assert report["false_positive_controls"]["parseable_canonical_subject_body_controls"] == 1
+    assert report["false_positive_controls"]["unparsed_controls"] == 2
+    assert report["false_positive_controls"]["exact_canonical_subject_body_matches"] == 1
+    assert report["false_positive_controls"]["normalized_canonical_subject_body_matches"] == 1
     assert report["false_positive_controls"]["disposition"].startswith("sealed_")
     serialized = json.dumps(report)
     assert "alpha body" not in serialized
