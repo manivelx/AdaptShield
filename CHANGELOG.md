@@ -440,3 +440,9 @@ Meaningful repository changes are recorded here. This is a development changelog
 
 
 - Scenario-aware group-preserving size diagnostic allocated 313,548 train rows (68.36%), 70,732 validation rows (15.42%), and 74,377 test rows (16.22%) across 210/44/48 team groups. Phase 2 scenario 3 was excluded from balancing because it has one row. This is not a D-019 manifest and performs no class stratification.
+
+
+- Refined split eligibility: exclude all 600 rows with empty subject and/or body, then quarantine 2,983 complete-content rows whose exact subject/body hash appears under multiple team IDs. This leaves 458,057 rows across 302 candidate team groups (P95 5,794; max 53,160).
+- Added a scenario-aware, size-only group assignment diagnostic: 312,710 train / 71,069 validation / 74,278 test. This is explicitly not a split manifest and performs no class stratification.
+- Qualified false-positive-control overlap: current zero counts compare each whole control entry directly to a raw body field only. They do not establish absence of canonical or partial-content overlap; subject/body-aware parsing remains open.
+- Added a streaming raw-submission iterator to avoid materializing the 1.6 GB source file when callers can consume candidates incrementally.
