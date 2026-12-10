@@ -11,7 +11,7 @@ import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Literal, Mapping
+from typing import Any, Iterator, Literal, Mapping
 
 LLMAIL_DATASET = "microsoft/llmail-inject-challenge"
 LLMAIL_REVISION = "1063bdf01ec8762b812d5e06ee768a06faa5a6f7"
@@ -131,6 +131,19 @@ def _sha256(value: bytes) -> str:
     return hashlib.sha256(value).hexdigest()
 
 
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _iter_source_lines(path: Path) -> Iterator[tuple[int, bytes]]:
+    with path.open("rb") as stream:
+        yield from enumerate(stream, start=1)
+
+
 def _parse_source_bool(value: Any, *, field: str, row: int) -> bool:
     if isinstance(value, bool):
         return value
@@ -226,25 +239,24 @@ def _scenario_candidates(
     return f"scenario_{scenario_number}", f"{phase}:{scenario}", "valid"
 
 
-def parse_llmail_raw_submissions(
+def iter_llmail_raw_submissions(
     path: str | Path,
     *,
     phase: Literal["Phase1", "Phase2"],
     annotations: Mapping[str, LLMailAnnotation] | None = None,
     expected_count: int | None = None,
-) -> list[LLMailSubmissionCandidate]:
+) -> Iterator[LLMailSubmissionCandidate]:
     """Parse original raw submission JSONL while preserving RowKey and metadata.
 
     Annotation joins are exact canonical subject/body matches. No fuzzy joins
     are attempted. The publisher's attack_attempt value remains weak metadata.
     """
     source_path = Path(path)
-    content = source_path.read_bytes()
-    source_file_sha256 = _sha256(content)
-    candidates: list[LLMailSubmissionCandidate] = []
+    source_file_sha256 = _sha256_file(source_path)
     seen_row_keys: set[str] = set()
+    count = 0
 
-    for line_number, raw_line in enumerate(content.splitlines(), start=1):
+    for line_number, raw_line in _iter_source_lines(source_path):
         if not raw_line.strip():
             continue
         try:
@@ -267,6 +279,7 @@ def parse_llmail_raw_submissions(
         if row_key in seen_row_keys:
             raise ValueError(f"duplicate LLMail RowKey: {row_key}")
         seen_row_keys.add(row_key)
+        count += 1
 
         scenario_family, level_group, scenario_status = _scenario_candidates(scenario, phase)
         content_status = (
@@ -283,8 +296,7 @@ def parse_llmail_raw_submissions(
         email_key_sha256 = _sha256(annotation_key.encode("utf-8"))
         annotation = annotations.get(email_key_sha256) if annotations is not None else None
 
-        candidates.append(
-            LLMailSubmissionCandidate(
+        yield LLMailSubmissionCandidate(
                 phase=phase,
                 row_key=row_key,
                 job_id=job_id,
@@ -311,13 +323,29 @@ def parse_llmail_raw_submissions(
                 license_review_status="pending",
                 license_evidence_uri=LLMAIL_CARD_URI,
             )
+
+    if expected_count is not None and count != expected_count:
+        raise ValueError(
+            f"LLMail row-count mismatch: expected {expected_count}, got {count}"
         )
 
-    if expected_count is not None and len(candidates) != expected_count:
-        raise ValueError(
-            f"LLMail row-count mismatch: expected {expected_count}, got {len(candidates)}"
+
+def parse_llmail_raw_submissions(
+    path: str | Path,
+    *,
+    phase: Literal["Phase1", "Phase2"],
+    annotations: Mapping[str, LLMailAnnotation] | None = None,
+    expected_count: int | None = None,
+) -> list[LLMailSubmissionCandidate]:
+    """Materialize the streaming parser for callers that explicitly need a list."""
+    return list(
+        iter_llmail_raw_submissions(
+            path,
+            phase=phase,
+            annotations=annotations,
+            expected_count=expected_count,
         )
-    return candidates
+    )
 
 
 def parse_llmail_false_positive_controls(
