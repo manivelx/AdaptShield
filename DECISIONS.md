@@ -193,3 +193,24 @@ Record material decisions that affect architecture, security, data, evaluation, 
 - **Alternatives considered:** Keep policy version only in external annotation notes (weak linkage); require a policy version on every record, including pending records (unnecessary); require it for completed label decisions in the record itself.
 - **Consequences:** Existing v1.0.0 records remain historical and must be migrated explicitly before admission under v1.1.0. No current external records exist to migrate. All approved/rejected label review fixtures must include the policy version.
 - **Evidence:** `adaptshield/datasets/schema.py`, `tests/test_dataset_schema.py`, `docs/DATASET_SCHEMA.md`, push #407 (`47167262460`), and PR #408 (`47167268566`); 57 tests passed in both.
+
+
+## D-020 — LLMail team-group split candidate and exact-content quarantine
+
+- **Status:** Accepted for candidate split design only; no D-019 manifest approved
+- **Date:** 2026-12-10
+- **Decision:** Reject random row/level splitting and reject team-plus-exact-subject/body connected components. For further LLMail review, exclude rows with incomplete subject/body content, quarantine every complete-content row whose exact canonical subject/body hash occurs under multiple team IDs, and group the remaining rows by team ID. Keep Phase 2 as a domain/configuration-shift analysis, not a full scenario-family holdout.
+- **Context:** The pinned Microsoft LLMail raw corpus contains 461,640 submissions. Team-plus-content connected components collapse into a giant 282,877-row component (61.28%). Team-only grouping yields 307 groups; 727 exact subject/body hashes occur across multiple teams and affect 2,983 rows. Excluding 600 incomplete-content rows and quarantining those 2,983 duplicate rows leaves 458,057 rows across 302 team groups.
+- **Alternatives considered:** Random row/level split (leakage risk); scenario-family-only split (only four independent families); combined team/content graph (unusable giant component); team-only grouping without duplicate quarantine (cross-team exact-content leakage); team grouping after incomplete-content exclusion and duplicate quarantine.
+- **Consequences:** A deterministic size/scenario-only 70/15/15 assignment is a feasibility diagnostic only. It does not provide class stratification, a frozen-test manifest, or D-019 admission. Human D-018 review, rights/privacy review, and class-support checks remain mandatory. All 203 false-positive controls parse in canonical Subject/Body format and have zero exact or normalized canonical matches; partial-content/semantic overlap remains untested.
+- **Evidence:** `docs/LLMAIL_GROUPING_AND_SPLIT_DESIGN.md`, aggregate-only CI run #18 (https://github.com/manivelx/AdaptShield/actions/runs/48589071090), artifact 16425677045; source revision `1063bdf01ec8762b812d5e06ee768a06faa5a6f7`.
+
+## D-021 — Trusted model artifacts own their selected runtime threshold
+
+- **Status:** Accepted
+- **Date:** 2026-12-10
+- **Decision:** When an operator explicitly loads a trusted candidate model artifact, runtime flagging uses the validation-selected threshold embedded in that artifact. `ADAPTSHIELD_THREAT_THRESHOLD` remains the default for the bundled in-memory detector and is not allowed to silently override an artifact's threshold.
+- **Context:** The D-019 trainer selects a threshold using validation data and stores it on the candidate model. The firewall previously compared scores against the environment default, which could make runtime behavior differ from the validated candidate threshold.
+- **Alternatives considered:** Always use environment threshold (invalidates the artifact's validation selection); always use artifact threshold even for the bundled model (no artifact exists); use artifact threshold only when explicitly trusted, otherwise use the environment default.
+- **Consequences:** Trusted-artifact threshold behavior has regression tests for thresholds above and below the environment default. Joblib artifacts remain executable serialized content and must only be loaded from an explicitly trusted path. Manual split manifests also reject `cross_source` assignments; only explicit cross-source strategies may use that partition.
+- **Evidence:** `adaptshield/services/firewall.py`, `adaptshield/datasets/splits.py`, `tests/test_firewall.py`, and `tests/test_dataset_splits.py`.
