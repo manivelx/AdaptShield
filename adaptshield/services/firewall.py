@@ -35,7 +35,7 @@ class FirewallService:
             )
             for turn in windowed_turns
         )
-        flagged = has_assessable_content and detection.score >= settings.threat_threshold
+        flagged = has_assessable_content and detection.score >= self._detector.threshold
         rule = self._rule_generator.generate(signals) if flagged else None
         return ConversationAssessment(
             conversation_id=payload.conversation_id,
