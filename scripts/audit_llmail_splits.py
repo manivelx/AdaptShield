@@ -514,6 +514,8 @@ def audit(
                 },
                 "not_a_manifest": True,
                 "class_stratification_performed": False,
+                "local_search_moves": local_search_moves,
+                "objective_score": round(current_score, 10),
             },
             "policy": "quarantine_all_rows_for_exact_content_shared_by_multiple_team_ids",
         },
