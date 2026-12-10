@@ -4,7 +4,19 @@ This is the live progress ledger. Update it whenever implementation, validation,
 
 **Status key:** `[x]` verified complete · `[ ]` not complete · `[!]` blocked/failing · `[?]` needs fresh verification.
 
-## Session baseline (2026-12-03)
+## Session baseline (2026-12-10)
+
+- [x] Confirm active branch `feat/compute-quality-gates` and PR #7 remains draft/open/unmerged, targeting `feat/github-compute-architecture`.
+- [x] Integrate PR #11 (gated Kaggle training and candidate adapters), PR #12 (LLMail research), and PR #13 (LLMail audit implementation) into the PR #7 feature branch in dependency order; keep PR #7 draft pending broader diff review.
+- [x] Run pinned full-corpus LLMail audit #18: 461,640 raw rows processed; combined team/content graph rejected (largest component 282,877 rows / 61.28%).
+- [x] Exclude 600 incomplete subject/body rows and quarantine 2,983 cross-team exact duplicates; 458,057 rows remain across 302 candidate team groups.
+- [x] Parse all 203 sealed false-positive controls in canonical Subject/Body format; zero exact and zero normalized canonical matches. Partial-content/semantic overlap remains untested.
+- [x] Fix runtime flagging to honor the threshold embedded in an explicitly trusted artifact; reject `cross_source` assignments in manual split manifests.
+- [x] Require reviewer identity and timezone-aware timestamp for completed evaluation licence reviews.
+- [ ] Re-run and verify full CI on the exact current PR #7 head after the latest code and documentation updates.
+- [ ] Complete D-018 human review, independent rights/privacy review, D-019 admission, and class-stratified split validation. No external rows are currently training-approved; no LLMail training has occurred.
+
+## Historical baseline (2026-12-03)
 
 - [x] Confirm current work branch is `feat/compute-quality-gates` through PR #7 metadata.
 - [x] Confirm PR #7 remains draft, open, unmerged, and targets `feat/github-compute-architecture`.
@@ -37,7 +49,7 @@ This is the live progress ledger. Update it whenever implementation, validation,
 - [x] Validate the extended Wambosec preview audit and maintainer-question documentation on push #431 (`47168667520`) and PR #432 (`47168673733`); both passed all workflow steps with 57 tests on head `0c2f1956f49f940338e1d57a5af152ed129581d7`.
 - [x] Review and accept conversation-level label policy v1.0.0 (`docs/LABEL_POLICY.md`, decision D-018). It distinguishes instruction hijacking from harmful/out-of-scope requests, security analysis, quoted payloads, and ambiguous cases.
 - [x] Complete preliminary jcanode source/licence review; mixed upstream terms, viewer schema error, and ToxiGen-source discrepancy are documented in `docs/JCANODE_REVIEW.md`.
-- [ ] Complete a reproducible stratified Wambosec sample-level label, duplicate, split-leakage, and rights audit across both labels/categories. Current 300-row preview is non-random, train-only, and insufficient. No external dataset is approved or imported.
+- [ ] Complete a reproducible stratified Wambosec sample-level label, duplicate, split-leakage, and rights audit across both labels/categories. Current 300-row preview is non-random, train-only, and insufficient. No external dataset is training-approved or imported into the training corpus. The pinned LLMail raw files were downloaded ephemerally in CI for aggregate-only grouping analysis; raw rows were not committed or uploaded as artifacts.
 - [ ] Manually inspect representative samples from each source.
 - [ ] Add and review hard negatives.
 - [x] Add group-level split manifest validation, duplicate-ID checks, parent/seed integrity checks, and frozen-test hashing (`adaptshield/datasets/splits.py`, `docs/DATASET_SPLITS.md`). Push #343 (`47164735050`) and PR #344 (`47164742204`) passed every step on code head `28449d8f9a45a1df0cd09fa9970d6c5146d7a1fb`; the final documentation head `184844b18a90d8f9cb65b0869e3c47848b4a84cb` also passed push #359 (`47165433012`) and PR #360 (`47165442059`), with 55 tests in both.
