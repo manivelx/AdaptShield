@@ -29,7 +29,17 @@ The repository currently contains an offline classical-ML prototype:
 - **LLMail audit:** 461,640 pinned Microsoft challenge submissions were processed using aggregate-only output. Combined team/content grouping was rejected; a team-group candidate after incomplete-content exclusion and cross-team duplicate quarantine remains under review. No LLMail training has occurred.
 - **Tests and CI:** the latest GitHub Actions quality workflow passed on code head `0d6751f8035d30c3bb6d947ccf8b1ecc90f25ee8` for both push and PR events (run #1145 and #1146): **202 tests passed**, dependency audit and licence inventory completed, CPU smoke training and synthetic evaluation completed, and source/wheel builds succeeded. These checks validate the research pipeline, not real-world detector performance.
 
-### Current data and evaluation limits
+### Human review before external training
+
+The pinned Boundary Pairs candidate has a read-only audit and a blank D-018 review worksheet exporter. Run:
+
+```bash
+python scripts/audit_boundary_pairs_candidate.py
+```
+
+It writes a timestamped review CSV containing the 960 train+validation rows. The 240-row source-test partition is deliberately excluded and must remain sealed until model/threshold selection is complete. Follow [the D-018 human review guide](docs/D018_HUMAN_REVIEW_GUIDE.md) and [the label policy](docs/LABEL_POLICY.md). Publisher labels are source metadata, not AdaptShield ground truth. Completing the worksheet does not itself approve privacy, rights, D-019 admission, or a split manifest.
+
+## Current data and evaluation limits
 
 The bundled training file currently contains **40 labelled synthetic examples** (20 positive and 20 negative). The evaluation fixture contains **20 synthetic cases** (10 expected positive and 10 expected negative).
 
