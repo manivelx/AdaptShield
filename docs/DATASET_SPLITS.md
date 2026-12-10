@@ -49,10 +49,11 @@ Because the manifest maps split groups—not samples—to splits, every record i
 Validation also checks that the declared strategy agrees with the actual assignments:
 
 - A plain `group_stratified` manifest cannot contain `cross_source` assignments.
+- A `manual` manifest cannot contain `cross_source` assignments; that partition is reserved for explicit cross-source strategies.
 - A `cross_source_holdout` or `group_stratified_cross_source_holdout` manifest must declare source names.
 - Every declared source must exist among the dataset's seed roots.
 - The `cross_source` groups must exactly equal the groups whose root records came from the declared sources; missing or extra held-out groups are rejected.
-- Manual manifests remain available for explicitly reviewed assignments without automatic source-selection semantics.
+- Manual manifests remain available for explicitly reviewed train/validation/frozen-test assignments, but cannot use the cross-source-only partition.
 
 This prevents a manifest from claiming cross-source isolation while silently leaving a selected source in training, validation, or frozen test.
 
@@ -89,7 +90,7 @@ Schema v1.2.0 separates `group_id` (seed/mutation lineage) from `split_group_id`
 
 ## CI validation
 
-Push run [47490634695](https://github.com/manivelx/AdaptShield/actions/runs/47490634695) and PR run [47490637593](https://github.com/manivelx/AdaptShield/actions/runs/47490637593) passed on branch head `d7b123a2233d1f2a44ecb6a780c774f13fd68fda` (165 tests passed, 1 warning). Ruff lint/format, dependency audit, licence inventory, CPU smoke training, synthetic evaluation, and source/wheel builds all passed. No real split manifest has been generated because no dataset has passed the admission gates.
+Latest integrated full CI push/PR runs #1145/#1146 passed 202 tests on code head `0d6751f8035d30c3bb6d947ccf8b1ecc90f25ee8`, including the manual cross-source guard. No real split manifest has been generated because no dataset has passed the admission gates.
 
 
-Final documentation head `184844b18a90d8f9cb65b0869e3c47848b4a84cb` also passed push #359 and PR #360 with 55 tests.
+Earlier validation runs are retained in GitHub Actions history.
