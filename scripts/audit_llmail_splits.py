@@ -289,14 +289,35 @@ def audit(
     quarantined_rows_by_phase: Counter[str] = Counter()
     clean_team_row_counts: Counter[str] = Counter()
     clean_scenario_rows: Counter[str] = Counter()
+    clean_team_scenario_counts: dict[str, Counter[str]] = defaultdict(Counter)
     for phase, scenario, _level, team_hash, exact_hash in rows:
         if exact_hash is not None and exact_hash in cross_team_content:
             quarantined_rows_by_phase[phase] += 1
             continue
         clean_team_row_counts[team_hash] += 1
         clean_scenario_rows[f"{phase}:{scenario}"] += 1
+        clean_team_scenario_counts[team_hash][f"{phase}:{scenario}"] += 1
     clean_team_sizes = sorted(clean_team_row_counts.values())
     clean_rows = sum(clean_team_row_counts.values())
+    split_targets = {"train": 0.70, "validation": 0.15, "test": 0.15}
+    split_target_rows = {name: clean_rows * ratio for name, ratio in split_targets.items()}
+    split_rows: Counter[str] = Counter()
+    split_groups: Counter[str] = Counter()
+    split_scenarios: dict[str, Counter[str]] = {
+        name: Counter() for name in split_targets
+    }
+    for team_hash, team_size in sorted(
+        clean_team_row_counts.items(), key=lambda item: (-item[1], item[0])
+    ):
+        selected = min(
+            split_targets,
+            key=lambda name: split_rows[name] / split_target_rows[name]
+            if split_target_rows[name]
+            else 0,
+        )
+        split_rows[selected] += team_size
+        split_groups[selected] += 1
+        split_scenarios[selected].update(clean_team_scenario_counts[team_hash])
     components_by_phase = {
         phase: sum(1 for root in component_rows if phase in component_phases[root])
         for phase in ("Phase1", "Phase2")
@@ -339,6 +360,22 @@ def audit(
             "remaining_team_groups": len(clean_team_sizes),
             "remaining_team_size_distribution": distribution(clean_team_sizes),
             "remaining_scenario_rows": dict(sorted(clean_scenario_rows.items())),
+            "size_only_group_assignment_diagnostic": {
+                "target_ratios": split_targets,
+                "partitions": {
+                    name: {
+                        "team_groups": split_groups[name],
+                        "rows": split_rows[name],
+                        "row_share": round(split_rows[name] / clean_rows, 8)
+                        if clean_rows
+                        else 0,
+                        "scenario_rows": dict(sorted(split_scenarios[name].items())),
+                    }
+                    for name in split_targets
+                },
+                "not_a_manifest": True,
+                "class_stratification_performed": False,
+            },
             "policy": "quarantine_all_rows_for_exact_content_shared_by_multiple_team_ids",
         },
         "cross_phase_overlap": {
