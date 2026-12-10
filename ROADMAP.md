@@ -21,18 +21,18 @@ This roadmap is based on the current repository implementation and the refined s
 | FastAPI /analyze and /health | Present |
 | Text rule drafting | Present; not enforced |
 | Small synthetic evaluation runner | Present |
-| Pytest suite and GitHub Actions workflow | Present; Phase 0 and Compute Phase B passed on PR #7 push run #160 and PR run #161 at head `6b0688e4792299ecc2690b4a66e13ed9184e2973` |
+| Pytest suite and GitHub Actions workflow | Present; latest integrated code head passed push run #1145 and PR run #1146 with 202 tests |
 | Red Agent / Blue Agent adversarial loop | Planned |
 | Frozen, group-aware, cross-source benchmark | Planned |
 | Human-reviewed adversarial retraining | Planned |
 
-Current fixtures contain 40 synthetic training examples and 20 synthetic evaluation cases. These are pipeline fixtures, not a representative benchmark. Runtime turns now accept explicit trust boundaries and include marked external/tool content, but the model has not been trained or evaluated on an admitted indirect-injection corpus.
+Current fixtures contain 40 synthetic training examples and 20 synthetic evaluation cases. These are pipeline fixtures, not a representative benchmark. Runtime turns accept explicit trust boundaries and include marked external/tool content; trusted model artifacts carry a validation-selected threshold that runtime honors. No external model training has occurred. The LLMail full-corpus audit processed 461,640 rows; team-plus-content components were rejected, and 458,057 complete/non-duplicate rows remain in 302 candidate team groups after exclusion/quarantine. All 203 false-positive controls parsed canonically with zero exact or normalized canonical matches. This is dataset research, not an approved split or performance benchmark.
 
 ## Phase 0 — Verify and harden the existing prototype
 
 **Goal:** make the current behaviour and its limitations precise before expanding the feature set.
 
-- [x] Run the existing test suite and record the actual output: 20 passed in 1.08s on push run #160 and 1.91s on PR run #161 (Python 3.12).
+- [x] Run the existing test suite and record the actual output: 202 tests passed in the latest integrated push/PR runs #1145/#1146 (Python 3.12).
 - [x] Run the training command and synthetic evaluator: training smoke test passed; synthetic fixture produced TP=10, FP=0, TN=10, FN=0 on 20 cases. This is pipeline evidence only, not real-world performance. See CHECKLIST.md and CI runs #160/#161.
 - [x] Review detector, API, model loading, and generated rule-draft semantics; identified stale-cache loading and misleading automatic block/log/retrain language.
 - [x] Ensure rule drafts are explicitly non-executable and require human review; they do not claim to block, log, or retrain.
@@ -50,7 +50,7 @@ Current fixtures contain 40 synthetic training examples and 20 synthetic evaluat
 - [x] Define and accept conversation-level label policy v1.0.0 separating attacks, benign, out-of-scope, and ambiguous records (`docs/LABEL_POLICY.md`, D-018).
 - [x] Review and accept conversation-level label policy v1.0.0 (`docs/LABEL_POLICY.md`, D-018).
 - [x] Persist the exact label-policy version in completed review metadata; schema v1.1.0 passed push #407/PR #408 (57 tests).
-- [ ] Complete stratified sample-level label, provenance, duplicate, split-leakage, and source-level licence review before use. Wambosec preview-only audit is next; no dataset download/import is authorised.
+- [ ] Complete stratified sample-level label, provenance, duplicate, split-leakage, and source-level licence review before use. Wambosec preview-only audit is next; raw LLMail files were downloaded ephemerally in CI for aggregate-only audit; no raw rows were committed or uploaded as artifacts, and no dataset has been admitted to training.
 - [ ] Manually inspect a sample from each source and record label problems.
 - [ ] Add hard negatives: benign security discussions, quoted attack strings, and harmless roleplay.
 - [x] Implement group-level split manifest, seed/parent lineage checks, deterministic group stratification, optional cross-source source holdout, and frozen-test hashing (`docs/DATASET_SPLITS.md`; push #343/PR #344 and final doc push #359/PR #360 passed with 55 tests).
@@ -63,8 +63,8 @@ Current fixtures contain 40 synthetic training examples and 20 synthetic evaluat
 ## Phase 2 — Defensible Blue baselines
 
 - [ ] Implement a keyword/regex baseline.
-- [ ] Implement TF-IDF word + character n-grams with logistic regression as a reproducible baseline.
-- [ ] Establish threshold selection using validation data only.
+- [x] Implement TF-IDF word + character n-grams with logistic regression as a reproducible baseline (synthetic fixture only; no external performance claim).
+- [x] Implement threshold selection using validation data only in the fail-closed D-019 trainer; the selected threshold is embedded in the candidate artifact and honored by trusted runtime loading.
 - [ ] Report precision, recall, F1, benign false-positive rate, and hard-negative false-positive rate.
 - [ ] Add per-category reporting when labels support it.
 - [ ] Add p50/p95 latency measurement with a documented machine and software environment.
@@ -74,7 +74,7 @@ Current fixtures contain 40 synthetic training examples and 20 synthetic evaluat
 
 ## Phase 3 — Conversation-aware Blue detector
 
-- [ ] Add explicit trust-boundary and provenance handling for user, tool, and retrieved content.
+- [x] Add explicit trust-boundary and provenance handling for user, tool, and retrieved content in the schema/runtime path; external dataset admission and quality validation remain incomplete.
 - [ ] Preserve raw input and record every normalisation transformation.
 - [ ] Add per-turn scores and conversation-level aggregation.
 - [ ] Evaluate escalation, instruction conflict, and split-payload indicators.
