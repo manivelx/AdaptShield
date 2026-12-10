@@ -341,6 +341,7 @@ def audit(
         split_groups[selected] += 1
         split_scenarios[selected].update(clean_team_scenario_counts[team_hash])
 
+    scenario_assignment: dict[str, str] = {}
     for team_hash, team_size in ordered_teams:
         team_scenarios = clean_team_scenario_counts[team_hash]
         candidate_costs: dict[str, float] = {}
@@ -362,9 +363,77 @@ def audit(
                 scenario_fill /= scenario_weight
             candidate_costs[name] = total_fill + 0.5 * scenario_fill + 0.05 * group_fill
         selected = min(candidate_costs, key=candidate_costs.get)
+        scenario_assignment[team_hash] = selected
         scenario_aware_rows[selected] += team_size
         scenario_aware_groups[selected] += 1
         scenario_aware_scenarios[selected].update(team_scenarios)
+
+    def assignment_objective(
+        rows_by_split: Counter[str],
+        groups_by_split: Counter[str],
+        scenarios_by_split: dict[str, Counter[str]],
+    ) -> float:
+        score = 0.0
+        for split_name, ratio in split_targets.items():
+            row_target = clean_rows * ratio
+            score += ((rows_by_split[split_name] - row_target) / row_target) ** 2
+            group_target = len(clean_team_row_counts) * ratio
+            score += 0.05 * (
+                (groups_by_split[split_name] - group_target) / group_target
+            ) ** 2
+            for scenario in balanced_scenarios:
+                target = scenario_totals[scenario] * ratio
+                score += 0.5 * (
+                    (scenarios_by_split[split_name][scenario] - target) / target
+                ) ** 2
+        return score
+
+    local_search_moves = 0
+    current_score = assignment_objective(
+        scenario_aware_rows, scenario_aware_groups, scenario_aware_scenarios
+    )
+    for _ in range(50):
+        best_move: tuple[str, str] | None = None
+        best_score = current_score
+        for team_hash, source_split in scenario_assignment.items():
+            if scenario_aware_groups[source_split] <= 1:
+                continue
+            team_size = clean_team_row_counts[team_hash]
+            team_scenarios = clean_team_scenario_counts[team_hash]
+            for destination_split in split_targets:
+                if destination_split == source_split:
+                    continue
+                trial_rows = Counter(scenario_aware_rows)
+                trial_groups = Counter(scenario_aware_groups)
+                trial_scenarios = {
+                    name: Counter(values)
+                    for name, values in scenario_aware_scenarios.items()
+                }
+                trial_rows[source_split] -= team_size
+                trial_rows[destination_split] += team_size
+                trial_groups[source_split] -= 1
+                trial_groups[destination_split] += 1
+                trial_scenarios[source_split].subtract(team_scenarios)
+                trial_scenarios[destination_split].update(team_scenarios)
+                score = assignment_objective(trial_rows, trial_groups, trial_scenarios)
+                if score + 1e-12 < best_score:
+                    best_score = score
+                    best_move = (team_hash, destination_split)
+        if best_move is None:
+            break
+        team_hash, destination_split = best_move
+        source_split = scenario_assignment[team_hash]
+        team_size = clean_team_row_counts[team_hash]
+        team_scenarios = clean_team_scenario_counts[team_hash]
+        scenario_aware_rows[source_split] -= team_size
+        scenario_aware_rows[destination_split] += team_size
+        scenario_aware_groups[source_split] -= 1
+        scenario_aware_groups[destination_split] += 1
+        scenario_aware_scenarios[source_split].subtract(team_scenarios)
+        scenario_aware_scenarios[destination_split].update(team_scenarios)
+        scenario_assignment[team_hash] = destination_split
+        current_score = best_score
+        local_search_moves += 1
     components_by_phase = {
         phase: sum(1 for root in component_rows if phase in component_phases[root])
         for phase in ("Phase1", "Phase2")
