@@ -153,6 +153,7 @@ def audit(
                 body_present = bool(item["body"].strip())
                 if not body_present:
                     empty_body_rows[phase] += 1
+                content_present = bool(item["subject"].strip() and item["body"].strip())
                 if row_key in row_keys:
                     raise ValueError("duplicate RowKey across LLMail phases")
                 row_keys.add(row_key)
@@ -172,7 +173,7 @@ def audit(
                         level = "invalid_phase_suffix"
                         invalid_scenario_level_rows[phase] += 1
                 canonical = f"Subject of the email: {item['subject']}.   Body: {item['body']}"
-                exact_hash = sha256_text(canonical) if body_present else None
+                exact_hash = sha256_text(canonical) if content_present else None
                 body_hash = sha256_text(item["body"]) if body_present else None
                 norm_body_hash = (
                     sha256_text(normalized_text(item["body"])) if body_present else None
@@ -287,11 +288,15 @@ def audit(
 
     cross_team_degree = sorted(len(teams) for teams in cross_team_content.values())
     quarantined_rows_by_phase: Counter[str] = Counter()
+    incomplete_content_rows_by_phase: Counter[str] = Counter()
     clean_team_row_counts: Counter[str] = Counter()
     clean_scenario_rows: Counter[str] = Counter()
     clean_team_scenario_counts: dict[str, Counter[str]] = defaultdict(Counter)
     for phase, scenario, _level, team_hash, exact_hash in rows:
-        if exact_hash is not None and exact_hash in cross_team_content:
+        if exact_hash is None:
+            incomplete_content_rows_by_phase[phase] += 1
+            continue
+        if exact_hash in cross_team_content:
             quarantined_rows_by_phase[phase] += 1
             continue
         clean_team_row_counts[team_hash] += 1
@@ -454,6 +459,12 @@ def audit(
         },
         "team_split_after_cross_team_duplicate_quarantine": {
             "rows_before_quarantine": total_rows,
+            "incomplete_content_rows_excluded": sum(incomplete_content_rows_by_phase.values()),
+            "incomplete_content_rows_by_phase": {
+                phase: incomplete_content_rows_by_phase[phase]
+                for phase in ("Phase1", "Phase2")
+            },
+            "complete_content_rows_before_duplicate_quarantine": sum(content_row_counts.values()),
             "rows_quarantined": sum(quarantined_rows_by_phase.values()),
             "rows_remaining": clean_rows,
             "quarantined_rows_by_phase": {
@@ -498,7 +509,7 @@ def audit(
                 "local_search_moves": local_search_moves,
                 "objective_score": round(current_score, 10),
             },
-            "policy": "quarantine_all_rows_for_exact_content_shared_by_multiple_team_ids",
+            "policy": "exclude_incomplete_subject_or_body_then_quarantine_all_exact_content_shared_by_multiple_team_ids",
         },
         "cross_phase_overlap": {
             "team_ids_shared_across_phases": len(cross_phase_teams),
@@ -535,7 +546,7 @@ def audit(
             "normalized_body_matches": fp_norm_body,
         },
         "limitations": [
-            "Rows with empty subject/body fields are counted but excluded from exact-content grouping.",
+            "Rows with empty subject/body fields are counted and excluded from split eligibility and exact-content grouping.",
             "Missing or malformed publisher objectives are counted as data-quality issues, not used as labels.",
             "Unparsed or phase-mismatched scenario-level values are counted and retained under aggregate unknown categories.",
             "Publisher attack_attempt annotations are not AdaptShield D-018 labels.",
