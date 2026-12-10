@@ -1,4 +1,5 @@
 name: LLMail aggregate split audit
+# Push trigger is limited to audit tooling changes on this feature branch.
 
 on:
   workflow_dispatch:
