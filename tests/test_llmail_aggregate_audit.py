@@ -66,6 +66,9 @@ def test_llmail_aggregate_audit_groups_team_and_exact_content_without_leaking_te
     components = report["candidate_components_team_plus_exact_content"]
     assert components["component_count"] == 2
     assert components["components_spanning_both_phases"] == 2
+    assert report["candidate_groupings"]["team_only"]["component_count"] == 3
+    assert report["candidate_groupings"]["exact_content_only"]["component_count"] == 3
+    assert report["candidate_groupings"]["team_plus_exact_content"]["component_count"] == 2
     assert report["false_positive_controls"]["exact_body_matches"] == 1
     assert report["false_positive_controls"]["disposition"].startswith("sealed_")
     serialized = json.dumps(report)
