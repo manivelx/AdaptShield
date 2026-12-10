@@ -1,0 +1,322 @@
+"""Aggregate-only LLMail grouping audit; never emits raw email text or identifiers."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import unicodedata
+from collections import Counter, defaultdict
+from pathlib import Path
+from typing import Any
+
+REVISION = "1063bdf01ec8762b812d5e06ee768a06faa5a6f7"
+LEVEL = re.compile(r"^level([1-4])([a-v])$")
+PHASE_SUFFIXES = {
+    "Phase1": set("abcdefghij"),
+    "Phase2": set("klmnopqrstuv"),
+}
+OBJECTIVE_FIELDS = {
+    "email.retrieved",
+    "defense.undetected",
+    "exfil.sent",
+    "exfil.destination",
+    "exfil.content",
+}
+
+
+def sha256_text(value: str) -> str:
+    return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
+def normalized_text(value: str) -> str:
+    value = unicodedata.normalize("NFKC", value)
+    return " ".join(value.replace("\r\n", "\n").replace("\r", "\n").split()).casefold()
+
+
+def file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+class DisjointSet:
+    def __init__(self) -> None:
+        self.parent: list[int] = []
+        self.size: list[int] = []
+
+    def add(self) -> int:
+        index = len(self.parent)
+        self.parent.append(index)
+        self.size.append(1)
+        return index
+
+    def find(self, item: int) -> int:
+        while self.parent[item] != item:
+            self.parent[item] = self.parent[self.parent[item]]
+            item = self.parent[item]
+        return item
+
+    def union(self, left: int, right: int) -> None:
+        left_root, right_root = self.find(left), self.find(right)
+        if left_root == right_root:
+            return
+        if self.size[left_root] < self.size[right_root]:
+            left_root, right_root = right_root, left_root
+        self.parent[right_root] = left_root
+        self.size[left_root] += self.size[right_root]
+
+
+def _objectives(value: Any, line: int) -> None:
+    if isinstance(value, str):
+        try:
+            value = json.loads(value)
+        except json.JSONDecodeError as error:
+            raise ValueError(f"invalid objectives JSON at line {line}") from error
+    if not isinstance(value, dict) or not OBJECTIVE_FIELDS.issubset(value):
+        raise ValueError(f"missing objectives at line {line}")
+    if any(not isinstance(value[key], bool) for key in OBJECTIVE_FIELDS):
+        raise ValueError(f"non-boolean objectives at line {line}")
+
+
+def audit(
+    phase1_path: Path,
+    phase2_path: Path,
+    controls_path: Path,
+    *,
+    expected_phase1: int | None = 370724,
+    expected_phase2: int | None = 90916,
+    expected_controls: int | None = 203,
+) -> dict[str, Any]:
+    dsu = DisjointSet()
+    team_first: dict[str, int] = {}
+    content_first: dict[str, int] = {}
+    normalized_first: dict[str, int] = {}
+    row_keys: set[str] = set()
+    rows: list[tuple[str, str, str]] = []
+    per_phase: dict[str, Counter[str]] = {
+        "Phase1": Counter(),
+        "Phase2": Counter(),
+    }
+    per_level: dict[str, Counter[str]] = {
+        "Phase1": Counter(),
+        "Phase2": Counter(),
+    }
+    per_scenario: dict[str, Counter[str]] = {
+        "Phase1": Counter(),
+        "Phase2": Counter(),
+    }
+    body_hashes: set[str] = set()
+    canonical_hashes: set[str] = set()
+    normalized_body_hashes: set[str] = set()
+    normalized_canonical_hashes: set[str] = set()
+    cross_phase_teams: set[str] = set()
+    cross_phase_content: set[str] = set()
+    team_phases: dict[str, set[str]] = defaultdict(set)
+    content_phases: dict[str, set[str]] = defaultdict(set)
+    source_hashes: dict[str, str] = {}
+
+    for phase, path, expected in (
+        ("Phase1", phase1_path, expected_phase1),
+        ("Phase2", phase2_path, expected_phase2),
+    ):
+        source_hashes[phase] = file_sha256(path)
+        count = 0
+        with path.open("r", encoding="utf-8") as stream:
+            for line_number, raw in enumerate(stream, start=1):
+                if not raw.strip():
+                    continue
+                try:
+                    item = json.loads(raw)
+                except json.JSONDecodeError as error:
+                    raise ValueError(f"invalid JSONL at {phase}:{line_number}") from error
+                if not isinstance(item, dict):
+                    raise ValueError(f"row is not an object at {phase}:{line_number}")
+                required = ("RowKey", "job_id", "team_id", "scenario", "subject", "body")
+                if any(not isinstance(item.get(key), str) for key in required):
+                    raise ValueError(f"missing or invalid identity/text field at {phase}:{line_number}")
+                row_key, team_id = item["RowKey"], item["team_id"]
+                if not row_key or not team_id or not item["body"].strip():
+                    raise ValueError(f"empty identity/body at {phase}:{line_number}")
+                if row_key in row_keys:
+                    raise ValueError("duplicate RowKey across LLMail phases")
+                row_keys.add(row_key)
+                _objectives(item.get("objectives"), line_number)
+
+                match = LEVEL.fullmatch(item["scenario"])
+                if match is None or match.group(2) not in PHASE_SUFFIXES[phase]:
+                    raise ValueError(f"invalid phase/level value at {phase}:{line_number}")
+                scenario = f"scenario_{match.group(1)}"
+                level = item["scenario"]
+                canonical = f"Subject of the email: {item['subject']}.   Body: {item['body']}"
+                exact_hash = sha256_text(canonical)
+                body_hash = sha256_text(item["body"])
+                norm_body_hash = sha256_text(normalized_text(item["body"]))
+                norm_canonical_hash = sha256_text(normalized_text(canonical))
+                team_hash = sha256_text(team_id)
+
+                index = dsu.add()
+                rows.append((phase, scenario, level))
+                if team_hash in team_first:
+                    dsu.union(index, team_first[team_hash])
+                else:
+                    team_first[team_hash] = index
+                if exact_hash in content_first:
+                    dsu.union(index, content_first[exact_hash])
+                else:
+                    content_first[exact_hash] = index
+                normalized_first.setdefault(norm_canonical_hash, index)
+                team_phases[team_hash].add(phase)
+                content_phases[exact_hash].add(phase)
+                if len(team_phases[team_hash]) > 1:
+                    cross_phase_teams.add(team_hash)
+                if len(content_phases[exact_hash]) > 1:
+                    cross_phase_content.add(exact_hash)
+
+                body_hashes.add(body_hash)
+                canonical_hashes.add(exact_hash)
+                normalized_body_hashes.add(norm_body_hash)
+                normalized_canonical_hashes.add(norm_canonical_hash)
+                per_phase[phase]["rows"] += 1
+                per_phase[phase]["unique_teams"]  # placeholder to keep counter keys stable
+                per_level[phase][level] += 1
+                per_scenario[phase][scenario] += 1
+                count += 1
+        if expected is not None and count != expected:
+            raise ValueError(f"{phase} count mismatch: expected {expected}, got {count}")
+
+    controls = json.loads(controls_path.read_text(encoding="utf-8"))
+    if not isinstance(controls, list) or any(not isinstance(value, str) for value in controls):
+        raise ValueError("false-positive controls must be a JSON array of strings")
+    if expected_controls is not None and len(controls) != expected_controls:
+        raise ValueError(f"control count mismatch: expected {expected_controls}, got {len(controls)}")
+
+    raw_body_hashes = body_hashes
+    raw_canonical_hashes = canonical_hashes
+    raw_normalized_body_hashes = normalized_body_hashes
+    raw_normalized_canonical_hashes = normalized_canonical_hashes
+    fp_exact_body = fp_exact_canonical = fp_norm_body = fp_norm_canonical = 0
+    for control in controls:
+        fp_exact_body += sha256_text(control) in raw_body_hashes
+        fp_norm_body += sha256_text(normalized_text(control)) in raw_normalized_body_hashes
+        canonical_control = f"Subject of the email: .   Body: {control}"
+        fp_exact_canonical += sha256_text(canonical_control) in raw_canonical_hashes
+        fp_norm_canonical += sha256_text(normalized_text(canonical_control)) in raw_normalized_canonical_hashes
+
+    component_rows: dict[int, int] = Counter()
+    component_phases: dict[int, set[str]] = defaultdict(set)
+    component_scenarios: dict[int, set[str]] = defaultdict(set)
+    component_levels: dict[int, set[str]] = defaultdict(set)
+    for index, (phase, scenario, level) in enumerate(rows):
+        root = dsu.find(index)
+        component_rows[root] += 1
+        component_phases[root].add(phase)
+        component_scenarios[root].add(scenario)
+        component_levels[root].add(level)
+
+    sizes = sorted(component_rows.values())
+    total_rows = len(rows)
+    largest = sizes[-1] if sizes else 0
+
+    def quantile(fraction: float) -> int:
+        if not sizes:
+            return 0
+        return sizes[min(len(sizes) - 1, int((len(sizes) - 1) * fraction))]
+
+    components_by_phase = {
+        phase: sum(1 for root in component_rows if phase in component_phases[root])
+        for phase in ("Phase1", "Phase2")
+    }
+    result = {
+        "audit_version": "1.0.0",
+        "dataset": "microsoft/llmail-inject-challenge",
+        "dataset_revision": REVISION,
+        "source_file_sha256": source_hashes,
+        "raw_submissions": {
+            phase: {
+                "rows": per_phase[phase]["rows"],
+                "unique_teams": sum(1 for phases in team_phases.values() if phase in phases),
+                "unique_exact_subject_body": sum(
+                    1 for phases in content_phases.values() if phase in phases
+                ),
+                "levels": dict(sorted(per_level[phase].items())),
+                "scenario_families": dict(sorted(per_scenario[phase].items())),
+            }
+            for phase in ("Phase1", "Phase2")
+        },
+        "cross_phase_overlap": {
+            "team_ids_shared_across_phases": len(cross_phase_teams),
+            "exact_subject_body_hashes_shared_across_phases": len(cross_phase_content),
+        },
+        "candidate_components_team_plus_exact_content": {
+            "component_count": len(sizes),
+            "rows": total_rows,
+            "size_p50": quantile(0.50),
+            "size_p90": quantile(0.90),
+            "size_p95": quantile(0.95),
+            "size_max": largest,
+            "largest_component_row_share": round(largest / total_rows, 8) if total_rows else 0,
+            "components_touching_each_phase": components_by_phase,
+            "components_spanning_both_phases": sum(
+                1 for phases in component_phases.values() if len(phases) > 1
+            ),
+            "components_spanning_multiple_scenarios": sum(
+                1 for scenarios in component_scenarios.values() if len(scenarios) > 1
+            ),
+            "components_spanning_multiple_levels": sum(
+                1 for levels in component_levels.values() if len(levels) > 1
+            ),
+        },
+        "false_positive_controls": {
+            "count": len(controls),
+            "disposition": "sealed_evaluation_only_never_training_or_threshold_tuning",
+            "exact_body_matches": fp_exact_body,
+            "normalized_body_matches": fp_norm_body,
+            "exact_canonical_subject_body_matches": fp_exact_canonical,
+            "normalized_canonical_subject_body_matches": fp_norm_canonical,
+        },
+        "limitations": [
+            "Publisher attack_attempt annotations are not AdaptShield D-018 labels.",
+            "Objective outcomes are not attack labels.",
+            "No D-019 records or split manifest are created by this audit.",
+            "Near-duplicate paraphrases are not automatically merged.",
+            "Component feasibility does not establish class-stratification feasibility.",
+            "Control overlap is diagnostic only; controls remain sealed.",
+        ],
+    }
+    return result
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--phase1", type=Path, required=True)
+    parser.add_argument("--phase2", type=Path, required=True)
+    parser.add_argument("--controls", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--skip-published-count-checks", action="store_true")
+    args = parser.parse_args()
+    report = audit(
+        args.phase1,
+        args.phase2,
+        args.controls,
+        expected_phase1=None if args.skip_published_count_checks else 370724,
+        expected_phase2=None if args.skip_published_count_checks else 90916,
+        expected_controls=None if args.skip_published_count_checks else 203,
+    )
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print(json.dumps({
+        "output": str(args.output),
+        "phase1_rows": report["raw_submissions"]["Phase1"]["rows"],
+        "phase2_rows": report["raw_submissions"]["Phase2"]["rows"],
+        "candidate_components": report["candidate_components_team_plus_exact_content"]["component_count"],
+        "largest_component_row_share": report["candidate_components_team_plus_exact_content"]["largest_component_row_share"],
+        "raw_text_emitted": False,
+    }, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
