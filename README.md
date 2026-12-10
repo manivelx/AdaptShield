@@ -37,7 +37,7 @@ The pinned Boundary Pairs candidate has a read-only audit and a blank D-018 revi
 python scripts/audit_boundary_pairs_candidate.py
 ```
 
-It writes a timestamped review CSV containing the 960 train+validation rows. The 240-row source-test partition is deliberately excluded and must remain sealed until model/threshold selection is complete. Follow [the D-018 human review guide](docs/D018_HUMAN_REVIEW_GUIDE.md) and [the label policy](docs/LABEL_POLICY.md). Publisher labels are source metadata, not AdaptShield ground truth. Completing the worksheet does not itself approve privacy, rights, D-019 admission, or a split manifest.
+It writes a timestamped review CSV containing the 960 train+validation rows. The 240-row source-test partition is excluded from annotation and model/threshold tuning; the read-only audit uses it only for checksum, pair/scenario leakage, and duplicate-integrity checks. Follow [the D-018 human review guide](docs/D018_HUMAN_REVIEW_GUIDE.md) and [the label policy](docs/LABEL_POLICY.md). Publisher labels are source metadata, not AdaptShield ground truth. Completing the worksheet does not itself approve privacy, rights, D-019 admission, or a split manifest.
 
 ## Current data and evaluation limits
 
