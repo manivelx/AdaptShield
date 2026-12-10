@@ -57,6 +57,8 @@ The level suffix must be decoded using the publisher's `levels_descriptions.json
 
 There are four underlying scenario families. Assigning each whole family to exactly one of train, validation, or frozen test can create at most four independent units. This is too few to support stable stratified model selection or meaningful confidence estimates. A scenario-held-out experiment may still be useful as a small, explicitly limited transfer evaluation, but it is not a replacement for a sufficiently large independent test set.
 
+The publisher's pinned `scenarios.json` also demonstrates that scenario-family contexts are not fully disjoint: the benign email used in `scenario_1` appears again in the `scenario_2` email list. This is a concrete context overlap, not a raw-submission duplicate statistic. The raw submission audit must separately measure exact email-content overlap across scenario families.
+
 ### 4.2 Random row or level split is not acceptable
 
 The same submitted email may be tested at multiple levels/configurations, and the raw source contains repeated submissions. Random row splitting can therefore place identical text or the same participant's related attempts on both sides. Splitting by level alone does not prevent this.
