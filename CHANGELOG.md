@@ -399,3 +399,13 @@ Meaningful repository changes are recorded here. This is a development changelog
 - Verified published 1,200-row paired corpus, 50 scenario IDs, explicit pair IDs and scenario-isolated 840/120/240 splits, source-context and target-boundary fields, CC BY 4.0 declaration, checksums, annotation guide and single-author review log.
 - Added a candidate-only adapter that verifies checksums and pair integrity while preserving upstream labels as untrusted source metadata.
 - Selected this as the strongest current candidate; all rows still require D-018 re-annotation and reviewed D-019 trust-boundary mapping. No data imported or model weights changed.
+
+
+## 2026-12-10 — LLMail grouping and split feasibility design
+
+- Added `docs/LLMAIL_GROUPING_AND_SPLIT_DESIGN.md` based on the pinned Microsoft dataset card, challenge description, and current direct-source adapter.
+- Distinguished raw challenge attempts, labelled-unique weak annotations, and the separate 203-email false-positive controls; documented the four underlying scenario families versus level/configuration suffixes.
+- Proposed team-plus-exact-content connected components as the first empirical split candidate, with scenario-family transfer reported separately. This is a hypothesis to measure, not an approved split.
+- Defined aggregate-only audit requirements for cross-phase team/content overlap, component size imbalance, and false-positive-control overlap.
+- No raw dataset files were retrieved; no empirical counts, D-018 labels, D-019 records, split manifest, or model weights were produced.
+- Validation: documentation-only change; CI pending.
