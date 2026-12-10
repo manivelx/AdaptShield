@@ -20,7 +20,7 @@ The current implementation is a small classical-ML prototype. Do not represent p
 - The scenario-aware 70/15/15 group allocation is a size/scenario diagnostic only; it is not a D-019 split manifest and has no class stratification.
 - The runtime now honors a trusted artifact's embedded validation-selected threshold. Manual split manifests cannot assign groups to the cross-source-only partition.
 - Current model status: no external rows are D-019-approved, no approved train/validation/frozen-test manifest exists, no real external training run has occurred, and no production artifact/live detector replacement exists.
-- CI must be checked against the exact current head before claiming validation; recent successful full CI runs #1121/#1122 preceded subsequent documentation and governance changes.
+- Full CI push/PR runs #1145/#1146 passed 202 tests on code head `0d6751f8035d30c3bb6d947ccf8b1ecc90f25ee8`. Subsequent commits update documentation/handoff only; rerun CI if code or workflow files change.
 
 Re-check all of these facts against GitHub before acting. This section is a handoff snapshot, not a substitute for live inspection.
 
@@ -30,7 +30,7 @@ The LLMail full-corpus grouping and aggregate audit implementation is complete a
 
 Next Phase 1 tasks, in order:
 
-1. Re-check CI on the exact current PR #7 head after the latest runtime-threshold, evaluation-licence-evidence, and documentation updates.
+1. Keep CI green on the current PR #7 head; the latest code head passed 202 tests in push/PR runs #1145/#1146. Re-run if code or workflow files change.
 2. Review whether LLMail `team_id` is stable and semantically suitable across Phase 1 and Phase 2.
 3. Keep the 203 false-positive controls sealed; exact and normalized canonical overlap is zero, but partial-content/semantic similarity remains untested.
 4. Complete independent rights/privacy review for LLMail and any other candidate source. Raw LLMail files were downloaded only ephemerally in CI for aggregate analysis; raw rows were not committed or uploaded as artifacts.
