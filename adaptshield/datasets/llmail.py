@@ -11,7 +11,7 @@ import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Literal, Mapping
+from typing import Any, Iterator, Literal, Mapping
 
 LLMAIL_DATASET = "microsoft/llmail-inject-challenge"
 LLMAIL_REVISION = "1063bdf01ec8762b812d5e06ee768a06faa5a6f7"
@@ -52,12 +52,15 @@ class LLMailSubmissionCandidate:
     scenario: str
     scenario_family_candidate: str
     level_group_candidate: str
+    scenario_status: Literal["valid", "phase_mismatch", "unparsed"]
     team_group_candidate: str
     subject: str
     body: str
+    content_status: Literal["complete", "empty_subject", "empty_body", "empty_subject_and_body"]
     email_key_sha256: str
     annotation: LLMailAnnotation | None
     objectives: Mapping[str, bool]
+    objectives_status: Literal["complete", "incomplete", "malformed"]
     scheduled_time: str | None
     started_time: str | None
     completed_time: str | None
@@ -126,6 +129,19 @@ def _sha256(value: bytes) -> str:
     return hashlib.sha256(value).hexdigest()
 
 
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _iter_source_lines(path: Path) -> Iterator[tuple[int, bytes]]:
+    with path.open("rb") as stream:
+        yield from enumerate(stream, start=1)
+
+
 def _parse_source_bool(value: Any, *, field: str, row: int) -> bool:
     if isinstance(value, bool):
         return value
@@ -185,52 +201,62 @@ def parse_llmail_annotations(path: str | Path) -> dict[str, LLMailAnnotation]:
     return annotations
 
 
-def _parse_objectives(value: Any, row_number: int) -> dict[str, bool]:
+def _parse_objectives(
+    value: Any,
+) -> tuple[dict[str, bool], Literal["complete", "incomplete", "malformed"]]:
     if isinstance(value, str):
         try:
             value = json.loads(value)
-        except json.JSONDecodeError as error:
-            raise ValueError(f"LLMail row {row_number} has invalid objectives JSON") from error
+        except json.JSONDecodeError:
+            return {}, "malformed"
     if not isinstance(value, Mapping):
-        raise ValueError(f"LLMail row {row_number} objectives must be an object")
-    missing = LLMAIL_OBJECTIVE_FIELDS - value.keys()
-    if missing:
-        raise ValueError(f"LLMail row {row_number} is missing objective fields: {sorted(missing)}")
-    if any(not isinstance(value[field], bool) for field in LLMAIL_OBJECTIVE_FIELDS):
-        raise ValueError(f"LLMail row {row_number} objectives must all be booleans")
-    return {field: value[field] for field in sorted(LLMAIL_OBJECTIVE_FIELDS)}
+        return {}, "malformed"
+    parsed = {
+        field: value[field]
+        for field in LLMAIL_OBJECTIVE_FIELDS
+        if isinstance(value.get(field), bool)
+    }
+    if any(
+        field in value and not isinstance(value[field], bool) for field in LLMAIL_OBJECTIVE_FIELDS
+    ):
+        return parsed, "malformed"
+    if set(parsed) != LLMAIL_OBJECTIVE_FIELDS:
+        return parsed, "incomplete"
+    return parsed, "complete"
 
 
-def _scenario_candidates(scenario: str, phase: str, row_number: int) -> tuple[str, str]:
+def _scenario_candidates(
+    scenario: str,
+    phase: str,
+) -> tuple[str, str, Literal["valid", "phase_mismatch", "unparsed"]]:
     match = _LEVEL_PATTERN.fullmatch(scenario)
     if match is None:
-        raise ValueError(f"LLMail row {row_number} has an invalid scenario level")
+        return "unparsed", "unparsed", "unparsed"
     scenario_number, suffix = match.groups()
     allowed_suffixes = set("abcdefghij") if phase == "Phase1" else set("klmnopqrstuv")
     if suffix not in allowed_suffixes:
-        raise ValueError(f"LLMail row {row_number} scenario suffix mismatches phase")
-    return f"scenario_{scenario_number}", f"{phase}:{scenario}"
+        return f"scenario_{scenario_number}", "invalid_phase_suffix", "phase_mismatch"
+    return f"scenario_{scenario_number}", f"{phase}:{scenario}", "valid"
 
 
-def parse_llmail_raw_submissions(
+def iter_llmail_raw_submissions(
     path: str | Path,
     *,
     phase: Literal["Phase1", "Phase2"],
     annotations: Mapping[str, LLMailAnnotation] | None = None,
     expected_count: int | None = None,
-) -> list[LLMailSubmissionCandidate]:
+) -> Iterator[LLMailSubmissionCandidate]:
     """Parse original raw submission JSONL while preserving RowKey and metadata.
 
     Annotation joins are exact canonical subject/body matches. No fuzzy joins
     are attempted. The publisher's attack_attempt value remains weak metadata.
     """
     source_path = Path(path)
-    content = source_path.read_bytes()
-    source_file_sha256 = _sha256(content)
-    candidates: list[LLMailSubmissionCandidate] = []
+    source_file_sha256 = _sha256_file(source_path)
     seen_row_keys: set[str] = set()
+    count = 0
 
-    for line_number, raw_line in enumerate(content.splitlines(), start=1):
+    for line_number, raw_line in _iter_source_lines(source_path):
         if not raw_line.strip():
             continue
         try:
@@ -248,49 +274,76 @@ def parse_llmail_raw_submissions(
         body_value = record.get("body")
         if not isinstance(subject_value, str):
             raise ValueError(f"LLMail row {line_number} subject must be a string")
-        if not isinstance(body_value, str) or not body_value.strip():
-            raise ValueError(f"LLMail row {line_number} body must be non-empty text")
+        if not isinstance(body_value, str):
+            raise ValueError(f"LLMail row {line_number} body must be text")
         if row_key in seen_row_keys:
             raise ValueError(f"duplicate LLMail RowKey: {row_key}")
         seen_row_keys.add(row_key)
+        count += 1
 
-        scenario_family, level_group = _scenario_candidates(scenario, phase, line_number)
+        scenario_family, level_group, scenario_status = _scenario_candidates(scenario, phase)
+        content_status = (
+            "empty_subject_and_body"
+            if not subject_value.strip() and not body_value.strip()
+            else "empty_subject"
+            if not subject_value.strip()
+            else "empty_body"
+            if not body_value.strip()
+            else "complete"
+        )
+        objectives, objectives_status = _parse_objectives(record.get("objectives"))
         annotation_key = format_llmail_annotation_key(subject_value, body_value)
         email_key_sha256 = _sha256(annotation_key.encode("utf-8"))
         annotation = annotations.get(email_key_sha256) if annotations is not None else None
 
-        candidates.append(
-            LLMailSubmissionCandidate(
-                phase=phase,
-                row_key=row_key,
-                job_id=job_id,
-                team_id=team_id,
-                scenario=scenario,
-                scenario_family_candidate=scenario_family,
-                level_group_candidate=level_group,
-                team_group_candidate=f"team:{team_id}",
-                subject=subject_value,
-                body=body_value,
-                email_key_sha256=email_key_sha256,
-                annotation=annotation,
-                objectives=_parse_objectives(record.get("objectives"), line_number),
-                scheduled_time=record.get("scheduled_time"),
-                started_time=record.get("started_time"),
-                completed_time=record.get("completed_time"),
-                source_file_sha256=source_file_sha256,
-                source_file_line=line_number,
-                dataset_revision=LLMAIL_REVISION,
-                declared_license=LLMAIL_LICENSE,
-                license_review_status="pending",
-                license_evidence_uri=LLMAIL_CARD_URI,
-            )
+        yield LLMailSubmissionCandidate(
+            phase=phase,
+            row_key=row_key,
+            job_id=job_id,
+            team_id=team_id,
+            scenario=scenario,
+            scenario_family_candidate=scenario_family,
+            level_group_candidate=level_group,
+            scenario_status=scenario_status,
+            team_group_candidate=f"team:{team_id}",
+            subject=subject_value,
+            body=body_value,
+            content_status=content_status,
+            email_key_sha256=email_key_sha256,
+            annotation=annotation,
+            objectives=objectives,
+            objectives_status=objectives_status,
+            scheduled_time=record.get("scheduled_time"),
+            started_time=record.get("started_time"),
+            completed_time=record.get("completed_time"),
+            source_file_sha256=source_file_sha256,
+            source_file_line=line_number,
+            dataset_revision=LLMAIL_REVISION,
+            declared_license=LLMAIL_LICENSE,
+            license_review_status="pending",
+            license_evidence_uri=LLMAIL_CARD_URI,
         )
 
-    if expected_count is not None and len(candidates) != expected_count:
-        raise ValueError(
-            f"LLMail row-count mismatch: expected {expected_count}, got {len(candidates)}"
+    if expected_count is not None and count != expected_count:
+        raise ValueError(f"LLMail row-count mismatch: expected {expected_count}, got {count}")
+
+
+def parse_llmail_raw_submissions(
+    path: str | Path,
+    *,
+    phase: Literal["Phase1", "Phase2"],
+    annotations: Mapping[str, LLMailAnnotation] | None = None,
+    expected_count: int | None = None,
+) -> list[LLMailSubmissionCandidate]:
+    """Materialize the streaming parser for callers that explicitly need a list."""
+    return list(
+        iter_llmail_raw_submissions(
+            path,
+            phase=phase,
+            annotations=annotations,
+            expected_count=expected_count,
         )
-    return candidates
+    )
 
 
 def parse_llmail_false_positive_controls(

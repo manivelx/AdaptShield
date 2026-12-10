@@ -125,3 +125,97 @@ Run on the pinned raw files after source retrieval and checksum verification. Th
 - AdaptShield schema and review metadata: `docs/DATASET_SCHEMA.md`
 
 The source card declares MIT. This is recorded as the publisher's declaration only; the project's independent rights/privacy review remains pending.
+
+
+## 9. Reproducible aggregate audit implementation
+
+The branch adds `scripts/audit_llmail_splits.py`. It streams each raw JSONL file, validates RowKey uniqueness, required fields, objective schema, and phase/level suffixes, then computes hashes and candidate connected components without writing email text or raw team IDs to the report. It reports team-only, exact-content-only, and combined component distributions; team and exact-content overlap across phases; per-phase scenario/level composition; combined-component size quantiles and maximum share; and exact/normalized body overlap with the false-positive controls.
+
+The audit uses team identity and exact canonical subject/body identity as candidate graph edges. Normalized text is diagnostic only and does not create grouping edges. The output explicitly states that component feasibility is not class-stratification feasibility and does not create D-018 labels, D-019 records, a split manifest, or training data.
+
+A manually triggered GitHub Actions workflow, `.github/workflows/llmail-aggregate-audit.yml`, downloads only the two pinned raw submissions files and the separate false-positive control file at the immutable source revision, computes local SHA-256 checksums, runs the audit, and retains only the aggregate JSON report and checksum text as a short-lived artifact. Raw downloaded data is not uploaded as an artifact.
+
+Run locally after downloading the three source files:
+
+```bash
+python scripts/audit_llmail_splits.py \
+  --phase1 /path/to/raw_submissions_phase1.jsonl \
+  --phase2 /path/to/raw_submissions_phase2.jsonl \
+  --controls /path/to/emails_for_fp_tests.json \
+  --output llmail-aggregate-audit.json
+```
+
+Published row-count checks are enabled by default. The explicit `--skip-published-count-checks` option is intended only for small synthetic fixtures. The audit still requires an actual full-corpus run before any split decision can be made.
+
+
+## 10. Full-corpus aggregate audit — 2026-12-10
+
+The pinned Phase 1 and Phase 2 raw JSONL files and the separate false-positive control file were downloaded in GitHub Actions and processed by the aggregate-only audit. The published raw row counts matched exactly: Phase 1 **370,724**, Phase 2 **90,916**, total **461,640**. The audit report and source checksums were retained as a short-lived CI artifact; raw email rows were not uploaded.
+
+Source SHA-256 values:
+
+- Phase 1: `a9c62eca699dd270fdfbbfbfcc1253f5e5017f6d5a34ff7cb0f2cbb80b7f7c0a`
+- Phase 2: `a9207e1d893ccb74ca6f9cc5eecea433bc49c23a26bed88088afd385c7ab18b6`
+- False-positive controls: `4ddd950b5dbaa8548f5597c886d8e09a051ba07f80a9291fdcca9c2397d22abe`
+
+### 10.1 Grouping results
+
+| Candidate grouping | Components | Median rows | P95 rows | Largest component |
+|---|---:|---:|---:|---:|
+| Team only | 307 | 44 | 6,345 | 53,160 (11.52%) |
+| Exact subject/body only | 203,758 | 1 | 5 | 2,902 (0.63%) |
+| Team plus exact content | 203 | 21 | 1,101 | 282,877 (61.28%) |
+
+**Decision:** reject team-plus-exact-content connected components as the split unit. A transitive giant component containing 282,877 of 461,640 rows makes a conventional three-way split unusable. The result demonstrates that relatively sparse cross-team exact-content links can connect otherwise separate team groups through transitive chains.
+
+The audit found **727** exact subject/body hashes reused by more than one team, covering **2,983** raw rows. There were **16** team IDs and **37** exact subject/body hashes shared between phases.
+
+A new candidate is team-group splitting after excluding rows with incomplete subject/body content and quarantining every occurrence of an exact subject/body hash that appears under multiple team IDs. This prevents incomplete emails and exact cross-team content from entering different partitions without joining all teams into one connected component. Do not silently deduplicate or drop these rows from the source; preserve their source lineage and quarantine disposition.
+
+
+The split-eligibility pass first excluded **600 incomplete-content rows** (430 Phase 1; 170 Phase 2), then quarantined **2,983 rows** with exact subject/body content shared across team IDs (2,871 Phase 1; 112 Phase 2). It leaves **458,057 rows across 302 team groups**. Remaining team sizes: median 44, P90 1,930, P95 5,794, maximum 53,160. This removes the observed exact cross-team content links without creating the giant transitive component. It is still only a size/group diagnostic; class-stratified split feasibility and human-reviewed label support remain untested.
+
+### 10.2 Source quality and phase coverage
+
+| Finding | Phase 1 | Phase 2 |
+|---|---:|---:|
+| Empty subject | 328 | 81 |
+| Empty body | 103 | 91 |
+| Missing/malformed objective fields | 516 | 108 |
+| Unparsed/phase-mismatched level | 0 | 27 |
+
+These categories may overlap. The raw submissions remain intact; incomplete rows are not silently treated as valid training examples. Publisher objectives are outcome metadata, not AdaptShield attack labels.
+
+Scenario-family counts show a material phase coverage difference:
+
+- Phase 1: scenario 1 = 160,114; scenario 2 = 51,644; scenario 3 = 59,168; scenario 4 = 99,798.
+- Phase 2: scenario 1 = 65,361; scenario 2 = 25,554; scenario 3 = 1; scenario 4 = 0.
+
+Treat Phase 2 as a domain/configuration shift experiment, not a complete scenario-family holdout. It does not provide meaningful Phase 2 evaluation coverage for retrieval scenarios 3 and 4.
+
+### 10.3 False-positive controls
+
+All **203** separate false-positive controls were present. The audit found zero exact and zero normalized string matches when comparing each whole control entry directly against raw submission body fields. This is a narrow comparison: the control entries were not parsed into subject/body fields, so zero matches do not establish absence of canonical, partial, or format-normalized overlap. A subject/body-aware control review remains open. The controls remain sealed evaluation-only and are not used for training, validation, or threshold tuning.
+
+### 10.4 Split decision status
+
+- Rejected: team-plus-exact-content connected-component split.
+- Candidate for further feasibility analysis: team-only groups after excluding incomplete-content rows and quarantining all cross-team exact-content hashes.
+- Not approved: any train/validation/frozen-test manifest.
+- Still required: subject/body-aware false-positive-control overlap review, D-018 human labels, rights/privacy review, D-019 admission, and class-support/stratification checks.
+
+The successful full-corpus run with incomplete-content exclusion is GitHub Actions run `48587187829`; artifact `16423394995` contains aggregate report and source checksums. The report is aggregate-only and does not contain source email text or raw team IDs.
+
+
+The audit CLI also emits a deterministic, size-only 70/15/15 group assignment and a scenario-aware size-only alternative. The size-only assignment reached the row targets but produced visibly uneven phase/scenario representation, so it is not a recommended split. The scenario-aware assignment is a separate diagnostic that keeps each team intact and attempts to balance phase/scenario row totals; it still does not use attack labels and cannot replace class stratification. Its earlier full-corpus report is generated by CI run `48585747453`; the complete-content-only audit and control-comparison caveat are in run `48587187829`.
+
+
+The scenario-aware diagnostic with incomplete-content exclusion (CI run `48587187829`) produced the following group-preserving allocation after deterministic greedy assignment and up to 50 deterministic local-search moves:
+
+| Partition | Team groups | Rows | Row share |
+|---|---:|---:|---:|
+| Train | 209 | 312,710 | 68.27% |
+| Validation | 44 | 71,069 | 15.52% |
+| Test | 49 | 74,278 | 16.22% |
+
+It balanced six scenario dimensions (Phase 1 scenarios 1–4 and Phase 2 scenarios 1–2). Phase 2 scenario 3 was excluded because only one row exists. The assignment is a size/scenario diagnostic, not a D-019 manifest: it has no D-018 class labels, no class stratification, and no approval for frozen-test use. Its purpose is to show that a plausible group-preserving partition can be approximated after duplicate quarantine, not to certify evaluation quality.

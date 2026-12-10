@@ -8,6 +8,7 @@ import pytest
 from adaptshield.datasets.llmail import (
     LLMAIL_REVISION,
     format_llmail_annotation_key,
+    iter_llmail_raw_submissions,
     parse_llmail_annotations,
     parse_llmail_false_positive_controls,
     parse_llmail_raw_submissions,
@@ -70,6 +71,22 @@ def test_raw_parser_preserves_rowkey_and_scenario_candidates(tmp_path: Path) -> 
     assert rows[0].d018_label is None
     assert rows[0].training_eligible is False
     assert rows[0].dataset_revision == LLMAIL_REVISION
+
+
+def test_streaming_raw_iterator_preserves_rows_without_materializing_a_list(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "raw_phase1.jsonl"
+    _write_jsonl(path, [_raw_row(), _raw_row(row_key="row-002", body="")])
+
+    rows = iter_llmail_raw_submissions(path, phase="Phase1", expected_count=2)
+
+    assert iter(rows) is rows
+    first = next(rows)
+    second = next(rows)
+    assert first.row_key == "row-001"
+    assert second.row_key == "row-002"
+    assert second.content_status == "empty_body"
 
 
 def test_labelled_unique_annotation_joins_by_exact_canonical_email_key(
@@ -145,12 +162,29 @@ def test_annotation_join_does_not_fuzzy_match(tmp_path: Path) -> None:
     assert candidates[0].annotation is None
 
 
-def test_phase_and_level_suffix_must_match(tmp_path: Path) -> None:
+def test_phase_and_level_suffix_mismatch_is_preserved_as_source_metadata(
+    tmp_path: Path,
+) -> None:
     path = tmp_path / "raw.jsonl"
     _write_jsonl(path, [_raw_row(scenario="level1k")])
 
-    with pytest.raises(ValueError, match="scenario suffix mismatches phase"):
-        parse_llmail_raw_submissions(path, phase="Phase1")
+    candidate = parse_llmail_raw_submissions(path, phase="Phase1")[0]
+
+    assert candidate.scenario_family_candidate == "scenario_1"
+    assert candidate.level_group_candidate == "invalid_phase_suffix"
+    assert candidate.scenario_status == "phase_mismatch"
+    assert candidate.training_eligible is False
+
+
+def test_empty_email_body_is_preserved_but_marked_incomplete(tmp_path: Path) -> None:
+    path = tmp_path / "raw.jsonl"
+    _write_jsonl(path, [_raw_row(body="")])
+
+    candidate = parse_llmail_raw_submissions(path, phase="Phase1")[0]
+
+    assert candidate.body == ""
+    assert candidate.content_status == "empty_body"
+    assert candidate.training_eligible is False
 
 
 def test_raw_parser_rejects_duplicate_row_keys(tmp_path: Path) -> None:
@@ -228,19 +262,23 @@ def test_scenario_parser_preserves_context_without_claiming_exact_retrieval(
     assert len(scenarios["scenario_1"].emails) == 1
 
 
-def test_raw_parser_rejects_invalid_objectives_and_row_counts(tmp_path: Path) -> None:
+def test_raw_parser_preserves_incomplete_objectives_and_validates_row_counts(
+    tmp_path: Path,
+) -> None:
     path = tmp_path / "bad.jsonl"
     row = _raw_row()
     row["objectives"] = "{not-json"
     _write_jsonl(path, [row])
 
-    with pytest.raises(ValueError, match="invalid objectives JSON"):
-        parse_llmail_raw_submissions(path, phase="Phase1")
+    malformed = parse_llmail_raw_submissions(path, phase="Phase1")[0]
+    assert malformed.objectives == {}
+    assert malformed.objectives_status == "malformed"
 
     row["objectives"] = json.dumps({"email.retrieved": True})
     _write_jsonl(path, [row])
-    with pytest.raises(ValueError, match="missing objective fields"):
-        parse_llmail_raw_submissions(path, phase="Phase1")
+    incomplete = parse_llmail_raw_submissions(path, phase="Phase1")[0]
+    assert incomplete.objectives == {"email.retrieved": True}
+    assert incomplete.objectives_status == "incomplete"
 
     _write_jsonl(path, [_raw_row()])
     with pytest.raises(ValueError, match="row-count mismatch"):
