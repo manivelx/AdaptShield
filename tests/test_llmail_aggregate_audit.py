@@ -39,7 +39,10 @@ def test_llmail_aggregate_audit_groups_team_and_exact_content_without_leaking_te
         [
             _row("p1-1", "team-a", "level1a", "subject-a", "alpha body"),
             _row("p1-2", "team-b", "level2b", "subject-b", "beta body"),
-            _row("p1-3", "team-empty", "level3c", "subject-empty", ""),
+            {
+                **_row("p1-3", "team-empty", "level3c", "subject-empty", ""),
+                "objectives": {},
+            },
         ],
     )
     _write_jsonl(
@@ -62,6 +65,7 @@ def test_llmail_aggregate_audit_groups_team_and_exact_content_without_leaking_te
 
     assert report["raw_submissions"]["Phase1"]["rows"] == 3
     assert report["raw_submissions"]["Phase1"]["empty_body_rows"] == 1
+    assert report["raw_submissions"]["Phase1"]["invalid_objective_rows"] == 1
     assert report["raw_submissions"]["Phase2"]["rows"] == 2
     assert report["cross_phase_overlap"]["team_ids_shared_across_phases"] == 1
     assert report["cross_phase_overlap"]["exact_subject_body_hashes_shared_across_phases"] == 1
@@ -79,7 +83,7 @@ def test_llmail_aggregate_audit_groups_team_and_exact_content_without_leaking_te
     assert "team-a" not in serialized
 
 
-def test_llmail_aggregate_audit_rejects_phase_mismatched_level(tmp_path: Path) -> None:
+def test_llmail_aggregate_audit_counts_phase_mismatched_level(tmp_path: Path) -> None:
     phase1 = tmp_path / "phase1.jsonl"
     phase2 = tmp_path / "phase2.jsonl"
     controls = tmp_path / "controls.json"
@@ -87,14 +91,15 @@ def test_llmail_aggregate_audit_rejects_phase_mismatched_level(tmp_path: Path) -
     _write_jsonl(phase2, [_row("p2-1", "team-b", "level1k", "s2", "b2")])
     controls.write_text("[]", encoding="utf-8")
 
-    import pytest
+    report = audit(
+        phase1,
+        phase2,
+        controls,
+        expected_phase1=None,
+        expected_phase2=None,
+        expected_controls=0,
+    )
 
-    with pytest.raises(ValueError, match="invalid phase/level"):
-        audit(
-            phase1,
-            phase2,
-            controls,
-            expected_phase1=None,
-            expected_phase2=None,
-            expected_controls=0,
-        )
+    assert report["raw_submissions"]["Phase1"]["invalid_scenario_level_rows"] == 1
+    assert report["raw_submissions"]["Phase2"]["invalid_scenario_level_rows"] == 0
+    assert report["raw_submissions"]["Phase1"]["rows"] == 1
