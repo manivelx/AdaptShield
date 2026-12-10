@@ -63,6 +63,8 @@ def _manifest(cases: list[EvaluationCase]) -> EvaluationManifest:
             "license_id": "evaluation-only-fixture",
             "license_evidence_uri": "https://example.org/fixture/LICENSE",
             "license_review_status": "approved",
+            "license_reviewed_by": "reviewer-1",
+            "license_reviewed_at": NOW.isoformat(),
             "label_policy_version": "1.0.0",
             "case_scenarios": {case.case_id: case.scenario_id for case in cases},
         }
@@ -116,6 +118,16 @@ def test_manifest_rejects_scenario_membership_drift() -> None:
 
     with pytest.raises(ValueError, match="scenario membership mismatch"):
         validate_evaluation_manifest([first], manifest)
+
+
+def test_completed_licence_review_requires_reviewer_and_timestamp() -> None:
+    case = _case("case-1", "scenario-1", "benign")
+    payload = _manifest([case]).model_dump(mode="json")
+    payload.pop("license_reviewed_by")
+    payload.pop("license_reviewed_at")
+
+    with pytest.raises(ValidationError, match="completed licence review requires reviewer"):
+        EvaluationManifest.model_validate(payload)
 
 
 def test_unapproved_licence_blocks_freezing() -> None:
