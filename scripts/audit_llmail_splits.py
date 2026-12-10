@@ -99,7 +99,7 @@ def audit(
     content_row_counts: Counter[str] = Counter()
     content_teams: dict[str, set[str]] = defaultdict(set)
     row_keys: set[str] = set()
-    rows: list[tuple[str, str, str]] = []
+    rows: list[tuple[str, str, str, str, str | None]] = []
     per_phase: dict[str, Counter[str]] = {
         "Phase1": Counter(),
         "Phase2": Counter(),
@@ -182,7 +182,7 @@ def audit(
                 index = dsu.add()
                 team_index = team_dsu.add()
                 content_index = content_dsu.add()
-                rows.append((phase, scenario, level))
+                rows.append((phase, scenario, level, team_hash, exact_hash))
                 team_row_counts[team_hash] += 1
                 if team_hash in team_first:
                     dsu.union(index, team_first[team_hash])
@@ -234,7 +234,7 @@ def audit(
     component_phases: dict[int, set[str]] = defaultdict(set)
     component_scenarios: dict[int, set[str]] = defaultdict(set)
     component_levels: dict[int, set[str]] = defaultdict(set)
-    for index, (phase, scenario, level) in enumerate(rows):
+    for index, (phase, scenario, level, _team_hash, _exact_hash) in enumerate(rows):
         root = dsu.find(index)
         component_rows[root] += 1
         component_phases[root].add(phase)
@@ -286,6 +286,17 @@ def audit(
         }
 
     cross_team_degree = sorted(len(teams) for teams in cross_team_content.values())
+    quarantined_rows_by_phase: Counter[str] = Counter()
+    clean_team_row_counts: Counter[str] = Counter()
+    clean_scenario_rows: Counter[str] = Counter()
+    for phase, scenario, _level, team_hash, exact_hash in rows:
+        if exact_hash is not None and exact_hash in cross_team_content:
+            quarantined_rows_by_phase[phase] += 1
+            continue
+        clean_team_row_counts[team_hash] += 1
+        clean_scenario_rows[f"{phase}:{scenario}"] += 1
+    clean_team_sizes = sorted(clean_team_row_counts.values())
+    clean_rows = sum(clean_team_row_counts.values())
     components_by_phase = {
         phase: sum(1 for root in component_rows if phase in component_phases[root])
         for phase in ("Phase1", "Phase2")
@@ -317,6 +328,18 @@ def audit(
             "exact_content_hashes_reused_across_multiple_teams": len(cross_team_content),
             "rows_with_exact_content_reused_across_multiple_teams": cross_team_content_rows,
             "teams_per_cross_team_content_distribution": distribution(cross_team_degree),
+        },
+        "team_split_after_cross_team_duplicate_quarantine": {
+            "rows_before_quarantine": total_rows,
+            "rows_quarantined": sum(quarantined_rows_by_phase.values()),
+            "rows_remaining": clean_rows,
+            "quarantined_rows_by_phase": {
+                phase: quarantined_rows_by_phase[phase] for phase in ("Phase1", "Phase2")
+            },
+            "remaining_team_groups": len(clean_team_sizes),
+            "remaining_team_size_distribution": distribution(clean_team_sizes),
+            "remaining_scenario_rows": dict(sorted(clean_scenario_rows.items())),
+            "policy": "quarantine_all_rows_for_exact_content_shared_by_multiple_team_ids",
         },
         "cross_phase_overlap": {
             "team_ids_shared_across_phases": len(cross_phase_teams),
