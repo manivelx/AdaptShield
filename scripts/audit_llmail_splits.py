@@ -196,9 +196,7 @@ def audit(
                     content_row_counts[exact_hash] += 1
                     content_teams[exact_hash].add(team_hash)
                     canonical_hashes.add(exact_hash)
-                    normalized_canonical_hashes.add(
-                        sha256_text(normalized_text(canonical))
-                    )
+                    normalized_canonical_hashes.add(sha256_text(normalized_text(canonical)))
                     if exact_hash in content_first:
                         dsu.union(index, content_first[exact_hash])
                         content_dsu.union(content_index, content_first[exact_hash])
@@ -248,8 +246,7 @@ def audit(
                 canonical_control = f"Subject of the email: {subject}.   Body: {body}"
                 fp_exact_canonical += sha256_text(canonical_control) in canonical_hashes
                 fp_norm_canonical += (
-                    sha256_text(normalized_text(canonical_control))
-                    in normalized_canonical_hashes
+                    sha256_text(normalized_text(canonical_control)) in normalized_canonical_hashes
                 )
             else:
                 unparsed_controls += 1
