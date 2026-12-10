@@ -449,3 +449,9 @@ Meaningful repository changes are recorded here. This is a development changelog
 
 
 - Parsed all 203 sealed false-positive controls using the exact canonical Subject/Body key. Full-corpus audit run #18 found zero exact and zero NFKC/whitespace/case-normalized canonical subject/body matches against raw submissions; all 203 controls were parseable. Partial-content/semantic similarity remains untested.
+
+
+## 2026-12-10 — Runtime threshold and split-manifest hardening
+
+- Fixed `FirewallService` to use the threshold embedded in a trusted candidate model artifact instead of always comparing against the global environment default. Added regression tests for artifact thresholds above and below the runtime default.
+- Rejected `cross_source` assignments in manual split manifests; only explicit cross-source strategies may use that partition value.
