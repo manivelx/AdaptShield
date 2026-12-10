@@ -542,8 +542,13 @@ def audit(
         "false_positive_controls": {
             "count": len(controls),
             "disposition": "sealed_evaluation_only_never_training_or_threshold_tuning",
+            "comparison_basis": "whole_control_entry_string_compared_to_raw_submission_body_field",
             "exact_body_matches": fp_exact_body,
             "normalized_body_matches": fp_norm_body,
+            "interpretation": (
+                "Zero matches are narrow string comparisons and do not establish absence "
+                "of overlap after subject/body-aware parsing or partial-content matching."
+            ),
         },
         "limitations": [
             "Rows with empty subject/body fields are counted and excluded from split eligibility and exact-content grouping.",
@@ -554,6 +559,7 @@ def audit(
             "No D-019 records or split manifest are created by this audit.",
             "Near-duplicate paraphrases are not automatically merged.",
             "Component feasibility does not establish class-stratification feasibility.",
+            "Control overlap compares whole control strings to raw body fields only; it is not a subject/body-aware or partial-content deduplication test.",
             "Control overlap is diagnostic only; controls remain sealed.",
         ],
     }
